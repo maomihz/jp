@@ -1,22 +1,22 @@
 import * as React from 'react'
 import { DocumentRenderer, parseMarkdownDocument, ReaderProvider, useReader } from '@jp/reader'
 import type { ReaderFontSize } from '@jp/reader'
-import { GUIDES, PLATFORM_MODULES } from './catalog'
+import { GUIDES } from './catalog'
+import { CurriculumView } from './CurriculumView'
 
-type ActiveView = 'reader' | 'catalog'
+type ActiveSection = 'guide' | 'curriculum'
 
 const FONT_SIZE_OPTIONS: readonly ReaderFontSize[] = ['sm', 'md', 'lg']
 
 function PortalShell() {
-  const [view, setView] = React.useState<ActiveView>('reader')
-  const [activeGuideId, setActiveGuideId] = React.useState<string>(GUIDES[0]!.id)
+  const [section, setSection] = React.useState<ActiveSection>('guide')
   const { preferences, toggleFurigana, setFontSize, toggleTheme } = useReader()
 
   React.useEffect(() => {
     document.documentElement.classList.toggle('dark', preferences.theme === 'dark')
   }, [preferences.theme])
 
-  const activeGuide = GUIDES.find((guide) => guide.id === activeGuideId) ?? GUIDES[0]!
+  const activeGuide = GUIDES[0]!
   const parsed = React.useMemo(
     () => parseMarkdownDocument(activeGuide.markdown),
     [activeGuide.markdown],
@@ -37,32 +37,26 @@ function PortalShell() {
             <nav aria-label="Primary" className="flex items-center gap-1 text-sm">
               <button
                 type="button"
-                onClick={() => setView('reader')}
+                onClick={() => setSection('guide')}
                 className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                  view === 'reader'
+                  section === 'guide'
                     ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
                     : 'text-stone-600 hover:bg-stone-200/70 dark:text-stone-400 dark:hover:bg-stone-800'
                 }`}
               >
-                リーダー
+                読書ガイド
               </button>
               <button
                 type="button"
-                onClick={() => setView('catalog')}
+                onClick={() => setSection('curriculum')}
                 className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                  view === 'catalog'
+                  section === 'curriculum'
                     ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
                     : 'text-stone-600 hover:bg-stone-200/70 dark:text-stone-400 dark:hover:bg-stone-800'
                 }`}
               >
-                カタログ
+                N3 文法
               </button>
-              <a
-                href="./renshuu-n3/"
-                className="rounded-md px-2.5 py-1 font-medium text-stone-600 transition-colors hover:bg-stone-200/70 dark:text-stone-400 dark:hover:bg-stone-800"
-              >
-                N3文法
-              </a>
             </nav>
           </div>
 
@@ -110,7 +104,7 @@ function PortalShell() {
         </div>
       </header>
 
-      {view === 'reader' ? (
+      {section === 'guide' ? (
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
           <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
             <div className="mb-3 flex items-center justify-between">
@@ -141,59 +135,7 @@ function PortalShell() {
           </main>
         </div>
       ) : (
-        <main className="mx-auto max-w-4xl px-4 py-10">
-          <h1 className="text-2xl font-bold tracking-tight text-stone-950 dark:text-stone-50">
-            プラットフォーム・カタログ
-          </h1>
-          <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">
-            Unified workspace for Japanese reading guides, JLPT curriculum, and podcast archival.
-          </p>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {PLATFORM_MODULES.map((mod) => (
-              <div
-                key={mod.id}
-                className="flex flex-col justify-between rounded-lg border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                      {mod.category}
-                    </span>
-                    <span className="rounded bg-stone-100 px-2 py-0.5 font-mono text-[11px] text-stone-600 dark:bg-stone-800 dark:text-stone-300">
-                      {mod.path}
-                    </span>
-                  </div>
-                  <h2 className="mt-2 text-base font-semibold text-stone-950 dark:text-stone-50">
-                    {mod.title}
-                  </h2>
-                  <p className="mt-1.5 text-sm text-stone-600 dark:text-stone-400">
-                    {mod.subtitle}
-                  </p>
-                </div>
-                {mod.guideId && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveGuideId(mod.guideId!)
-                      setView('reader')
-                    }}
-                    className="mt-4 self-start rounded-md bg-stone-900 px-3 py-1.5 text-xs font-medium text-stone-50 hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-200"
-                  >
-                    リーダーで開く
-                  </button>
-                )}
-                {mod.href && (
-                  <a
-                    href={mod.href}
-                    className="mt-4 self-start rounded-md bg-stone-900 px-3 py-1.5 text-xs font-medium text-stone-50 hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-200"
-                  >
-                    アプリを開く
-                  </a>
-                )}
-              </div>
-            ))}
-          </div>
-        </main>
+        <CurriculumView />
       )}
     </div>
   )

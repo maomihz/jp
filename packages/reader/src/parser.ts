@@ -13,7 +13,7 @@ import type {
 // Matches optional explicit Aozora delimiter ｜base【reading】 or a kanji run before 【reading】 / {reading},
 // inline tokens [[id|display]], <br/> breaks, inline code, bold (allowing inner single *), and italic.
 const INLINE_PATTERN =
-  /｜([^｜\n【】{}]+)[【{]([^】}\n]+)[】}]|([\u4E00-\u9FFF\u3400-\u4DBF々ヶヵ]+)[【{]([^】}\n]+)[】}]|\[\[(?:(v|g):)?([^\]|]+)(?:\|([^\]]+))?\]\]|<br\s*\/?>|`([^`\n]+)`|\*\*(.+?)\*\*(?!\*)|\*([^*\n]+)\*/g
+  /｜([^｜\n【】{}]+)[【{]([^】}\n]+)[】}]|([\u4E00-\u9FFF\u3400-\u4DBF々ヶヵ]+)[【{]([^】}\n]+)[】}]|\{([^|\n{}]+)\|([^}\n]+)\}|\[\[(?:(v|g):)?([^\]|]+)(?:\|([^\]]+))?\]\]|<br\s*\/?>|`([^`\n]+)`|\*\*(.+?)\*\*(?!\*)|\*([^*\n]+)\*/g
 
 function appendText(nodes: InlineNode[], content: string): void {
   if (!content) {
@@ -44,6 +44,8 @@ export function parseInline(input: string): InlineNode[] {
       pipeReading,
       kanjiBase,
       kanjiReading,
+      bracePipeBase,
+      bracePipeReading,
       tokenPrefix,
       tokenId,
       tokenDisplay,
@@ -56,6 +58,8 @@ export function parseInline(input: string): InlineNode[] {
       nodes.push({ type: 'ruby', base: pipeBase, reading: pipeReading })
     } else if (kanjiBase !== undefined && kanjiReading !== undefined) {
       nodes.push({ type: 'ruby', base: kanjiBase, reading: kanjiReading })
+    } else if (bracePipeBase !== undefined && bracePipeReading !== undefined) {
+      nodes.push({ type: 'ruby', base: bracePipeBase, reading: bracePipeReading })
     } else if (tokenId !== undefined) {
       const kind: TokenKind = tokenPrefix === 'g' ? 'grammar' : 'vocab'
       nodes.push({

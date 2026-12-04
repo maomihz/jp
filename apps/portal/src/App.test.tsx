@@ -9,22 +9,25 @@ describe('Portal App', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ナミヤ雑貨店の奇蹟')
     expect(screen.getByText('ざっかてん')).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Table of contents' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'N3文法' })).toHaveAttribute('href', './renshuu-n3/')
 
     fireEvent.click(screen.getByRole('button', { name: /ふりがな/ }))
     expect(screen.queryByText('ざっかてん')).not.toBeInTheDocument()
   })
 
-  it('switches between reader and catalog views and opens integrated docs', () => {
+  it('integrates N3 grammar curriculum, quizzes, and synonym matrices inside the same shell', () => {
     render(<App />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'カタログ' }))
-    expect(screen.getByText('プラットフォーム・カタログ')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'アプリを開く' })).toHaveAttribute('href', './renshuu-n3/')
+    fireEvent.click(screen.getByRole('button', { name: 'N3 文法' }))
+    expect(screen.getByRole('heading', { level: 2, name: 'Using 初めて' })).toBeInTheDocument()
+    expect(screen.getByText('確認クイズ')).toBeInTheDocument()
 
-    const openButtons = screen.getAllByRole('button', { name: 'リーダーで開く' })
-    expect(openButtons).toHaveLength(2)
-    fireEvent.click(openButtons[0]!)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ナミヤ雑貨店の奇蹟')
+    // Global furigana toggle applies to N3 curriculum too
+    expect(screen.getByText('ひとりぐ')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /ふりがな/ }))
+    expect(screen.queryByText('ひとりぐ')).not.toBeInTheDocument()
+
+    // Switch to Synonym Matrices
+    fireEvent.click(screen.getByRole('button', { name: /類義表現/ }))
+    expect(screen.getByText('最小対テスト')).toBeInTheDocument()
   })
 })

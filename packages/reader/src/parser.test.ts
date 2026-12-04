@@ -2,15 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { extractPlainText, parseInline, parseMarkdownDocument } from './parser'
 
 describe('parseInline', () => {
-  it('attaches Aozora and brace furigana only to the preceding kanji run', () => {
-    const nodes = parseInline('ナミヤ雑貨店【ざっかてん】の奇蹟{きせき}')
+  it('attaches Aozora, brace, and {base|reading} furigana cleanly', () => {
+    const nodes = parseInline('ナミヤ雑貨店【ざっかてん】の奇蹟{きせき}と{一人暮|ひとりぐ}らし')
     expect(nodes).toEqual([
       { type: 'text', content: 'ナミヤ' },
       { type: 'ruby', base: '雑貨店', reading: 'ざっかてん' },
       { type: 'text', content: 'の' },
       { type: 'ruby', base: '奇蹟', reading: 'きせき' },
+      { type: 'text', content: 'と' },
+      { type: 'ruby', base: '一人暮', reading: 'ひとりぐ' },
+      { type: 'text', content: 'らし' },
     ])
-    expect(extractPlainText(nodes)).toBe('ナミヤ雑貨店の奇蹟')
+    expect(extractPlainText(nodes)).toBe('ナミヤ雑貨店の奇蹟と一人暮らし')
   })
 
   it('supports explicit pipe ruby delimiters, line breaks, nested emphasis, and tokens with ruby', () => {
