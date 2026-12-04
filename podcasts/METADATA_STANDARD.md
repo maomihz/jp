@@ -1,0 +1,76 @@
+# Podcast Metadata & Organization Standard
+
+This document defines the archival layout, embedded tag mapping, and storage-decoupled synchronization model for podcast collections.
+
+## Directory Layout
+
+Sync state is stored separately from media storage so episode files or entire album directories can be moved elsewhere without triggering re-downloads or losing track ordering.
+
+### Sync State (`--state-dir`, default: `<output-dir>/state/`)
+
+Each show maintains a `<state-dir>/<slug>/` directory containing:
+
+- `ledger.json` — Atomically updated ledger recording each verified episode `<guid>`, its permanent chronological track number, filename, byte size, and SHA-256 digest.
+- `feed.xml` — Cached RSS snapshot used for offline verification and incremental reconciliation.
+- `cover.<ext>` — Saved snapshot of the channel artwork (`jpg` or `png`).
+
+### Media Storage (`--output-dir`, default: current archive root)
+
+When an album has files on disk or newly fetched episodes, it is stored under `<output-dir>/<Album Title>/`:
+
+- `NNN - <Title>.<ext>` — Audio files prefixed with zero-padded chronological track numbers (`001` = earliest episode).
+- `cover.<ext>` — Channel cover artwork stored alongside the audio files.
+
+If all verified episodes for a show have been moved elsewhere, subsequent sync and verification runs remember them from `ledger.json` without re-downloading media or recreating empty album directories.
+
+## Source & Audio Quality Policy
+
+- **Native Enclosures**: Audio files are downloaded directly from the RSS `<enclosure>` stream in their original format and bitrate without re-encoding.
+- **Container Integrity**: Original `.mp3` and `.m4a` bitstreams remain untouched; metadata is written atomically into container headers (`ID3v2.4` for `.mp3`, MP4/iTunes `ilst` atoms for `.m4a`).
+- **Clean-Slate Tagging**: Pre-existing encoder or studio export tags are stripped before writing canonical tags.
+
+## Single-Album & Ordering Invariants
+
+1. **Uniform Album Identity**: Every episode in a show shares identical `album`, `album_artist`, and `disc` (`1/1`) values.
+2. **No Season Splitting**: Season and series grouping tags (`tvsn`, `MVNM`, etc.) are omitted so players keep the entire show in one album.
+3. **Monotonic Track Numbering**: Previously synced `<guid>` entries permanently retain their assigned track number from `ledger.json` regardless of upstream RSS truncation. New `<guid>` entries are sorted chronologically by publication date (using reverse feed order as tie-breaker) and appended sequentially starting after the highest recorded track (`1` for the first episode).
+4. **Open-Ended Track Tags**: Embedded track numbers omit `total_tracks` (`TRCK = "i"`, `trkn = (i, 0)`) so files moved off-disk never become stale when future episodes publish.
+
+## Canonical Tag Mapping
+
+| Canonical Field | Value Rule | MP3 (`ID3v2.4`, UTF-8) | M4A (MP4 / iTunes Atom) |
+| :--- | :--- | :--- | :--- |
+| Title | RSS `<title>` | `TIT2` | `©nam` |
+| Artist | Canonical host name | `TPE1` | `©ART` |
+| Album Artist | Canonical host name | `TPE2` | `aART` |
+| Album | Canonical show name | `TALB` | `©alb` |
+| Track Number | Monotonic chronological `i` (`1` = first episode, no total) | `TRCK` (`"i"`) | `trkn` (`(i, 0)`) |
+| Disc Number | `1/1` | `TPOS` (`"1/1"`) | `disk` (`(1, 1)`) |
+| Release Date | RSS `<pubDate>` in `YYYY-MM-DD` | `TDRC` | `©day` |
+| Genre | `Podcast` | `TCON` | `©gen` |
+| Language | ISO 639-2 `<lang>` | `TLAN` | `----:com.apple.iTunes:LANGUAGE` |
+| Description | Plain-text RSS `<description>` (HTML stripped) | `COMM` (`lang=<lang>`, `desc=""`) | `©cmt`, `ldes` |
+| Cover Art | Channel artwork (`image/jpeg` or `image/png`) | `APIC` (Front Cover, type `3`) | `covr` (`MP4Cover`) |
+| Podcast Flag | Enabled | — | `pcst` (`True`) |
+| Episode GUID | RSS `<guid>` | `TXXX:PODCAST_GUID` | `----:com.apple.iTunes:PODCAST_GUID` |
+| Episode URL | RSS `<link>` (ASCII-only in ID3 `WOAR`) | `WOAR` | `----:com.apple.iTunes:PODCAST_URL` |
+
+## CLI Usage
+
+Sync new episodes into the default archive directory:
+
+```bash
+uv run --project podcasts podcast-sync
+```
+
+Sync into a separate output directory while preserving shared sync state:
+
+```bash
+uv run --project podcasts podcast-sync --output-dir /path/to/output --state-dir podcasts/state
+```
+
+Verify on-disk metadata, SHA-256 digests, and ledger integrity offline:
+
+```bash
+uv run --project podcasts podcast-sync --verify-only
+```

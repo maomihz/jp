@@ -14,6 +14,9 @@ jobs:
   check:
     name: Validate, Lint, Test & Build
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: renshuu-n3-companion
     concurrency:
       group: ci-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -58,7 +61,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: dist/site
+          path: renshuu-n3-companion/dist/site
 
   deploy:
     name: Deploy to GitHub Pages

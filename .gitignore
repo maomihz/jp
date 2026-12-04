@@ -1,7 +1,14 @@
-dist/
+# Python & tooling
 __pycache__/
 *.py[cod]
 .ruff_cache/
 .venv/
 *.egg-info/
+dist/
 .DS_Store
+
+# Local data & media
+data/
+*.epub
+*.mp3
+*.m4a
