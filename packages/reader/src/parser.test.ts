@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest'
+import { extractPlainText, parseInline, parseMarkdownDocument } from './parser'
+
+describe('parseInline', () => {
+  it('attaches Aozora and brace furigana only to the preceding kanji run', () => {
+    const nodes = parseInline('ナミヤ雑貨店【ざっかてん】の奇蹟{きせき}')
+    expect(nodes).toEqual([
+      { type: 'text', content: 'ナミヤ' },
+      { type: 'ruby', base: '雑貨店', reading: 'ざっかてん' },
+      { type: 'text', content: 'の' },
+      { type: 'ruby', base: '奇蹟', reading: 'きせき' },
+    ])
+    expect(extractPlainText(nodes)).toBe('ナミヤ雑貨店の奇蹟')
+  })
+
+  it('supports explicit pipe ruby delimiters, line breaks, nested emphasis, and tokens with ruby', () => {
+    const nodes = parseInline('**｜丸光園【まるこうえん】 *注記***<br/>`code`[[g:te_shimau|仕舞【しま】う]]')
+    expect(nodes).toEqual([
+      {
+        type: 'emphasis',
+        style: 'strong',
+        children: [
+          { type: 'ruby', base: '丸光園', reading: 'まるこうえん' },
+          { type: 'text', content: ' ' },
+          { type: 'emphasis', style: 'em', children: [{ type: 'text', content: '注記' }] },
+        ],
+      },
+      { type: 'break' },
+      {
+        type: 'emphasis',
+        style: 'code',
+        children: [{ type: 'text', content: 'code' }],
+      },
+      {
+        type: 'token',
+        id: 'te_shimau',
+        kind: 'grammar',
+        children: [
+          { type: 'ruby', base: '仕舞', reading: 'しま' },
+          { type: 'text', content: 'う' },
+        ],
+      },
+    ])
+  })
+})
+
+describe('parseMarkdownDocument', () => {
+  it('parses headings up to h6, nested lists, aligned tables, and fenced code blocks', () => {
+    const md = [
+      '##### 小見出し：郵便口【ゆうびんぐち】',
+      '',
+      '1. 親項目',
+      '   - 子項目A',
+      '   - 子項目B',
+      '2. 次の親項目',
+      '',
+      '| 語彙 | 読み |',
+      '| :--- | ---: |',
+      '| 奇蹟【きせき】 | きせき |',
+      '',
+      '````md',
+      '```nested```',
+      '````',
+    ].join('\n')
+
+    const doc = parseMarkdownDocument(md)
+    expect(doc.toc).toEqual([
+      { id: 'section-1', level: 5, title: '小見出し：郵便口' },
+    ])
+    expect(doc.blocks.map((block) => block.type)).toEqual([
+      'heading',
+      'list',
+      'table',
+      'code',
+    ])
+    const listBlock = doc.blocks[1]
+    expect(listBlock?.type).toBe('list')
+    if (listBlock?.type === 'list') {
+      expect(listBlock.items).toHaveLength(2)
+      expect(listBlock.items[0]?.children?.items).toHaveLength(2)
+    }
+    const tableBlock = doc.blocks[2]
+    expect(tableBlock?.type).toBe('table')
+    if (tableBlock?.type === 'table') {
+      expect(tableBlock.alignments).toEqual(['left', 'right'])
+    }
+  })
+
+  it('handles whitespace-only list markers without hanging', () => {
+    const doc = parseMarkdownDocument('- \n1. \n本文')
+    expect(doc.blocks.map((block) => block.type)).toEqual(['list', 'list', 'paragraph'])
+  })
+})

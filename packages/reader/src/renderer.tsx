@@ -1,0 +1,294 @@
+import * as React from 'react'
+import type {
+  BlockNode,
+  InlineNode,
+  ListNode,
+  ReaderActions,
+  ReaderFontSize,
+  RubyNode,
+  TableAlignment,
+  TokenNode,
+} from './schema'
+import { useReader } from './state'
+
+const FONT_SIZE_CLASSES: Record<ReaderFontSize, string> = {
+  sm: 'text-sm leading-relaxed',
+  md: 'text-base leading-loose',
+  lg: 'text-lg leading-loose',
+}
+
+const ALIGNMENT_CLASSES: Record<TableAlignment, string> = {
+  left: 'text-left',
+  center: 'text-center',
+  right: 'text-right',
+}
+
+export function RubyText({ node }: { node: RubyNode }) {
+  const {
+    preferences: { showFurigana },
+  } = useReader()
+
+  if (!showFurigana) {
+    return <span>{node.base}</span>
+  }
+
+  return (
+    <ruby className="mx-0.5 align-baseline">
+      {node.base}
+      <rp>(</rp>
+      <rt className="text-[0.62em] font-normal text-stone-500 dark:text-stone-400 select-none">
+        {node.reading}
+      </rt>
+      <rp>)</rp>
+    </ruby>
+  )
+}
+
+function TokenChip({
+  node,
+  onTokenSelect,
+}: {
+  node: TokenNode
+  onTokenSelect?: (node: TokenNode) => void
+}) {
+  const colorClass =
+    node.kind === 'grammar'
+      ? 'text-violet-700 dark:text-violet-300 border-violet-300 dark:border-violet-700'
+      : 'text-sky-700 dark:text-sky-300 border-sky-300 dark:border-sky-700'
+
+  const content = <InlineRenderer nodes={node.children} />
+
+  if (!onTokenSelect) {
+    return (
+      <span className={`inline-flex items-baseline border-b border-dotted px-0.5 font-medium ${colorClass}`}>
+        {content}
+      </span>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => onTokenSelect(node)}
+      className={`inline-flex items-baseline border-b border-dotted px-0.5 font-medium transition-colors hover:bg-stone-100 dark:hover:bg-stone-800 ${colorClass}`}
+    >
+      {content}
+    </button>
+  )
+}
+
+export interface InlineRendererProps extends ReaderActions {
+  nodes: readonly InlineNode[]
+}
+
+export function InlineRenderer({ nodes, onTokenSelect }: InlineRendererProps) {
+  return (
+    <>
+      {nodes.map((node, index) => {
+        switch (node.type) {
+          case 'text':
+            return <React.Fragment key={index}>{node.content}</React.Fragment>
+          case 'break':
+            return <br key={index} />
+          case 'ruby':
+            return <RubyText key={index} node={node} />
+          case 'token':
+            return (
+              <TokenChip
+                key={`${node.id}-${index}`}
+                node={node}
+                {...(onTokenSelect ? { onTokenSelect } : {})}
+              />
+            )
+          case 'emphasis': {
+            if (node.style === 'code') {
+              return (
+                <code
+                  key={index}
+                  className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[0.88em] text-stone-800 dark:bg-stone-800 dark:text-stone-200"
+                >
+                  <InlineRenderer nodes={node.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+                </code>
+              )
+            }
+            if (node.style === 'strong') {
+              return (
+                <strong key={index} className="font-semibold text-stone-950 dark:text-stone-50">
+                  <InlineRenderer nodes={node.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+                </strong>
+              )
+            }
+            return (
+              <em key={index} className="italic">
+                <InlineRenderer nodes={node.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+              </em>
+            )
+          }
+        }
+      })}
+    </>
+  )
+}
+
+function ListRenderer({
+  list,
+  onTokenSelect,
+}: {
+  list: ListNode
+  onTokenSelect?: (node: TokenNode) => void
+}) {
+  const Tag = list.ordered ? 'ol' : 'ul'
+  const listStyle = list.ordered ? 'list-decimal' : 'list-disc'
+  return (
+    <Tag className={`space-y-1.5 pl-6 ${listStyle}`}>
+      {list.items.map((item, itemIndex) => (
+        <li key={itemIndex}>
+          <InlineRenderer nodes={item.content} {...(onTokenSelect ? { onTokenSelect } : {})} />
+          {item.children && (
+            <div className="mt-1.5">
+              <ListRenderer list={item.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+            </div>
+          )}
+        </li>
+      ))}
+    </Tag>
+  )
+}
+
+function renderHeading(
+  block: Extract<BlockNode, { type: 'heading' }>,
+  onTokenSelect?: (node: TokenNode) => void,
+) {
+  const inline = <InlineRenderer nodes={block.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+  switch (block.level) {
+    case 1:
+      return (
+        <h1 id={block.id} className="scroll-mt-20 text-2xl font-bold tracking-tight text-stone-950 dark:text-stone-50">
+          {inline}
+        </h1>
+      )
+    case 2:
+      return (
+        <h2 id={block.id} className="mt-10 scroll-mt-20 border-b border-stone-200 pb-2 text-xl font-bold text-stone-900 dark:border-stone-800 dark:text-stone-100">
+          {inline}
+        </h2>
+      )
+    case 3:
+      return (
+        <h3 id={block.id} className="mt-7 scroll-mt-20 text-lg font-semibold text-stone-900 dark:text-stone-100">
+          {inline}
+        </h3>
+      )
+    case 4:
+      return (
+        <h4 id={block.id} className="mt-5 scroll-mt-20 text-base font-semibold text-stone-800 dark:text-stone-200">
+          {inline}
+        </h4>
+      )
+    case 5:
+      return (
+        <h5 id={block.id} className="mt-4 scroll-mt-20 text-sm font-semibold text-stone-800 dark:text-stone-200">
+          {inline}
+        </h5>
+      )
+    case 6:
+      return (
+        <h6 id={block.id} className="mt-4 scroll-mt-20 text-sm font-medium text-stone-700 dark:text-stone-300">
+          {inline}
+        </h6>
+      )
+  }
+}
+
+export interface DocumentRendererProps extends ReaderActions {
+  blocks: readonly BlockNode[]
+  className?: string
+}
+
+export function DocumentRenderer({ blocks, className = '', onTokenSelect }: DocumentRendererProps) {
+  const {
+    preferences: { fontSize },
+  } = useReader()
+
+  return (
+    <article className={`space-y-4 text-stone-800 dark:text-stone-200 ${FONT_SIZE_CLASSES[fontSize]} ${className}`}>
+      {blocks.map((block, index) => {
+        switch (block.type) {
+          case 'heading':
+            return <React.Fragment key={block.id}>{renderHeading(block, onTokenSelect)}</React.Fragment>
+          case 'paragraph':
+            return (
+              <p key={index}>
+                <InlineRenderer nodes={block.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+              </p>
+            )
+          case 'blockquote':
+            return (
+              <blockquote
+                key={index}
+                className="border-l-2 border-stone-300 pl-4 text-stone-600 dark:border-stone-700 dark:text-stone-300"
+              >
+                <InlineRenderer nodes={block.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+              </blockquote>
+            )
+          case 'list':
+            return (
+              <ListRenderer
+                key={index}
+                list={block}
+                {...(onTokenSelect ? { onTokenSelect } : {})}
+              />
+            )
+          case 'code':
+            return (
+              <pre
+                key={index}
+                className="overflow-x-auto rounded-lg border border-stone-200 bg-stone-50 p-4 font-mono text-xs leading-relaxed text-stone-800 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-200"
+              >
+                <code>{block.content}</code>
+              </pre>
+            )
+          case 'table':
+            return (
+              <div key={index} className="overflow-x-auto rounded-lg border border-stone-200 dark:border-stone-800">
+                <table className="w-full border-collapse text-sm">
+                  <thead className="bg-stone-100 text-stone-900 dark:bg-stone-900 dark:text-stone-100">
+                    <tr>
+                      {block.headers.map((header, headerIndex) => {
+                        const align = block.alignments[headerIndex] ?? 'left'
+                        return (
+                          <th
+                            key={headerIndex}
+                            scope="col"
+                            className={`border-b border-stone-200 px-3 py-2 font-semibold dark:border-stone-800 ${ALIGNMENT_CLASSES[align]}`}
+                          >
+                            <InlineRenderer nodes={header} {...(onTokenSelect ? { onTokenSelect } : {})} />
+                          </th>
+                        )
+                      })}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {block.rows.map((row, rowIndex) => (
+                      <tr key={rowIndex} className="border-b border-stone-100 last:border-b-0 dark:border-stone-800/70">
+                        {row.map((cell, cellIndex) => {
+                          const align = block.alignments[cellIndex] ?? 'left'
+                          return (
+                            <td key={cellIndex} className={`px-3 py-2 align-top ${ALIGNMENT_CLASSES[align]}`}>
+                              <InlineRenderer nodes={cell} {...(onTokenSelect ? { onTokenSelect } : {})} />
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )
+          case 'divider':
+            return <hr key={index} className="my-6 border-stone-200 dark:border-stone-800" />
+        }
+      })}
+    </article>
+  )
+}
