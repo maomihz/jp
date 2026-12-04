@@ -1,4 +1,5 @@
 import namiyaGuideMarkdown from '../../../library/namiya_n2_reading_guide.md?raw'
+import podcastStandardMarkdown from '../../../podcasts/METADATA_STANDARD.md?raw'
 
 export type ContentCategory = 'guide' | 'curriculum' | 'media'
 
@@ -7,7 +8,7 @@ export interface GuideEntry {
   title: string
   subtitle: string
   level: string
-  category: 'guide'
+  category: ContentCategory
   markdown: string
 }
 
@@ -16,7 +17,8 @@ export interface PlatformModule {
   title: string
   subtitle: string
   category: ContentCategory
-  status: 'integrated' | 'external'
+  guideId?: string
+  href?: string
   path: string
 }
 
@@ -29,6 +31,14 @@ export const GUIDES: readonly GuideEntry[] = [
     category: 'guide',
     markdown: namiyaGuideMarkdown,
   },
+  {
+    id: 'podcast-standard',
+    title: 'Podcast Metadata Standard',
+    subtitle: 'Tagging, file naming, and archival verification spec',
+    level: 'Spec',
+    category: 'media',
+    markdown: podcastStandardMarkdown,
+  },
 ]
 
 export const PLATFORM_MODULES: readonly PlatformModule[] = [
@@ -37,23 +47,23 @@ export const PLATFORM_MODULES: readonly PlatformModule[] = [
     title: 'ナミヤ雑貨店の奇蹟 — 読書手引き',
     subtitle: 'Pre-reading guide with toggleable furigana, character index, chronology, and N2 vocabulary.',
     category: 'guide',
-    status: 'integrated',
+    guideId: 'namiya-n2',
     path: 'library/namiya_n2_reading_guide.md',
   },
   {
     id: 'renshuu-n3',
     title: 'Renshuu N3 Grammar Companion',
-    subtitle: 'Full JLPT N3 curriculum, synonym matrices, quizzes, and Markdown/EPUB 3.3 compiler.',
+    subtitle: 'Full JLPT N3 curriculum, synonym matrices, quizzes, and study guide web app.',
     category: 'curriculum',
-    status: 'external',
+    href: './renshuu-n3/',
     path: 'renshuu-n3-companion/',
   },
   {
-    id: 'podcasts',
+    id: 'podcast-standard',
     title: 'Japanese Podcast Archiver',
     subtitle: 'RSS archival, metadata standardization, and integrity verification for Japanese podcasts.',
     category: 'media',
-    status: 'external',
+    guideId: 'podcast-standard',
     path: 'podcasts/',
   },
 ]
