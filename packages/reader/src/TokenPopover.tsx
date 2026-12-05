@@ -71,10 +71,10 @@ export function TokenPopover({ trigger, title, children, onOpen }: TokenPopoverP
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-stone-950/40 backdrop-blur-[1px]" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-transparent" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-x-0 bottom-0 z-50 max-h-[82vh] overflow-y-auto rounded-t-2xl border-t border-stone-200 bg-white px-5 pt-3 pb-7 text-stone-900 shadow-2xl outline-none dark:border-stone-800 dark:bg-stone-900 dark:text-stone-100"
+          className="fixed inset-x-0 bottom-0 z-50 max-h-[82vh] overflow-y-auto rounded-t-2xl border-t border-stone-200/80 bg-white px-5 pt-3 pb-7 text-stone-900 shadow-[0_-12px_36px_-4px_rgba(0,0,0,0.14)] outline-none dark:border-stone-800 dark:bg-stone-900 dark:text-stone-100 dark:shadow-[0_-12px_36px_-4px_rgba(0,0,0,0.55)]"
         >
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-stone-300 dark:bg-stone-700" />
           <Dialog.Title className="sr-only">{title}</Dialog.Title>
