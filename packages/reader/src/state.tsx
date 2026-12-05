@@ -7,8 +7,6 @@ import type {
   RecallMode,
 } from './schema'
 
-const STORAGE_KEY = 'jp-reader-preferences'
-
 const DEFAULT_PREFERENCES: ReaderPreferences = {
   showFurigana: true,
   furiganaMode: 'on',
@@ -72,10 +70,16 @@ function normalizePreferences(
   }
 }
 
-function readStoredPreferences(initial?: Partial<ReaderPreferences>): ReaderPreferences {
+function readStoredPreferences(
+  initial?: Partial<ReaderPreferences>,
+  storageKey?: string,
+): ReaderPreferences {
   const base = normalizePreferences(initial, DEFAULT_PREFERENCES)
+  if (!storageKey) {
+    return base
+  }
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
+    const raw = window.localStorage.getItem(storageKey)
     if (!raw) {
       return base
     }
@@ -86,9 +90,12 @@ function readStoredPreferences(initial?: Partial<ReaderPreferences>): ReaderPref
   }
 }
 
-function persistPreferences(preferences: ReaderPreferences): void {
+function persistPreferences(preferences: ReaderPreferences, storageKey?: string): void {
+  if (!storageKey) {
+    return
+  }
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences))
+    window.localStorage.setItem(storageKey, JSON.stringify(preferences))
   } catch {
     // Ignore storage errors in restricted browsing contexts.
   }
@@ -97,22 +104,23 @@ function persistPreferences(preferences: ReaderPreferences): void {
 export interface ReaderProviderProps {
   children: React.ReactNode
   initialPreferences?: Partial<ReaderPreferences>
+  storageKey?: string
 }
 
-export function ReaderProvider({ children, initialPreferences }: ReaderProviderProps) {
+export function ReaderProvider({ children, initialPreferences, storageKey }: ReaderProviderProps) {
   const [preferences, setPreferences] = React.useState<ReaderPreferences>(() =>
-    readStoredPreferences(initialPreferences),
+    readStoredPreferences(initialPreferences, storageKey),
   )
 
   const updatePreferences = React.useCallback(
     (updater: (prev: ReaderPreferences) => ReaderPreferences) => {
       setPreferences((prev) => {
         const next = updater(prev)
-        persistPreferences(next)
+        persistPreferences(next, storageKey)
         return next
       })
     },
-    [],
+    [storageKey],
   )
 
   const value = React.useMemo<ReaderContextValue>(

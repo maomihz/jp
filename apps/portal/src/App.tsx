@@ -203,7 +203,7 @@ function PortalShell() {
 
 export function App() {
   return (
-    <ReaderProvider>
+    <ReaderProvider storageKey="jp-reader-preferences">
       <PortalShell />
     </ReaderProvider>
   )
