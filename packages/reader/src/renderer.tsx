@@ -11,7 +11,7 @@ import type {
 } from './schema'
 import { useReader } from './state'
 
-const FONT_SIZE_CLASSES: Record<ReaderFontSize, string> = {
+export const READER_FONT_SIZE_CLASSES: Record<ReaderFontSize, string> = {
   sm: 'text-[15px] leading-[2]',
   md: 'text-[17px] leading-[2.1]',
   lg: 'text-[19px] leading-[2.15]',
@@ -294,7 +294,7 @@ export function DocumentRenderer({ blocks, className = '', onTokenSelect }: Docu
   } = useReader()
 
   return (
-    <article className={`space-y-4 text-stone-800 dark:text-stone-200 ${FONT_SIZE_CLASSES[fontSize]} ${className}`}>
+    <article className={`space-y-4 text-stone-800 dark:text-stone-200 ${READER_FONT_SIZE_CLASSES[fontSize]} ${className}`}>
       {blocks.map((block, index) => {
         switch (block.type) {
           case 'heading':

@@ -1,5 +1,11 @@
 export { extractPlainText, parseInline, parseMarkdownDocument } from './parser'
-export { DocumentRenderer, InlineRenderer, RecallText, RubyText } from './renderer'
+export {
+  DocumentRenderer,
+  InlineRenderer,
+  READER_FONT_SIZE_CLASSES,
+  RecallText,
+  RubyText,
+} from './renderer'
 export type { DocumentRendererProps, InlineRendererProps } from './renderer'
 export type {
   BlockNode,

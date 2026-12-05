@@ -9,6 +9,7 @@ import type { DocumentTocEntry } from '@jp/reader'
 import type { GuideEntry } from './catalog'
 import { extractGuideVocab } from './guideVocab'
 import type { GuideVocabEntry } from './guideVocab'
+import { useSearchShortcut } from './useSearchShortcut'
 
 type GuideMode = 'reader' | 'vocab'
 
@@ -152,25 +153,9 @@ export function GuideReaderView({ guide }: { guide: GuideEntry }) {
     window.scrollTo({ top: 0 })
   }, [])
 
-  React.useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const target = document.activeElement as HTMLElement | null
-      const isEditing =
-        target?.tagName === 'INPUT' ||
-        target?.tagName === 'TEXTAREA' ||
-        target?.tagName === 'SELECT' ||
-        Boolean(target?.isContentEditable)
-      if (event.key === '/' && !isEditing) {
-        event.preventDefault()
-        searchInputRef.current?.focus()
-      } else if (event.key === 'Escape' && document.activeElement === searchInputRef.current) {
-        setSearchQuery('')
-        searchInputRef.current?.blur()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  useSearchShortcut(searchInputRef, {
+    onEscape: () => setSearchQuery(''),
+  })
 
   React.useEffect(() => {
     const handleScroll = () => {

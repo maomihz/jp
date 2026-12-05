@@ -1,21 +1,17 @@
 import * as React from 'react'
 import {
   InlineRenderer,
+  READER_FONT_SIZE_CLASSES,
   RecallText,
   parseInline,
   useReader,
 } from '@jp/reader'
-import type { ReaderFontSize, TokenNode } from '@jp/reader'
+import type { TokenNode } from '@jp/reader'
 import { contentData } from './content/mh2ndg'
 import type { VocabItem } from './content/mh2ndg/types'
+import { useSearchShortcut } from './useSearchShortcut'
 
 type Mh2ndgMode = 'chapters' | 'vocab'
-
-const FONT_SIZE_CLASSES: Record<ReaderFontSize, string> = {
-  sm: 'text-sm leading-relaxed',
-  md: 'text-base leading-[2.05]',
-  lg: 'text-lg leading-[2.1]',
-}
 
 function VocabExample({ example }: { example: string }) {
   const nodes = React.useMemo(() => parseInline(example), [example])
@@ -134,25 +130,10 @@ export function Mh2ndgView() {
     window.scrollTo({ top: 0 })
   }, [])
 
-  React.useEffect(() => {
-    if (mode !== 'vocab') {
-      return
-    }
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const target = event.target
-      const isEditing =
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement ||
-        (target instanceof HTMLElement && target.isContentEditable)
-      if (event.key === '/' && !isEditing) {
-        event.preventDefault()
-        searchInputRef.current?.focus()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [mode])
+  useSearchShortcut(searchInputRef, {
+    enabled: mode === 'vocab',
+    onEscape: () => setQuery(''),
+  })
 
   const prevChapter = activeIndex > 0 ? chapters[activeIndex - 1] : undefined
   const nextChapter = activeIndex < chapters.length - 1 ? chapters[activeIndex + 1] : undefined
@@ -234,7 +215,7 @@ export function Mh2ndgView() {
             )}
           </aside>
 
-          <main className={`min-w-0 max-w-3xl space-y-6 ${FONT_SIZE_CLASSES[fontSize]}`}>
+          <main className={`min-w-0 max-w-3xl space-y-6 ${READER_FONT_SIZE_CLASSES[fontSize]}`}>
             <header className="border-b border-stone-200 pb-4 dark:border-stone-800">
               <h2 className="text-2xl font-bold text-stone-950 dark:text-stone-50">
                 {activeChapter.title}

@@ -1,14 +1,14 @@
 import * as React from 'react'
-import { InlineRenderer, RecallText, parseInline, useReader } from '@jp/reader'
-import type { ReaderFontSize } from '@jp/reader'
+import {
+  InlineRenderer,
+  READER_FONT_SIZE_CLASSES,
+  RecallText,
+  parseInline,
+  useReader,
+} from '@jp/reader'
 import { CURRICULUM_UNITS, SYNONYM_MATRICES } from './curriculum'
 import type { CurriculumLesson, QuizQuestion, SynonymMatrix } from './curriculum'
-
-const FONT_SIZE_CLASSES: Record<ReaderFontSize, string> = {
-  sm: 'text-sm leading-relaxed',
-  md: 'text-base leading-loose',
-  lg: 'text-lg leading-loose',
-}
+import { useSearchShortcut } from './useSearchShortcut'
 
 function RubyTextLine({
   text,
@@ -311,25 +311,9 @@ export function CurriculumView() {
     window.scrollTo({ top: 0 })
   }, [])
 
-  React.useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const target = document.activeElement as HTMLElement | null
-      const isEditing =
-        target?.tagName === 'INPUT' ||
-        target?.tagName === 'TEXTAREA' ||
-        target?.tagName === 'SELECT' ||
-        Boolean(target?.isContentEditable)
-      if (event.key === '/' && !isEditing) {
-        event.preventDefault()
-        searchInputRef.current?.focus()
-      } else if (event.key === 'Escape' && document.activeElement === searchInputRef.current) {
-        setSearchQuery('')
-        searchInputRef.current?.blur()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  useSearchShortcut(searchInputRef, {
+    onEscape: () => setSearchQuery(''),
+  })
 
   const allLessons = React.useMemo(
     () =>
@@ -523,7 +507,7 @@ export function CurriculumView() {
         )}
       </aside>
 
-      <main className={`min-w-0 max-w-3xl ${FONT_SIZE_CLASSES[fontSize]}`}>
+      <main className={`min-w-0 max-w-3xl ${READER_FONT_SIZE_CLASSES[fontSize]}`}>
         {mode === 'units' ? (
           <LessonView
             lesson={activeLesson}
