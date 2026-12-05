@@ -131,8 +131,8 @@ function TokenChip({
 
   const colorClass =
     node.kind === 'grammar'
-      ? 'text-violet-700 dark:text-violet-300 border-violet-300 dark:border-violet-700'
-      : 'text-sky-700 dark:text-sky-300 border-sky-300 dark:border-sky-700'
+      ? 'text-violet-700 dark:text-violet-300 decoration-violet-300 dark:decoration-violet-700'
+      : 'text-sky-700 dark:text-sky-300 decoration-sky-300 dark:decoration-sky-700'
 
   const isInteractive = Boolean(onTokenSelect || renderTokenPopover)
   const displayNodes = resolveTokenDisplay?.(node) ?? node.children
@@ -140,7 +140,7 @@ function TokenChip({
 
   if (!isInteractive) {
     return (
-      <span className={`inline-flex items-baseline border-b border-dotted px-0.5 font-medium ${colorClass}`}>
+      <span className={`inline underline decoration-dotted underline-offset-4 px-0.5 font-medium ${colorClass}`}>
         {content}
       </span>
     )
@@ -149,9 +149,9 @@ function TokenChip({
   const isActive = activeTokenKey === tokenKey
   const activeClass = isActive
     ? node.kind === 'grammar'
-      ? 'border-solid bg-violet-50/70 dark:bg-violet-950/30'
-      : 'border-solid bg-sky-50/70 dark:bg-sky-950/30'
-    : 'border-dotted'
+      ? 'decoration-solid bg-violet-50/70 dark:bg-violet-950/30'
+      : 'decoration-solid bg-sky-50/70 dark:bg-sky-950/30'
+    : 'decoration-dotted'
 
   return (
     <button
@@ -170,7 +170,7 @@ function TokenChip({
         }
         onTokenSelect?.(node)
       }}
-      className={`inline-flex items-baseline rounded-xs border-b px-0.5 font-medium transition-colors hover:bg-stone-100/70 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:hover:bg-stone-800/60 ${activeClass} ${colorClass}`}
+      className={`inline cursor-pointer rounded-xs underline underline-offset-4 px-0.5 font-medium transition-colors hover:bg-stone-100/70 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:hover:bg-stone-800/60 ${activeClass} ${colorClass}`}
     >
       {content}
     </button>
