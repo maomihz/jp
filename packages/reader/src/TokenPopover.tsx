@@ -54,22 +54,23 @@ function isTokenTriggerTarget(target: EventTarget | null): boolean {
 
 export function TokenPopoverProvider({ children }: { children: React.ReactNode }) {
   const [active, setActive] = React.useState<ActiveTokenPopover | null>(null)
+  const activeRef = React.useRef<ActiveTokenPopover | null>(null)
   const restoreTriggerRef = React.useRef<HTMLElement | null>(null)
   const restoreOnEscapeRef = React.useRef(false)
   const isDesktop = useIsDesktop()
 
+  React.useEffect(() => {
+    activeRef.current = active
+  }, [active])
+
   const closeTokenPopover = React.useCallback((expectedKey?: string) => {
-    setActive((prev) => {
-      if (!prev) {
-        return null
-      }
-      if (expectedKey !== undefined && prev.tokenKey !== expectedKey) {
-        return prev
-      }
-      restoreTriggerRef.current = restoreOnEscapeRef.current ? prev.triggerEl : null
-      restoreOnEscapeRef.current = false
-      return null
-    })
+    const current = activeRef.current
+    if (!current || (expectedKey !== undefined && current.tokenKey !== expectedKey)) {
+      return
+    }
+    restoreTriggerRef.current = restoreOnEscapeRef.current ? current.triggerEl : null
+    restoreOnEscapeRef.current = false
+    setActive(null)
   }, [])
 
   const openTokenPopover = React.useCallback(
