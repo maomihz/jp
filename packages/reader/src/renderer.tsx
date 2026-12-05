@@ -12,9 +12,9 @@ import type {
 import { useReader } from './state'
 
 const FONT_SIZE_CLASSES: Record<ReaderFontSize, string> = {
-  sm: 'text-sm leading-relaxed',
-  md: 'text-base leading-loose',
-  lg: 'text-lg leading-loose',
+  sm: 'text-[15px] leading-[2]',
+  md: 'text-[17px] leading-[2.1]',
+  lg: 'text-[19px] leading-[2.15]',
 }
 
 const ALIGNMENT_CLASSES: Record<TableAlignment, string> = {
@@ -25,11 +25,27 @@ const ALIGNMENT_CLASSES: Record<TableAlignment, string> = {
 
 export function RubyText({ node }: { node: RubyNode }) {
   const {
-    preferences: { showFurigana },
+    preferences: { furiganaMode },
   } = useReader()
 
-  if (!showFurigana) {
+  if (furiganaMode === 'off') {
     return <span>{node.base}</span>
+  }
+
+  if (furiganaMode === 'peek') {
+    return (
+      <ruby
+        tabIndex={0}
+        className="group/ruby mx-0.5 cursor-pointer align-baseline rounded-sm transition-colors hover:bg-amber-100/70 focus:bg-amber-100/70 focus:outline-none dark:hover:bg-amber-900/35 dark:focus:bg-amber-900/35"
+      >
+        {node.base}
+        <rp>(</rp>
+        <rt className="text-[0.62em] font-normal text-stone-500 opacity-0 transition-opacity duration-150 select-none group-hover/ruby:opacity-100 group-focus/ruby:opacity-100 dark:text-stone-400">
+          {node.reading}
+        </rt>
+        <rp>)</rp>
+      </ruby>
+    )
   }
 
   return (
@@ -41,6 +57,50 @@ export function RubyText({ node }: { node: RubyNode }) {
       </rt>
       <rp>)</rp>
     </ruby>
+  )
+}
+
+export function RecallText({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
+  const {
+    preferences: { recallMode },
+  } = useReader()
+  const [revealed, setRevealed] = React.useState(false)
+
+  React.useEffect(() => {
+    setRevealed(false)
+  }, [recallMode])
+
+  if (recallMode === 'show') {
+    return <span className={className}>{children}</span>
+  }
+
+  return (
+    <span
+      role="button"
+      tabIndex={0}
+      aria-pressed={revealed}
+      title={revealed ? 'Click to hide' : 'Click or hover to reveal'}
+      onClick={() => setRevealed((prev) => !prev)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          setRevealed((prev) => !prev)
+        }
+      }}
+      className={`inline-block cursor-pointer rounded-sm transition-[filter,opacity] duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/60 ${
+        revealed
+          ? 'blur-0'
+          : 'blur-[5px] select-none hover:blur-0 focus:blur-0'
+      } ${className}`}
+    >
+      {children}
+    </span>
   )
 }
 
@@ -226,7 +286,7 @@ export function DocumentRenderer({ blocks, className = '', onTokenSelect }: Docu
             return (
               <blockquote
                 key={index}
-                className="border-l-2 border-stone-300 pl-4 text-stone-600 dark:border-stone-700 dark:text-stone-300"
+                className="rounded-r-lg border-l-3 border-amber-500/70 bg-amber-50/50 py-2.5 pr-4 pl-4 text-stone-700 dark:border-amber-500/50 dark:bg-amber-950/20 dark:text-stone-300"
               >
                 <InlineRenderer nodes={block.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
               </blockquote>
@@ -241,12 +301,16 @@ export function DocumentRenderer({ blocks, className = '', onTokenSelect }: Docu
             )
           case 'code':
             return (
-              <pre
-                key={index}
-                className="overflow-x-auto rounded-lg border border-stone-200 bg-stone-50 p-4 font-mono text-xs leading-relaxed text-stone-800 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-200"
-              >
-                <code>{block.content}</code>
-              </pre>
+              <div key={index} className="overflow-hidden rounded-xl border border-stone-200 bg-stone-50 dark:border-stone-800 dark:bg-stone-900/90">
+                {block.language && (
+                  <div className="border-b border-stone-200 bg-stone-100/80 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-stone-500 uppercase dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
+                    {block.language === 'mermaid' ? '相関図・フロー図 (Mermaid)' : block.language}
+                  </div>
+                )}
+                <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-stone-800 dark:text-stone-200">
+                  <code>{block.content}</code>
+                </pre>
+              </div>
             )
           case 'table':
             return (

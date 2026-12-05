@@ -101,9 +101,13 @@ export interface ParsedDocument {
 
 export type ReaderFontSize = 'sm' | 'md' | 'lg'
 export type ReaderTheme = 'light' | 'dark'
+export type FuriganaMode = 'on' | 'peek' | 'off'
+export type RecallMode = 'show' | 'blur'
 
 export interface ReaderPreferences {
   showFurigana: boolean
+  furiganaMode: FuriganaMode
+  recallMode: RecallMode
   fontSize: ReaderFontSize
   theme: ReaderTheme
 }

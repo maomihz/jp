@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { parseMarkdownDocument } from './parser'
-import { DocumentRenderer } from './renderer'
+import { DocumentRenderer, RecallText } from './renderer'
 import { ReaderProvider, useReader } from './state'
 
 function FuriganaToggleProbe() {
@@ -58,5 +58,24 @@ describe('DocumentRenderer & ReaderProvider', () => {
       kind: 'grammar',
       children: [{ type: 'text', content: 'てしまう' }],
     })
+  })
+
+  it('supports peek furigana mode and interactive recall blur mode', () => {
+    const doc = parseMarkdownDocument('奇蹟【きせき】')
+
+    render(
+      <ReaderProvider initialPreferences={{ furiganaMode: 'peek', recallMode: 'blur' }}>
+        <DocumentRenderer blocks={doc.blocks} />
+        <RecallText>Miracle</RecallText>
+      </ReaderProvider>,
+    )
+
+    const reading = screen.getByText('きせき')
+    expect(reading.className).toContain('opacity-0')
+
+    const recallButton = screen.getByRole('button', { name: 'Miracle' })
+    expect(recallButton).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(recallButton)
+    expect(recallButton).toHaveAttribute('aria-pressed', 'true')
   })
 })

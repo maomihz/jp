@@ -1,5 +1,5 @@
 export { extractPlainText, parseInline, parseMarkdownDocument } from './parser'
-export { DocumentRenderer, InlineRenderer, RubyText } from './renderer'
+export { DocumentRenderer, InlineRenderer, RecallText, RubyText } from './renderer'
 export type { DocumentRendererProps, InlineRendererProps } from './renderer'
 export type {
   BlockNode,
@@ -8,6 +8,7 @@ export type {
   DividerNode,
   DocumentTocEntry,
   EmphasisNode,
+  FuriganaMode,
   HeadingLevel,
   HeadingNode,
   InlineNode,
@@ -20,6 +21,7 @@ export type {
   ReaderFontSize,
   ReaderPreferences,
   ReaderTheme,
+  RecallMode,
   RubyNode,
   TableAlignment,
   TableNode,
