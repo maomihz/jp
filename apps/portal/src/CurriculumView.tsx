@@ -10,9 +10,15 @@ const FONT_SIZE_CLASSES: Record<ReaderFontSize, string> = {
   lg: 'text-lg leading-loose',
 }
 
-function RubyTextLine({ text }: { text: string }) {
+function RubyTextLine({
+  text,
+  disableRubyFocus = false,
+}: {
+  text: string
+  disableRubyFocus?: boolean
+}) {
   const nodes = React.useMemo(() => parseInline(text), [text])
-  return <InlineRenderer nodes={nodes} />
+  return <InlineRenderer nodes={nodes} disableRubyFocus={disableRubyFocus} />
 }
 
 function LessonQuiz({ questions }: { questions: readonly QuizQuestion[] }) {
@@ -75,7 +81,7 @@ function LessonQuiz({ questions }: { questions: readonly QuizQuestion[] }) {
                     }
                     className={`rounded-md border px-3 py-2 text-left text-sm transition-colors ${buttonClass}`}
                   >
-                    <RubyTextLine text={choice} />
+                    <RubyTextLine text={choice} disableRubyFocus />
                   </button>
                 )
               })}
@@ -297,6 +303,33 @@ export function CurriculumView() {
   )
   const [matrixId, setMatrixId] = React.useState<string>(SYNONYM_MATRICES[0]?.matrix_id ?? 'M01')
   const [searchQuery, setSearchQuery] = React.useState('')
+  const searchInputRef = React.useRef<HTMLInputElement>(null)
+
+  const selectLesson = React.useCallback((nextUnitNumber: number, nextLessonId: string) => {
+    setUnitNumber(nextUnitNumber)
+    setLessonId(nextLessonId)
+    window.scrollTo({ top: 0 })
+  }, [])
+
+  React.useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = document.activeElement as HTMLElement | null
+      const isEditing =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        Boolean(target?.isContentEditable)
+      if (event.key === '/' && !isEditing) {
+        event.preventDefault()
+        searchInputRef.current?.focus()
+      } else if (event.key === 'Escape' && document.activeElement === searchInputRef.current) {
+        setSearchQuery('')
+        searchInputRef.current?.blur()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   const allLessons = React.useMemo(
     () =>
@@ -400,10 +433,11 @@ export function CurriculumView() {
         </div>
 
         <input
+          ref={searchInputRef}
           type="search"
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
-          placeholder="文法・意味・マトリクスを検索"
+          placeholder="文法・意味・マトリクスを検索 (/)"
           aria-label="Search N3 curriculum"
           className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-900 placeholder:text-stone-400 focus:border-amber-500 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500"
         />
@@ -447,10 +481,7 @@ export function CurriculumView() {
                   <button
                     key={lesson.lesson_id}
                     type="button"
-                    onClick={() => {
-                      setUnitNumber(uNum)
-                      setLessonId(lesson.lesson_id)
-                    }}
+                    onClick={() => selectLesson(uNum, lesson.lesson_id)}
                     className={`block w-full truncate rounded-md px-2 py-1 text-left transition-colors ${
                       lesson.lesson_id === activeLesson.lesson_id
                         ? 'bg-amber-50 font-semibold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200'
@@ -474,7 +505,10 @@ export function CurriculumView() {
                 <button
                   key={matrix.matrix_id}
                   type="button"
-                  onClick={() => setMatrixId(matrix.matrix_id)}
+                  onClick={() => {
+                    setMatrixId(matrix.matrix_id)
+                    window.scrollTo({ top: 0 })
+                  }}
                   className={`block w-full truncate rounded-md px-2 py-1 text-left transition-colors ${
                     matrix.matrix_id === activeMatrix.matrix_id
                       ? 'bg-amber-50 font-semibold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200'
@@ -495,18 +529,12 @@ export function CurriculumView() {
             lesson={activeLesson}
             {...(prevEntry
               ? {
-                  onPrev: () => {
-                    setUnitNumber(prevEntry.unitNumber)
-                    setLessonId(prevEntry.lesson.lesson_id)
-                  },
+                  onPrev: () => selectLesson(prevEntry.unitNumber, prevEntry.lesson.lesson_id),
                 }
               : {})}
             {...(nextEntry
               ? {
-                  onNext: () => {
-                    setUnitNumber(nextEntry.unitNumber)
-                    setLessonId(nextEntry.lesson.lesson_id)
-                  },
+                  onNext: () => selectLesson(nextEntry.unitNumber, nextEntry.lesson.lesson_id),
                 }
               : {})}
           />

@@ -147,13 +147,20 @@ export function GuideReaderView({ guide }: { guide: GuideEntry }) {
     })
   }, [vocabEntries, selectedCategory, normalizedQuery])
 
+  const selectMode = React.useCallback((nextMode: GuideMode) => {
+    setMode(nextMode)
+    window.scrollTo({ top: 0 })
+  }, [])
+
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.key === '/' &&
-        document.activeElement?.tagName !== 'INPUT' &&
-        document.activeElement?.tagName !== 'TEXTAREA'
-      ) {
+      const target = document.activeElement as HTMLElement | null
+      const isEditing =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        Boolean(target?.isContentEditable)
+      if (event.key === '/' && !isEditing) {
         event.preventDefault()
         searchInputRef.current?.focus()
       } else if (event.key === 'Escape' && document.activeElement === searchInputRef.current) {
@@ -238,7 +245,7 @@ export function GuideReaderView({ guide }: { guide: GuideEntry }) {
             <div className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-stone-100 p-1 text-xs dark:bg-stone-950">
               <button
                 type="button"
-                onClick={() => setMode('reader')}
+                onClick={() => selectMode('reader')}
                 aria-pressed={mode === 'reader'}
                 className={`rounded-md px-2 py-1.5 font-medium transition-colors ${
                   mode === 'reader'
@@ -250,7 +257,7 @@ export function GuideReaderView({ guide }: { guide: GuideEntry }) {
               </button>
               <button
                 type="button"
-                onClick={() => setMode('vocab')}
+                onClick={() => selectMode('vocab')}
                 aria-pressed={mode === 'vocab'}
                 className={`rounded-md px-2 py-1.5 font-medium transition-colors ${
                   mode === 'vocab'

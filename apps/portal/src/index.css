@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../../../packages/reader/src";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {

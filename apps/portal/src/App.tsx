@@ -18,9 +18,30 @@ const RECALL_OPTIONS: readonly { value: RecallMode; label: string }[] = [
   { value: 'blur', label: 'Blur' },
 ]
 
+function readInitialSection(): ActiveSection {
+  if (typeof window === 'undefined') {
+    return 'guide'
+  }
+  const view = new URLSearchParams(window.location.search).get('view')
+  return view === 'curriculum' ? 'curriculum' : 'guide'
+}
+
 function PortalShell() {
-  const [section, setSection] = React.useState<ActiveSection>('guide')
+  const [section, setSection] = React.useState<ActiveSection>(readInitialSection)
   const { preferences, setFuriganaMode, setRecallMode, setFontSize, toggleTheme } = useReader()
+
+  const selectSection = React.useCallback((next: ActiveSection) => {
+    setSection(next)
+    const url = new URL(window.location.href)
+    if (next === 'curriculum') {
+      url.searchParams.set('view', 'curriculum')
+      url.hash = ''
+    } else {
+      url.searchParams.delete('view')
+    }
+    window.history.replaceState(null, '', url)
+    window.scrollTo({ top: 0 })
+  }, [])
 
   React.useEffect(() => {
     document.documentElement.classList.toggle('dark', preferences.theme === 'dark')
@@ -39,7 +60,7 @@ function PortalShell() {
             <nav aria-label="Primary" className="flex items-center gap-1 text-sm">
               <button
                 type="button"
-                onClick={() => setSection('guide')}
+                onClick={() => selectSection('guide')}
                 className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
                   section === 'guide'
                     ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
@@ -50,7 +71,7 @@ function PortalShell() {
               </button>
               <button
                 type="button"
-                onClick={() => setSection('curriculum')}
+                onClick={() => selectSection('curriculum')}
                 className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
                   section === 'curriculum'
                     ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'

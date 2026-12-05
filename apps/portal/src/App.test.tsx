@@ -26,6 +26,10 @@ describe('Portal App', () => {
     fireEvent.click(screen.getByRole('button', { name: /ふりがな/ }))
     expect(screen.queryByText('ひとりぐ')).not.toBeInTheDocument()
 
+    // Switch to next lesson
+    fireEvent.click(screen.getByRole('button', { name: /次のレッスン/ }))
+    expect(screen.getByRole('heading', { level: 2 })).not.toHaveTextContent('Using 初めて')
+
     // Switch to Synonym Matrices
     fireEvent.click(screen.getByRole('button', { name: /類義表現/ }))
     expect(screen.getByText('最小対テスト')).toBeInTheDocument()
@@ -47,9 +51,16 @@ describe('Portal App', () => {
     expect(screen.queryByText('ためら')).not.toBeInTheDocument()
     expect(screen.getByText('ばぶるけいき')).toBeInTheDocument()
 
-    // Enable Recall Blur
+    // Enable Recall Blur and reveal a blurred meaning on click
     fireEvent.click(screen.getByRole('button', { name: 'Blur' }))
-    const blurredMeanings = screen.getAllByRole('button', { pressed: false })
+    const blurredMeanings = screen.getAllByTitle('Click or hover to reveal')
     expect(blurredMeanings.length).toBeGreaterThan(0)
+    const firstMeaning = blurredMeanings[0]!
+    expect(firstMeaning).toHaveAttribute('aria-pressed', 'false')
+    expect(firstMeaning.className).toContain('blur-[5px]')
+
+    fireEvent.click(firstMeaning)
+    expect(firstMeaning).toHaveAttribute('aria-pressed', 'true')
+    expect(firstMeaning.className).toContain('blur-0')
   })
 })
