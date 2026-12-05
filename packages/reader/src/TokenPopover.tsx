@@ -55,6 +55,7 @@ function isTokenTriggerTarget(target: EventTarget | null): boolean {
 export function TokenPopoverProvider({ children }: { children: React.ReactNode }) {
   const [active, setActive] = React.useState<ActiveTokenPopover | null>(null)
   const restoreTriggerRef = React.useRef<HTMLElement | null>(null)
+  const restoreOnEscapeRef = React.useRef(false)
   const isDesktop = useIsDesktop()
 
   const closeTokenPopover = React.useCallback((expectedKey?: string) => {
@@ -65,7 +66,8 @@ export function TokenPopoverProvider({ children }: { children: React.ReactNode }
       if (expectedKey !== undefined && prev.tokenKey !== expectedKey) {
         return prev
       }
-      restoreTriggerRef.current = prev.triggerEl
+      restoreTriggerRef.current = restoreOnEscapeRef.current ? prev.triggerEl : null
+      restoreOnEscapeRef.current = false
       return null
     })
   }, [])
@@ -78,6 +80,7 @@ export function TokenPopoverProvider({ children }: { children: React.ReactNode }
       render: (node: TokenNode, close: () => void) => React.ReactNode,
     ) => {
       restoreTriggerRef.current = null
+      restoreOnEscapeRef.current = false
       setActive({ tokenKey, node, triggerEl, render })
     },
     [],
@@ -125,6 +128,9 @@ export function TokenPopoverProvider({ children }: { children: React.ReactNode }
                 <Popover.Content
                   sideOffset={8}
                   collisionPadding={16}
+                  onEscapeKeyDown={() => {
+                    restoreOnEscapeRef.current = true
+                  }}
                   onInteractOutside={(event) => {
                     if (isTokenTriggerTarget(event.target)) {
                       event.preventDefault()
@@ -152,6 +158,9 @@ export function TokenPopoverProvider({ children }: { children: React.ReactNode }
               <Dialog.Portal>
                 <Dialog.Content
                   aria-describedby={undefined}
+                  onEscapeKeyDown={() => {
+                    restoreOnEscapeRef.current = true
+                  }}
                   onInteractOutside={(event) => {
                     if (isTokenTriggerTarget(event.target)) {
                       event.preventDefault()

@@ -147,6 +147,11 @@ function TokenChip({
   }
 
   const isActive = activeTokenKey === tokenKey
+  const activeClass = isActive
+    ? node.kind === 'grammar'
+      ? 'border-solid bg-violet-50/70 dark:bg-violet-950/30'
+      : 'border-solid bg-sky-50/70 dark:bg-sky-950/30'
+    : 'border-dotted'
 
   return (
     <button
@@ -165,9 +170,7 @@ function TokenChip({
         }
         onTokenSelect?.(node)
       }}
-      className={`inline-flex items-baseline rounded-xs border-b border-dotted px-0.5 font-medium transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:hover:bg-stone-800 ${
-        isActive ? 'bg-stone-200/80 dark:bg-stone-800' : ''
-      } ${colorClass}`}
+      className={`inline-flex items-baseline rounded-xs border-b px-0.5 font-medium transition-colors hover:bg-stone-100/70 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:hover:bg-stone-800/60 ${activeClass} ${colorClass}`}
     >
       {content}
     </button>
