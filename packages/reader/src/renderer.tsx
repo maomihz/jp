@@ -10,7 +10,7 @@ import type {
   TokenNode,
 } from './schema'
 import { useReader } from './state'
-import { useTokenPopover } from './TokenPopover'
+import { useActiveTokenKey, useTokenPopoverActions } from './TokenPopover'
 
 export const READER_FONT_SIZE_CLASSES: Record<ReaderFontSize, string> = {
   sm: 'text-[15px] leading-[2]',
@@ -119,8 +119,15 @@ function TokenChip({
 }: {
   node: TokenNode
 } & ReaderActions) {
-  const popover = useTokenPopover()
-  const buttonRef = React.useRef<HTMLButtonElement | null>(null)
+  const popoverActions = useTokenPopoverActions()
+  const activeTokenKey = useActiveTokenKey()
+  const tokenKey = React.useId()
+
+  React.useEffect(() => {
+    return () => {
+      popoverActions?.closeTokenPopover(tokenKey)
+    }
+  }, [popoverActions, tokenKey])
 
   const colorClass =
     node.kind === 'grammar'
@@ -139,18 +146,19 @@ function TokenChip({
     )
   }
 
-  const isActive = Boolean(popover?.activeTriggerEl && popover.activeTriggerEl === buttonRef.current)
+  const isActive = activeTokenKey === tokenKey
 
   return (
     <button
-      ref={buttonRef}
       type="button"
       data-reader-token="true"
       aria-expanded={renderTokenPopover ? isActive : undefined}
       onClick={(event) => {
-        if (renderTokenPopover && popover) {
-          const opened = popover.openTokenPopover(node, event.currentTarget, renderTokenPopover)
-          if (opened) {
+        if (renderTokenPopover && popoverActions) {
+          if (isActive) {
+            popoverActions.closeTokenPopover(tokenKey)
+          } else {
+            popoverActions.openTokenPopover(tokenKey, node, event.currentTarget, renderTokenPopover)
             onTokenSelect?.(node)
           }
           return

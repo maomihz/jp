@@ -112,16 +112,21 @@ export function ReaderProvider({ children, initialPreferences, storageKey }: Rea
   const [preferences, setPreferences] = React.useState<ReaderPreferences>(() =>
     readStoredPreferences(initialPreferences, storageKey),
   )
+  const hasMountedRef = React.useRef(false)
+
+  React.useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true
+      return
+    }
+    persistPreferences(preferences, storageKey)
+  }, [preferences, storageKey])
 
   const updatePreferences = React.useCallback(
     (updater: (prev: ReaderPreferences) => ReaderPreferences) => {
-      setPreferences((prev) => {
-        const next = updater(prev)
-        persistPreferences(next, storageKey)
-        return next
-      })
+      setPreferences(updater)
     },
-    [storageKey],
+    [],
   )
 
   const value = React.useMemo<ReaderContextValue>(

@@ -179,4 +179,26 @@ describe('DocumentRenderer & ReaderProvider', () => {
       window.matchMedia = originalMatchMedia
     }
   })
+
+  it('closes the active popover when its trigger token unmounts', () => {
+    const doc = parseMarkdownDocument('[[term_a|語A]]')
+    const { rerender } = render(
+      <ReaderProvider>
+        <DocumentRenderer
+          blocks={doc.blocks}
+          renderTokenPopover={(node) => <span>Active: {node.id}</span>}
+        />
+      </ReaderProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: '語A' }))
+    expect(screen.getByText('Active: term_a')).toBeInTheDocument()
+
+    rerender(
+      <ReaderProvider>
+        <DocumentRenderer blocks={[]} />
+      </ReaderProvider>,
+    )
+    expect(screen.queryByText('Active: term_a')).not.toBeInTheDocument()
+  })
 })
