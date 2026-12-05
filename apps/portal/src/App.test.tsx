@@ -74,11 +74,11 @@ describe('Portal App', () => {
     // Double-angle furigana 《え》 inside [[...|...]] renders as <rt>
     expect(screen.getByText('え')).toBeInTheDocument()
 
-    // Clicking a vocab token opens its detail card
+    // Clicking a vocab token opens its dictionary popover and closes cleanly
     fireEvent.click(screen.getByRole('button', { name: 'あずかりじょ' }))
-    expect(screen.getByRole('complementary', { name: 'Selected vocabulary' })).toHaveTextContent(
-      '預かり所',
-    )
+    expect(screen.getByRole('heading', { level: 3, name: '預かり所' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close dictionary popover' }))
+    expect(screen.queryByRole('heading', { level: 3, name: '預かり所' })).not.toBeInTheDocument()
 
     // Switch to MH2ndG vocab deck
     fireEvent.click(screen.getByRole('tab', { name: /語彙/ }))

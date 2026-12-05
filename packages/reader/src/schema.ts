@@ -114,4 +114,5 @@ export interface ReaderPreferences {
 
 export interface ReaderActions {
   onTokenSelect?: (node: TokenNode) => void
+  renderTokenPopover?: (node: TokenNode, close: () => void) => React.ReactNode
 }

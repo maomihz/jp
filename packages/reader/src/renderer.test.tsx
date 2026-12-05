@@ -78,4 +78,63 @@ describe('DocumentRenderer & ReaderProvider', () => {
     fireEvent.click(recallButton)
     expect(recallButton).toHaveAttribute('aria-pressed', 'true')
   })
+
+  it('renders a desktop popover and mobile bottom-sheet dialog when renderTokenPopover is provided', () => {
+    const doc = parseMarkdownDocument('[[あずかりじょ]]')
+    const originalMatchMedia = window.matchMedia
+
+    try {
+      // Desktop viewport (>= 640px)
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }))
+
+      const { unmount } = render(
+        <ReaderProvider>
+          <DocumentRenderer
+            blocks={doc.blocks}
+            renderTokenPopover={(node, close) => (
+              <div>
+                <span>Desktop Def: {node.id}</span>
+                <button type="button" onClick={close}>
+                  Close
+                </button>
+              </div>
+            )}
+          />
+        </ReaderProvider>,
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'あずかりじょ' }))
+      expect(screen.getByText('Desktop Def: あずかりじょ')).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+      expect(screen.queryByText('Desktop Def: あずかりじょ')).not.toBeInTheDocument()
+      unmount()
+
+      // Mobile viewport (< 640px)
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }))
+
+      render(
+        <ReaderProvider>
+          <DocumentRenderer
+            blocks={doc.blocks}
+            renderTokenPopover={(node) => <span>Mobile Sheet: {node.id}</span>}
+          />
+        </ReaderProvider>,
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'あずかりじょ' }))
+      expect(screen.getByRole('dialog')).toHaveTextContent('Mobile Sheet: あずかりじょ')
+    } finally {
+      window.matchMedia = originalMatchMedia
+    }
+  })
 })

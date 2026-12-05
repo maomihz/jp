@@ -10,6 +10,7 @@ import type {
   TokenNode,
 } from './schema'
 import { useReader } from './state'
+import { TokenPopover } from './TokenPopover'
 
 export const READER_FONT_SIZE_CLASSES: Record<ReaderFontSize, string> = {
   sm: 'text-[15px] leading-[2]',
@@ -113,18 +114,21 @@ export function RecallText({
 function TokenChip({
   node,
   onTokenSelect,
+  renderTokenPopover,
 }: {
   node: TokenNode
   onTokenSelect?: (node: TokenNode) => void
+  renderTokenPopover?: (node: TokenNode, close: () => void) => React.ReactNode
 }) {
   const colorClass =
     node.kind === 'grammar'
       ? 'text-violet-700 dark:text-violet-300 border-violet-300 dark:border-violet-700'
       : 'text-sky-700 dark:text-sky-300 border-sky-300 dark:border-sky-700'
 
-  const content = <InlineRenderer nodes={node.children} />
+  const isInteractive = Boolean(onTokenSelect || renderTokenPopover)
+  const content = <InlineRenderer nodes={node.children} disableRubyFocus={isInteractive} />
 
-  if (!onTokenSelect) {
+  if (!isInteractive) {
     return (
       <span className={`inline-flex items-baseline border-b border-dotted px-0.5 font-medium ${colorClass}`}>
         {content}
@@ -132,15 +136,29 @@ function TokenChip({
     )
   }
 
-  return (
+  const triggerButton = (
     <button
       type="button"
-      onClick={() => onTokenSelect(node)}
-      className={`inline-flex items-baseline border-b border-dotted px-0.5 font-medium transition-colors hover:bg-stone-100 dark:hover:bg-stone-800 ${colorClass}`}
+      onClick={renderTokenPopover ? undefined : () => onTokenSelect?.(node)}
+      className={`inline-flex items-baseline rounded-xs border-b border-dotted px-0.5 font-medium transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:hover:bg-stone-800 ${colorClass}`}
     >
       {content}
     </button>
   )
+
+  if (renderTokenPopover) {
+    return (
+      <TokenPopover
+        trigger={triggerButton}
+        title={node.id}
+        {...(onTokenSelect ? { onOpen: () => onTokenSelect(node) } : {})}
+      >
+        {(close) => renderTokenPopover(node, close)}
+      </TokenPopover>
+    )
+  }
+
+  return triggerButton
 }
 
 export interface InlineRendererProps extends ReaderActions {
@@ -151,8 +169,14 @@ export interface InlineRendererProps extends ReaderActions {
 export function InlineRenderer({
   nodes,
   onTokenSelect,
+  renderTokenPopover,
   disableRubyFocus = false,
 }: InlineRendererProps) {
+  const actionProps: ReaderActions = {
+    ...(onTokenSelect ? { onTokenSelect } : {}),
+    ...(renderTokenPopover ? { renderTokenPopover } : {}),
+  }
+
   return (
     <>
       {nodes.map((node, index) => {
@@ -168,7 +192,7 @@ export function InlineRenderer({
               <TokenChip
                 key={`${node.id}-${index}`}
                 node={node}
-                {...(onTokenSelect ? { onTokenSelect } : {})}
+                {...actionProps}
               />
             )
           case 'emphasis': {
@@ -181,7 +205,7 @@ export function InlineRenderer({
                   <InlineRenderer
                     nodes={node.children}
                     disableRubyFocus={disableRubyFocus}
-                    {...(onTokenSelect ? { onTokenSelect } : {})}
+                    {...actionProps}
                   />
                 </code>
               )
@@ -192,7 +216,7 @@ export function InlineRenderer({
                   <InlineRenderer
                     nodes={node.children}
                     disableRubyFocus={disableRubyFocus}
-                    {...(onTokenSelect ? { onTokenSelect } : {})}
+                    {...actionProps}
                   />
                 </strong>
               )
@@ -202,7 +226,7 @@ export function InlineRenderer({
                 <InlineRenderer
                   nodes={node.children}
                   disableRubyFocus={disableRubyFocus}
-                  {...(onTokenSelect ? { onTokenSelect } : {})}
+                  {...actionProps}
                 />
               </em>
             )
@@ -216,20 +240,24 @@ export function InlineRenderer({
 function ListRenderer({
   list,
   onTokenSelect,
+  renderTokenPopover,
 }: {
   list: ListNode
-  onTokenSelect?: (node: TokenNode) => void
-}) {
+} & ReaderActions) {
   const Tag = list.ordered ? 'ol' : 'ul'
   const listStyle = list.ordered ? 'list-decimal' : 'list-disc'
+  const actionProps: ReaderActions = {
+    ...(onTokenSelect ? { onTokenSelect } : {}),
+    ...(renderTokenPopover ? { renderTokenPopover } : {}),
+  }
   return (
     <Tag className={`space-y-1.5 pl-6 ${listStyle}`}>
       {list.items.map((item, itemIndex) => (
         <li key={itemIndex}>
-          <InlineRenderer nodes={item.content} {...(onTokenSelect ? { onTokenSelect } : {})} />
+          <InlineRenderer nodes={item.content} {...actionProps} />
           {item.children && (
             <div className="mt-1.5">
-              <ListRenderer list={item.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+              <ListRenderer list={item.children} {...actionProps} />
             </div>
           )}
         </li>
@@ -240,9 +268,9 @@ function ListRenderer({
 
 function renderHeading(
   block: Extract<BlockNode, { type: 'heading' }>,
-  onTokenSelect?: (node: TokenNode) => void,
+  actionProps: ReaderActions,
 ) {
-  const inline = <InlineRenderer nodes={block.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+  const inline = <InlineRenderer nodes={block.children} {...actionProps} />
   switch (block.level) {
     case 1:
       return (
@@ -288,21 +316,30 @@ export interface DocumentRendererProps extends ReaderActions {
   className?: string
 }
 
-export function DocumentRenderer({ blocks, className = '', onTokenSelect }: DocumentRendererProps) {
+export function DocumentRenderer({
+  blocks,
+  className = '',
+  onTokenSelect,
+  renderTokenPopover,
+}: DocumentRendererProps) {
   const {
     preferences: { fontSize },
   } = useReader()
+  const actionProps: ReaderActions = {
+    ...(onTokenSelect ? { onTokenSelect } : {}),
+    ...(renderTokenPopover ? { renderTokenPopover } : {}),
+  }
 
   return (
     <article className={`space-y-4 text-stone-800 dark:text-stone-200 ${READER_FONT_SIZE_CLASSES[fontSize]} ${className}`}>
       {blocks.map((block, index) => {
         switch (block.type) {
           case 'heading':
-            return <React.Fragment key={block.id}>{renderHeading(block, onTokenSelect)}</React.Fragment>
+            return <React.Fragment key={block.id}>{renderHeading(block, actionProps)}</React.Fragment>
           case 'paragraph':
             return (
               <p key={index}>
-                <InlineRenderer nodes={block.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+                <InlineRenderer nodes={block.children} {...actionProps} />
               </p>
             )
           case 'blockquote':
@@ -311,7 +348,7 @@ export function DocumentRenderer({ blocks, className = '', onTokenSelect }: Docu
                 key={index}
                 className="rounded-r-lg border-l-3 border-amber-500/70 bg-amber-50/50 py-2.5 pr-4 pl-4 text-stone-700 dark:border-amber-500/50 dark:bg-amber-950/20 dark:text-stone-300"
               >
-                <InlineRenderer nodes={block.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+                <InlineRenderer nodes={block.children} {...actionProps} />
               </blockquote>
             )
           case 'list':
@@ -319,7 +356,7 @@ export function DocumentRenderer({ blocks, className = '', onTokenSelect }: Docu
               <ListRenderer
                 key={index}
                 list={block}
-                {...(onTokenSelect ? { onTokenSelect } : {})}
+                {...actionProps}
               />
             )
           case 'code':
@@ -349,7 +386,7 @@ export function DocumentRenderer({ blocks, className = '', onTokenSelect }: Docu
                             scope="col"
                             className={`border-b border-stone-200 px-3 py-2 font-semibold dark:border-stone-800 ${ALIGNMENT_CLASSES[align]}`}
                           >
-                            <InlineRenderer nodes={header} {...(onTokenSelect ? { onTokenSelect } : {})} />
+                            <InlineRenderer nodes={header} {...actionProps} />
                           </th>
                         )
                       })}
@@ -362,7 +399,7 @@ export function DocumentRenderer({ blocks, className = '', onTokenSelect }: Docu
                           const align = block.alignments[cellIndex] ?? 'left'
                           return (
                             <td key={cellIndex} className={`px-3 py-2 align-top ${ALIGNMENT_CLASSES[align]}`}>
-                              <InlineRenderer nodes={cell} {...(onTokenSelect ? { onTokenSelect } : {})} />
+                              <InlineRenderer nodes={cell} {...actionProps} />
                             </td>
                           )
                         })}

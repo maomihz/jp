@@ -22,18 +22,38 @@ function VocabExample({ example }: { example: string }) {
   )
 }
 
-function TokenInspector({
+function DictionaryPopoverCard({
   item,
+  fallbackId,
   onClose,
 }: {
-  item: VocabItem
+  item: VocabItem | undefined
+  fallbackId: string
   onClose: () => void
 }) {
+  if (!item) {
+    return (
+      <div className="space-y-2">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="text-base font-bold text-stone-950 dark:text-stone-50">{fallbackId}</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dictionary popover"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-xs text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
+          >
+            ✕
+          </button>
+        </div>
+        <p className="text-xs text-stone-500 dark:text-stone-400">
+          Grammar or expression note in context.
+        </p>
+      </div>
+    )
+  }
+
   return (
-    <aside
-      aria-label="Selected vocabulary"
-      className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900"
-    >
+    <div>
       <div className="flex items-start justify-between gap-2">
         <div>
           <span className="inline-block rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300">
@@ -49,8 +69,8 @@ function TokenInspector({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close vocabulary detail"
-          className="rounded-md px-2 py-1 text-xs text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
+          aria-label="Close dictionary popover"
+          className="flex h-8 w-8 items-center justify-center rounded-md text-xs text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
         >
           ✕
         </button>
@@ -59,7 +79,7 @@ function TokenInspector({
         <RecallText>{item.meaning}</RecallText>
       </p>
       <VocabExample example={item.example} />
-    </aside>
+    </div>
   )
 }
 
@@ -69,7 +89,6 @@ export function Mh2ndgView() {
   } = useReader()
   const [mode, setMode] = React.useState<Mh2ndgMode>('chapters')
   const [chapterId, setChapterId] = React.useState<string>(contentData.chapters[0]!.id)
-  const [selectedToken, setSelectedToken] = React.useState<VocabItem | null>(null)
   const [query, setQuery] = React.useState('')
   const [levelFilter, setLevelFilter] = React.useState<string>('ALL')
   const searchInputRef = React.useRef<HTMLInputElement | null>(null)
@@ -117,16 +136,19 @@ export function Mh2ndgView() {
     [activeChapter],
   )
 
-  const handleTokenSelect = React.useCallback((node: TokenNode) => {
-    const found = contentData.vocabDict[node.id]
-    if (found) {
-      setSelectedToken(found)
-    }
-  }, [])
+  const renderTokenPopover = React.useCallback(
+    (node: TokenNode, close: () => void) => (
+      <DictionaryPopoverCard
+        item={contentData.vocabDict[node.id]}
+        fallbackId={node.id}
+        onClose={close}
+      />
+    ),
+    [],
+  )
 
   const selectChapter = React.useCallback((nextId: string) => {
     setChapterId(nextId)
-    setSelectedToken(null)
     window.scrollTo({ top: 0 })
   }, [])
 
@@ -209,10 +231,6 @@ export function Mh2ndgView() {
                 </button>
               ))}
             </nav>
-
-            {selectedToken && (
-              <TokenInspector item={selectedToken} onClose={() => setSelectedToken(null)} />
-            )}
           </aside>
 
           <main className={`min-w-0 max-w-3xl space-y-6 ${READER_FONT_SIZE_CLASSES[fontSize]}`}>
@@ -231,7 +249,10 @@ export function Mh2ndgView() {
             <div className="space-y-5 text-stone-800 dark:text-stone-200">
               {parsedParagraphs.map((paragraph) => (
                 <p key={paragraph.id}>
-                  <InlineRenderer nodes={paragraph.nodes} onTokenSelect={handleTokenSelect} />
+                  <InlineRenderer
+                    nodes={paragraph.nodes}
+                    renderTokenPopover={renderTokenPopover}
+                  />
                 </p>
               ))}
             </div>
