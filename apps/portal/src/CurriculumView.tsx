@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { InlineRenderer, parseInline, useReader } from '@jp/reader'
+import { InlineRenderer, RecallText, parseInline, useReader } from '@jp/reader'
 import type { ReaderFontSize } from '@jp/reader'
 import { CURRICULUM_UNITS, SYNONYM_MATRICES } from './curriculum'
 import type { CurriculumLesson, QuizQuestion, SynonymMatrix } from './curriculum'
@@ -48,7 +48,9 @@ function LessonQuiz({ questions }: { questions: readonly QuizQuestion[] }) {
             <p className="font-medium text-stone-950 dark:text-stone-50">
               <RubyTextLine text={question.prompt_ja_ruby} />
             </p>
-            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">{question.context_en}</p>
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+              <RecallText>{question.context_en}</RecallText>
+            </p>
 
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {question.choices.map((choice, cIndex) => {
@@ -91,7 +93,15 @@ function LessonQuiz({ questions }: { questions: readonly QuizQuestion[] }) {
   )
 }
 
-function LessonView({ lesson }: { lesson: CurriculumLesson }) {
+function LessonView({
+  lesson,
+  onPrev,
+  onNext,
+}: {
+  lesson: CurriculumLesson
+  onPrev?: () => void
+  onNext?: () => void
+}) {
   return (
     <div className="space-y-6">
       <div className="border-b border-stone-200 pb-4 dark:border-stone-800">
@@ -126,7 +136,7 @@ function LessonView({ lesson }: { lesson: CurriculumLesson }) {
               </span>
             </div>
             <p className="mt-1 text-sm font-medium text-stone-700 dark:text-stone-300">
-              {gp.meaning_en}
+              <RecallText>{gp.meaning_en}</RecallText>
             </p>
             <p className="mt-3 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
               <RubyTextLine text={gp.mental_model} />
@@ -160,7 +170,9 @@ function LessonView({ lesson }: { lesson: CurriculumLesson }) {
                     <p className="font-medium text-stone-950 dark:text-stone-50">
                       <RubyTextLine text={ex.ja_ruby} />
                     </p>
-                    <p className="mt-0.5 text-xs text-stone-600 dark:text-stone-400">{ex.en}</p>
+                    <p className="mt-0.5 text-xs text-stone-600 dark:text-stone-400">
+                      <RecallText>{ex.en}</RecallText>
+                    </p>
                   </li>
                 ))}
               </ul>
@@ -180,6 +192,31 @@ function LessonView({ lesson }: { lesson: CurriculumLesson }) {
       </div>
 
       <LessonQuiz questions={lesson.practice_quiz ?? []} />
+
+      {(onPrev || onNext) && (
+        <div className="flex items-center justify-between border-t border-stone-200 pt-5 text-sm dark:border-stone-800">
+          {onPrev ? (
+            <button
+              type="button"
+              onClick={onPrev}
+              className="rounded-lg border border-stone-300 px-3.5 py-2 font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+            >
+              ← 前のレッスン
+            </button>
+          ) : (
+            <span />
+          )}
+          {onNext && (
+            <button
+              type="button"
+              onClick={onNext}
+              className="rounded-lg border border-stone-300 px-3.5 py-2 font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+            >
+              次のレッスン →
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -259,6 +296,15 @@ export function CurriculumView() {
     CURRICULUM_UNITS[0]?.lessons[0]?.lesson_id ?? 'L01',
   )
   const [matrixId, setMatrixId] = React.useState<string>(SYNONYM_MATRICES[0]?.matrix_id ?? 'M01')
+  const [searchQuery, setSearchQuery] = React.useState('')
+
+  const allLessons = React.useMemo(
+    () =>
+      CURRICULUM_UNITS.flatMap((unit) =>
+        unit.lessons.map((lesson) => ({ unitNumber: unit.unit_number, lesson })),
+      ),
+    [],
+  )
 
   const activeUnit =
     CURRICULUM_UNITS.find((u) => u.unit_number === unitNumber) ?? CURRICULUM_UNITS[0]!
@@ -267,101 +313,203 @@ export function CurriculumView() {
   const activeMatrix =
     SYNONYM_MATRICES.find((m) => m.matrix_id === matrixId) ?? SYNONYM_MATRICES[0]!
 
+  const activeFlatIndex = allLessons.findIndex(
+    (entry) => entry.lesson.lesson_id === activeLesson.lesson_id,
+  )
+  const prevEntry = activeFlatIndex > 0 ? allLessons[activeFlatIndex - 1] : undefined
+  const nextEntry =
+    activeFlatIndex >= 0 && activeFlatIndex < allLessons.length - 1
+      ? allLessons[activeFlatIndex + 1]
+      : undefined
+
+  const normalizedQuery = searchQuery.trim().toLowerCase()
+
+  const matchingLessons = React.useMemo(() => {
+    if (!normalizedQuery) {
+      return activeUnit.lessons.map((lesson) => ({ unitNumber: activeUnit.unit_number, lesson }))
+    }
+    return allLessons.filter(({ lesson }) => {
+      if (
+        lesson.lesson_id.toLowerCase().includes(normalizedQuery) ||
+        lesson.renshuu_title.toLowerCase().includes(normalizedQuery) ||
+        lesson.summary.toLowerCase().includes(normalizedQuery)
+      ) {
+        return true
+      }
+      return lesson.grammar_points.some(
+        (gp) =>
+          gp.pattern.toLowerCase().includes(normalizedQuery) ||
+          gp.meaning_en.toLowerCase().includes(normalizedQuery),
+      )
+    })
+  }, [activeUnit, allLessons, normalizedQuery])
+
+  const matchingMatrices = React.useMemo(() => {
+    if (!normalizedQuery) {
+      return SYNONYM_MATRICES
+    }
+    return SYNONYM_MATRICES.filter(
+      (matrix) =>
+        matrix.matrix_id.toLowerCase().includes(normalizedQuery) ||
+        matrix.title.toLowerCase().includes(normalizedQuery) ||
+        matrix.theme.toLowerCase().includes(normalizedQuery),
+    )
+  }, [normalizedQuery])
+
   return (
-    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
-        <div className="flex gap-1 rounded-md border border-stone-200 p-1 text-xs dark:border-stone-800">
+    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-8 lg:grid-cols-[270px_minmax(0,1fr)]">
+      <aside className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-2">
+        <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-3.5 dark:border-amber-900/50 dark:bg-amber-950/25">
+          <p className="text-xs font-semibold text-amber-950 dark:text-amber-200">
+            Renshuu N3 完全版 (Subpage)
+          </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-amber-900/80 dark:text-amber-200/75">
+            ★習熟度トラッキング・相互リンク・キーボード検索を備えた元のフルアプリ。
+          </p>
+          <a
+            href="./renshuu-n3/"
+            className="mt-2.5 inline-flex items-center gap-1 rounded-md bg-amber-900 px-2.5 py-1 text-xs font-medium text-amber-50 transition-colors hover:bg-amber-800 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
+          >
+            完全版を開く →
+          </a>
+        </div>
+
+        <div className="flex gap-1 rounded-lg border border-stone-200 bg-stone-100 p-1 text-xs dark:border-stone-800 dark:bg-stone-900">
           <button
             type="button"
             onClick={() => setMode('units')}
-            className={`flex-1 rounded px-2 py-1 font-medium transition-colors ${
+            className={`flex-1 rounded-md px-2 py-1.5 font-medium transition-colors ${
               mode === 'units'
-                ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
+                ? 'bg-white text-stone-950 shadow-xs dark:bg-stone-800 dark:text-stone-50'
+                : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200'
             }`}
           >
-            単元 (12)
+            単元 ({CURRICULUM_UNITS.length})
           </button>
           <button
             type="button"
             onClick={() => setMode('matrices')}
-            className={`flex-1 rounded px-2 py-1 font-medium transition-colors ${
+            className={`flex-1 rounded-md px-2 py-1.5 font-medium transition-colors ${
               mode === 'matrices'
-                ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
+                ? 'bg-white text-stone-950 shadow-xs dark:bg-stone-800 dark:text-stone-50'
+                : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200'
             }`}
           >
             類義表現 ({SYNONYM_MATRICES.length})
           </button>
         </div>
 
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          placeholder="文法・意味・マトリクスを検索"
+          aria-label="Search N3 curriculum"
+          className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-900 placeholder:text-stone-400 focus:border-amber-500 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500"
+        />
+
         {mode === 'units' ? (
           <div className="space-y-4">
-            <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                Unit
-              </span>
-              <select
-                aria-label="Select unit"
-                value={activeUnit.unit_number}
-                onChange={(e) => {
-                  const nextNum = Number(e.target.value)
-                  const nextUnit = CURRICULUM_UNITS.find((u) => u.unit_number === nextNum)
-                  setUnitNumber(nextNum)
-                  if (nextUnit?.lessons[0]) {
-                    setLessonId(nextUnit.lessons[0].lesson_id)
-                  }
-                }}
-                className="mt-1 w-full rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-sm text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
-              >
-                {CURRICULUM_UNITS.map((unit) => (
-                  <option key={unit.unit_number} value={unit.unit_number}>
-                    Unit {unit.unit_number} ({unit.lessons.length} lessons)
-                  </option>
-                ))}
-              </select>
-            </label>
+            {!normalizedQuery && (
+              <label className="block">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                  Unit
+                </span>
+                <select
+                  aria-label="Select unit"
+                  value={activeUnit.unit_number}
+                  onChange={(e) => {
+                    const nextNum = Number(e.target.value)
+                    const nextUnit = CURRICULUM_UNITS.find((u) => u.unit_number === nextNum)
+                    setUnitNumber(nextNum)
+                    if (nextUnit?.lessons[0]) {
+                      setLessonId(nextUnit.lessons[0].lesson_id)
+                    }
+                  }}
+                  className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+                >
+                  {CURRICULUM_UNITS.map((unit) => (
+                    <option key={unit.unit_number} value={unit.unit_number}>
+                      Unit {unit.unit_number} ({unit.lessons.length} lessons)
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
 
             <nav aria-label="Unit lessons" className="space-y-1 border-l border-stone-200 pl-3 text-sm dark:border-stone-800">
-              {activeUnit.lessons.map((lesson) => (
-                <button
-                  key={lesson.lesson_id}
-                  type="button"
-                  onClick={() => setLessonId(lesson.lesson_id)}
-                  className={`block w-full truncate rounded px-2 py-1 text-left transition-colors ${
-                    lesson.lesson_id === activeLesson.lesson_id
-                      ? 'bg-stone-200 font-semibold text-stone-950 dark:bg-stone-800 dark:text-stone-50'
-                      : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
-                  }`}
-                >
-                  {lesson.lesson_id}: {lesson.renshuu_title}
-                </button>
-              ))}
+              {matchingLessons.length === 0 ? (
+                <p className="py-2 text-xs text-stone-500 dark:text-stone-400">
+                  該当するレッスンがありません
+                </p>
+              ) : (
+                matchingLessons.map(({ unitNumber: uNum, lesson }) => (
+                  <button
+                    key={lesson.lesson_id}
+                    type="button"
+                    onClick={() => {
+                      setUnitNumber(uNum)
+                      setLessonId(lesson.lesson_id)
+                    }}
+                    className={`block w-full truncate rounded-md px-2 py-1 text-left transition-colors ${
+                      lesson.lesson_id === activeLesson.lesson_id
+                        ? 'bg-amber-50 font-semibold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200'
+                        : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
+                    }`}
+                  >
+                    {lesson.lesson_id}: {lesson.renshuu_title}
+                  </button>
+                ))
+              )}
             </nav>
           </div>
         ) : (
           <nav aria-label="Synonym matrices" className="space-y-1 border-l border-stone-200 pl-3 text-sm dark:border-stone-800">
-            {SYNONYM_MATRICES.map((matrix) => (
-              <button
-                key={matrix.matrix_id}
-                type="button"
-                onClick={() => setMatrixId(matrix.matrix_id)}
-                className={`block w-full truncate rounded px-2 py-1 text-left transition-colors ${
-                  matrix.matrix_id === activeMatrix.matrix_id
-                    ? 'bg-stone-200 font-semibold text-stone-950 dark:bg-stone-800 dark:text-stone-50'
-                    : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
-                }`}
-              >
-                {matrix.matrix_id}: {matrix.theme}
-              </button>
-            ))}
+            {matchingMatrices.length === 0 ? (
+              <p className="py-2 text-xs text-stone-500 dark:text-stone-400">
+                該当するマトリクスがありません
+              </p>
+            ) : (
+              matchingMatrices.map((matrix) => (
+                <button
+                  key={matrix.matrix_id}
+                  type="button"
+                  onClick={() => setMatrixId(matrix.matrix_id)}
+                  className={`block w-full truncate rounded-md px-2 py-1 text-left transition-colors ${
+                    matrix.matrix_id === activeMatrix.matrix_id
+                      ? 'bg-amber-50 font-semibold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200'
+                      : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
+                  }`}
+                >
+                  {matrix.matrix_id}: {matrix.theme}
+                </button>
+              ))
+            )}
           </nav>
         )}
       </aside>
 
-      <main className={`min-w-0 ${FONT_SIZE_CLASSES[fontSize]}`}>
+      <main className={`min-w-0 max-w-3xl ${FONT_SIZE_CLASSES[fontSize]}`}>
         {mode === 'units' ? (
-          <LessonView lesson={activeLesson} />
+          <LessonView
+            lesson={activeLesson}
+            {...(prevEntry
+              ? {
+                  onPrev: () => {
+                    setUnitNumber(prevEntry.unitNumber)
+                    setLessonId(prevEntry.lesson.lesson_id)
+                  },
+                }
+              : {})}
+            {...(nextEntry
+              ? {
+                  onNext: () => {
+                    setUnitNumber(nextEntry.unitNumber)
+                    setLessonId(nextEntry.lesson.lesson_id)
+                  },
+                }
+              : {})}
+          />
         ) : (
           <MatrixView matrix={activeMatrix} />
         )}

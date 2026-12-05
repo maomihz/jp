@@ -30,4 +30,26 @@ describe('Portal App', () => {
     fireEvent.click(screen.getByRole('button', { name: /類義表現/ }))
     expect(screen.getByText('最小対テスト')).toBeInTheDocument()
   })
+
+  it('links to the preserved full Renshuu N3 subpage and supports N2 vocab cards with recall blur', () => {
+    render(<App />)
+
+    const subpageLink = screen.getByRole('link', { name: /Renshuu N3/ })
+    expect(subpageLink).toHaveAttribute('href', './renshuu-n3/')
+
+    fireEvent.click(screen.getByRole('button', { name: /N2 語彙/ }))
+    expect(screen.getByRole('heading', { level: 2, name: 'N2 重要語彙・慣用句カード' })).toBeInTheDocument()
+    expect(screen.getAllByText('ためら').length).toBeGreaterThan(0)
+
+    // Filter vocab cards by search
+    const searchInput = screen.getByRole('searchbox', { name: 'Search reading guide' })
+    fireEvent.change(searchInput, { target: { value: 'バブル' } })
+    expect(screen.queryByText('ためら')).not.toBeInTheDocument()
+    expect(screen.getByText('ばぶるけいき')).toBeInTheDocument()
+
+    // Enable Recall Blur
+    fireEvent.click(screen.getByRole('button', { name: 'Blur' }))
+    const blurredMeanings = screen.getAllByRole('button', { pressed: false })
+    expect(blurredMeanings.length).toBeGreaterThan(0)
+  })
 })
