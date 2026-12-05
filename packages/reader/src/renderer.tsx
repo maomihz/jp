@@ -23,7 +23,13 @@ const ALIGNMENT_CLASSES: Record<TableAlignment, string> = {
   right: 'text-right',
 }
 
-export function RubyText({ node }: { node: RubyNode }) {
+export function RubyText({
+  node,
+  disableFocus = false,
+}: {
+  node: RubyNode
+  disableFocus?: boolean
+}) {
   const {
     preferences: { furiganaMode },
   } = useReader()
@@ -35,7 +41,7 @@ export function RubyText({ node }: { node: RubyNode }) {
   if (furiganaMode === 'peek') {
     return (
       <ruby
-        tabIndex={0}
+        tabIndex={disableFocus ? undefined : 0}
         className="group/ruby mx-0.5 cursor-pointer align-baseline rounded-sm transition-colors hover:bg-amber-100/70 focus:bg-amber-100/70 focus:outline-none dark:hover:bg-amber-900/35 dark:focus:bg-amber-900/35"
       >
         {node.base}
@@ -139,9 +145,14 @@ function TokenChip({
 
 export interface InlineRendererProps extends ReaderActions {
   nodes: readonly InlineNode[]
+  disableRubyFocus?: boolean
 }
 
-export function InlineRenderer({ nodes, onTokenSelect }: InlineRendererProps) {
+export function InlineRenderer({
+  nodes,
+  onTokenSelect,
+  disableRubyFocus = false,
+}: InlineRendererProps) {
   return (
     <>
       {nodes.map((node, index) => {
@@ -151,7 +162,7 @@ export function InlineRenderer({ nodes, onTokenSelect }: InlineRendererProps) {
           case 'break':
             return <br key={index} />
           case 'ruby':
-            return <RubyText key={index} node={node} />
+            return <RubyText key={index} node={node} disableFocus={disableRubyFocus} />
           case 'token':
             return (
               <TokenChip
@@ -167,20 +178,32 @@ export function InlineRenderer({ nodes, onTokenSelect }: InlineRendererProps) {
                   key={index}
                   className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[0.88em] text-stone-800 dark:bg-stone-800 dark:text-stone-200"
                 >
-                  <InlineRenderer nodes={node.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+                  <InlineRenderer
+                    nodes={node.children}
+                    disableRubyFocus={disableRubyFocus}
+                    {...(onTokenSelect ? { onTokenSelect } : {})}
+                  />
                 </code>
               )
             }
             if (node.style === 'strong') {
               return (
                 <strong key={index} className="font-semibold text-stone-950 dark:text-stone-50">
-                  <InlineRenderer nodes={node.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+                  <InlineRenderer
+                    nodes={node.children}
+                    disableRubyFocus={disableRubyFocus}
+                    {...(onTokenSelect ? { onTokenSelect } : {})}
+                  />
                 </strong>
               )
             }
             return (
               <em key={index} className="italic">
-                <InlineRenderer nodes={node.children} {...(onTokenSelect ? { onTokenSelect } : {})} />
+                <InlineRenderer
+                  nodes={node.children}
+                  disableRubyFocus={disableRubyFocus}
+                  {...(onTokenSelect ? { onTokenSelect } : {})}
+                />
               </em>
             )
           }
@@ -223,37 +246,37 @@ function renderHeading(
   switch (block.level) {
     case 1:
       return (
-        <h1 id={block.id} className="scroll-mt-20 text-2xl font-bold tracking-tight text-stone-950 dark:text-stone-50">
+        <h1 id={block.id} className="scroll-mt-28 text-2xl font-bold tracking-tight text-stone-950 dark:text-stone-50">
           {inline}
         </h1>
       )
     case 2:
       return (
-        <h2 id={block.id} className="mt-10 scroll-mt-20 border-b border-stone-200 pb-2 text-xl font-bold text-stone-900 dark:border-stone-800 dark:text-stone-100">
+        <h2 id={block.id} className="mt-10 scroll-mt-28 border-b border-stone-200 pb-2 text-xl font-bold text-stone-900 dark:border-stone-800 dark:text-stone-100">
           {inline}
         </h2>
       )
     case 3:
       return (
-        <h3 id={block.id} className="mt-7 scroll-mt-20 text-lg font-semibold text-stone-900 dark:text-stone-100">
+        <h3 id={block.id} className="mt-7 scroll-mt-28 text-lg font-semibold text-stone-900 dark:text-stone-100">
           {inline}
         </h3>
       )
     case 4:
       return (
-        <h4 id={block.id} className="mt-5 scroll-mt-20 text-base font-semibold text-stone-800 dark:text-stone-200">
+        <h4 id={block.id} className="mt-5 scroll-mt-28 text-base font-semibold text-stone-800 dark:text-stone-200">
           {inline}
         </h4>
       )
     case 5:
       return (
-        <h5 id={block.id} className="mt-4 scroll-mt-20 text-sm font-semibold text-stone-800 dark:text-stone-200">
+        <h5 id={block.id} className="mt-4 scroll-mt-28 text-sm font-semibold text-stone-800 dark:text-stone-200">
           {inline}
         </h5>
       )
     case 6:
       return (
-        <h6 id={block.id} className="mt-4 scroll-mt-20 text-sm font-medium text-stone-700 dark:text-stone-300">
+        <h6 id={block.id} className="mt-4 scroll-mt-28 text-sm font-medium text-stone-700 dark:text-stone-300">
           {inline}
         </h6>
       )
