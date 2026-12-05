@@ -138,4 +138,45 @@ describe('DocumentRenderer & ReaderProvider', () => {
       window.matchMedia = originalMatchMedia
     }
   })
+
+  it('replaces the active popover/sheet immediately when clicking a second token consecutively', () => {
+    const doc = parseMarkdownDocument('[[term_a|語A]]と[[term_b|語B]]')
+    const originalMatchMedia = window.matchMedia
+
+    try {
+      for (const isDesktop of [true, false]) {
+        window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+          matches: isDesktop,
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }))
+
+        const { unmount } = render(
+          <ReaderProvider>
+            <DocumentRenderer
+              blocks={doc.blocks}
+              renderTokenPopover={(node) => <span>Active: {node.id}</span>}
+            />
+          </ReaderProvider>,
+        )
+
+        fireEvent.click(screen.getByRole('button', { name: '語A' }))
+        expect(screen.getByText('Active: term_a')).toBeInTheDocument()
+
+        // Single click on second token immediately replaces the first without dismissing first
+        fireEvent.click(screen.getByRole('button', { name: '語B' }))
+        expect(screen.queryByText('Active: term_a')).not.toBeInTheDocument()
+        expect(screen.getByText('Active: term_b')).toBeInTheDocument()
+
+        // Clicking the active token again toggles it closed
+        fireEvent.click(screen.getByRole('button', { name: '語B' }))
+        expect(screen.queryByText('Active: term_b')).not.toBeInTheDocument()
+
+        unmount()
+      }
+    } finally {
+      window.matchMedia = originalMatchMedia
+    }
+  })
 })

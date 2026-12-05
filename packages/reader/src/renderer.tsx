@@ -10,7 +10,7 @@ import type {
   TokenNode,
 } from './schema'
 import { useReader } from './state'
-import { TokenPopover } from './TokenPopover'
+import { useTokenPopover } from './TokenPopover'
 
 export const READER_FONT_SIZE_CLASSES: Record<ReaderFontSize, string> = {
   sm: 'text-[15px] leading-[2]',
@@ -119,6 +119,9 @@ function TokenChip({
 }: {
   node: TokenNode
 } & ReaderActions) {
+  const popover = useTokenPopover()
+  const buttonRef = React.useRef<HTMLButtonElement | null>(null)
+
   const colorClass =
     node.kind === 'grammar'
       ? 'text-violet-700 dark:text-violet-300 border-violet-300 dark:border-violet-700'
@@ -136,29 +139,31 @@ function TokenChip({
     )
   }
 
-  const triggerButton = (
+  const isActive = Boolean(popover?.activeTriggerEl && popover.activeTriggerEl === buttonRef.current)
+
+  return (
     <button
+      ref={buttonRef}
       type="button"
-      onClick={renderTokenPopover ? undefined : () => onTokenSelect?.(node)}
-      className={`inline-flex items-baseline rounded-xs border-b border-dotted px-0.5 font-medium transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:hover:bg-stone-800 ${colorClass}`}
+      data-reader-token="true"
+      aria-expanded={renderTokenPopover ? isActive : undefined}
+      onClick={(event) => {
+        if (renderTokenPopover && popover) {
+          const opened = popover.openTokenPopover(node, event.currentTarget, renderTokenPopover)
+          if (opened) {
+            onTokenSelect?.(node)
+          }
+          return
+        }
+        onTokenSelect?.(node)
+      }}
+      className={`inline-flex items-baseline rounded-xs border-b border-dotted px-0.5 font-medium transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:hover:bg-stone-800 ${
+        isActive ? 'bg-stone-200/80 dark:bg-stone-800' : ''
+      } ${colorClass}`}
     >
       {content}
     </button>
   )
-
-  if (renderTokenPopover) {
-    return (
-      <TokenPopover
-        trigger={triggerButton}
-        title={node.id}
-        {...(onTokenSelect ? { onOpen: () => onTokenSelect(node) } : {})}
-      >
-        {(close) => renderTokenPopover(node, close)}
-      </TokenPopover>
-    )
-  }
-
-  return triggerButton
 }
 
 export interface InlineRendererProps extends ReaderActions {

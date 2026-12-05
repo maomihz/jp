@@ -6,6 +6,7 @@ import type {
   ReaderTheme,
   RecallMode,
 } from './schema'
+import { TokenPopoverProvider } from './TokenPopover'
 
 const DEFAULT_PREFERENCES: ReaderPreferences = {
   showFurigana: true,
@@ -164,7 +165,11 @@ export function ReaderProvider({ children, initialPreferences, storageKey }: Rea
     [preferences, updatePreferences],
   )
 
-  return <ReaderContext.Provider value={value}>{children}</ReaderContext.Provider>
+  return (
+    <ReaderContext.Provider value={value}>
+      <TokenPopoverProvider>{children}</TokenPopoverProvider>
+    </ReaderContext.Provider>
+  )
 }
 
 export function useReader(): ReaderContextValue {
