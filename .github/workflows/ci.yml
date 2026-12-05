@@ -57,12 +57,6 @@ jobs:
           python -m renshuu_n3 build
           python -m renshuu_n3 verify
 
-      - name: Upload GitHub Pages site artifact
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: renshuu-n3-companion/dist/site
-
   portal:
     name: Reader & Portal Test & Build
     runs-on: ubuntu-latest
@@ -70,11 +64,20 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
+
+      - name: Build Renshuu N3 static subpage
+        working-directory: renshuu-n3-companion
+        run: python -m renshuu_n3 build
 
       - name: Install dependencies
         run: npm ci
@@ -85,9 +88,15 @@ jobs:
       - name: Typecheck and build portal
         run: npm run build
 
+      - name: Upload GitHub Pages site artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/portal/dist
+
   deploy:
     name: Deploy to GitHub Pages
-    needs: check
+    needs: [check, portal]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
