@@ -40,6 +40,7 @@ describe('parseInline', () => {
         type: 'token',
         id: 'te_shimau',
         kind: 'grammar',
+        hasExplicitDisplay: true,
         children: [
           { type: 'ruby', base: '仕舞', reading: 'しま' },
           { type: 'text', content: 'う' },

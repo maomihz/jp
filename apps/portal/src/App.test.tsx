@@ -74,8 +74,8 @@ describe('Portal App', () => {
     // Double-angle furigana 《え》 inside [[...|...]] renders as <rt>
     expect(screen.getByText('え')).toBeInTheDocument()
 
-    // Clicking a vocab token opens its dictionary popover and closes cleanly
-    fireEvent.click(screen.getByRole('button', { name: 'あずかりじょ' }))
+    // Clicking a vocab token (rendered as kanji + furigana, not raw id) opens its dictionary popover
+    fireEvent.click(screen.getByRole('button', { name: /預かり所/ }))
     expect(screen.getByRole('heading', { level: 3, name: '預かり所' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Close dictionary popover' }))
     expect(screen.queryByRole('heading', { level: 3, name: '預かり所' })).not.toBeInTheDocument()

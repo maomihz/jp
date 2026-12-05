@@ -115,18 +115,18 @@ function TokenChip({
   node,
   onTokenSelect,
   renderTokenPopover,
+  resolveTokenDisplay,
 }: {
   node: TokenNode
-  onTokenSelect?: (node: TokenNode) => void
-  renderTokenPopover?: (node: TokenNode, close: () => void) => React.ReactNode
-}) {
+} & ReaderActions) {
   const colorClass =
     node.kind === 'grammar'
       ? 'text-violet-700 dark:text-violet-300 border-violet-300 dark:border-violet-700'
       : 'text-sky-700 dark:text-sky-300 border-sky-300 dark:border-sky-700'
 
   const isInteractive = Boolean(onTokenSelect || renderTokenPopover)
-  const content = <InlineRenderer nodes={node.children} disableRubyFocus={isInteractive} />
+  const displayNodes = resolveTokenDisplay?.(node) ?? node.children
+  const content = <InlineRenderer nodes={displayNodes} disableRubyFocus={isInteractive} />
 
   if (!isInteractive) {
     return (
@@ -170,11 +170,13 @@ export function InlineRenderer({
   nodes,
   onTokenSelect,
   renderTokenPopover,
+  resolveTokenDisplay,
   disableRubyFocus = false,
 }: InlineRendererProps) {
   const actionProps: ReaderActions = {
     ...(onTokenSelect ? { onTokenSelect } : {}),
     ...(renderTokenPopover ? { renderTokenPopover } : {}),
+    ...(resolveTokenDisplay ? { resolveTokenDisplay } : {}),
   }
 
   return (
@@ -241,6 +243,7 @@ function ListRenderer({
   list,
   onTokenSelect,
   renderTokenPopover,
+  resolveTokenDisplay,
 }: {
   list: ListNode
 } & ReaderActions) {
@@ -249,6 +252,7 @@ function ListRenderer({
   const actionProps: ReaderActions = {
     ...(onTokenSelect ? { onTokenSelect } : {}),
     ...(renderTokenPopover ? { renderTokenPopover } : {}),
+    ...(resolveTokenDisplay ? { resolveTokenDisplay } : {}),
   }
   return (
     <Tag className={`space-y-1.5 pl-6 ${listStyle}`}>
@@ -321,6 +325,7 @@ export function DocumentRenderer({
   className = '',
   onTokenSelect,
   renderTokenPopover,
+  resolveTokenDisplay,
 }: DocumentRendererProps) {
   const {
     preferences: { fontSize },
@@ -328,6 +333,7 @@ export function DocumentRenderer({
   const actionProps: ReaderActions = {
     ...(onTokenSelect ? { onTokenSelect } : {}),
     ...(renderTokenPopover ? { renderTokenPopover } : {}),
+    ...(resolveTokenDisplay ? { resolveTokenDisplay } : {}),
   }
 
   return (

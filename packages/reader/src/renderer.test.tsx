@@ -56,6 +56,7 @@ describe('DocumentRenderer & ReaderProvider', () => {
       type: 'token',
       id: 'te_shimau',
       kind: 'grammar',
+      hasExplicitDisplay: true,
       children: [{ type: 'text', content: 'てしまう' }],
     })
   })

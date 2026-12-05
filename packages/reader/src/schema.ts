@@ -19,6 +19,7 @@ export interface TokenNode {
   type: 'token'
   id: string
   kind: TokenKind
+  hasExplicitDisplay?: boolean
   children: InlineNode[]
 }
 
@@ -115,4 +116,5 @@ export interface ReaderPreferences {
 export interface ReaderActions {
   onTokenSelect?: (node: TokenNode) => void
   renderTokenPopover?: (node: TokenNode, close: () => void) => React.ReactNode
+  resolveTokenDisplay?: (node: TokenNode) => readonly InlineNode[] | undefined
 }

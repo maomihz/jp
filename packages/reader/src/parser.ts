@@ -66,6 +66,7 @@ export function parseInline(input: string): InlineNode[] {
         type: 'token',
         id: tokenId,
         kind,
+        hasExplicitDisplay: tokenDisplay !== undefined,
         children: parseInline(tokenDisplay ?? tokenId),
       })
     } else if (fullMatch.startsWith('<br')) {

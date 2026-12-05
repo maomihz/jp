@@ -6,7 +6,7 @@ import {
   parseInline,
   useReader,
 } from '@jp/reader'
-import type { TokenNode } from '@jp/reader'
+import type { InlineNode, TokenNode } from '@jp/reader'
 import { contentData } from './content/mh2ndg'
 import type { VocabItem } from './content/mh2ndg/types'
 import { useSearchShortcut } from './useSearchShortcut'
@@ -136,6 +136,28 @@ export function Mh2ndgView() {
     [activeChapter],
   )
 
+  const resolveTokenDisplay = React.useCallback(
+    (node: TokenNode): readonly InlineNode[] | undefined => {
+      if (node.hasExplicitDisplay) {
+        return undefined
+      }
+      const vocab = contentData.vocabDict[node.id]
+      if (!vocab) {
+        return undefined
+      }
+      const kanji = vocab.kanji.replace(/^〜/, '')
+      const kana = vocab.kana.replace(/^〜/, '')
+      if (/[《【{]/.test(kanji)) {
+        return parseInline(kanji)
+      }
+      if (kanji !== kana && kana) {
+        return [{ type: 'ruby', base: kanji, reading: kana }]
+      }
+      return [{ type: 'text', content: kanji }]
+    },
+    [],
+  )
+
   const renderTokenPopover = React.useCallback(
     (node: TokenNode, close: () => void) => (
       <DictionaryPopoverCard
@@ -251,6 +273,7 @@ export function Mh2ndgView() {
                 <p key={paragraph.id}>
                   <InlineRenderer
                     nodes={paragraph.nodes}
+                    resolveTokenDisplay={resolveTokenDisplay}
                     renderTokenPopover={renderTokenPopover}
                   />
                 </p>
