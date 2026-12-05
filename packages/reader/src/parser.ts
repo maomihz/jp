@@ -10,10 +10,10 @@ import type {
   TokenKind,
 } from './schema'
 
-// Matches optional explicit Aozora delimiter ｜base【reading】 or a kanji run before 【reading】 / {reading},
+// Matches optional explicit Aozora delimiter ｜base【reading】 or a kanji run before 【reading】 / {reading} / 《reading》,
 // inline tokens [[id|display]], <br/> breaks, inline code, bold (allowing inner single *), and italic.
 const INLINE_PATTERN =
-  /｜([^｜\n【】{}]+)[【{]([^】}\n]+)[】}]|([\u4E00-\u9FFF\u3400-\u4DBF々ヶヵ]+)[【{]([^】}\n]+)[】}]|\{([^|\n{}]+)\|([^}\n]+)\}|\[\[(?:(v|g):)?([^\]|]+)(?:\|([^\]]+))?\]\]|<br\s*\/?>|`([^`\n]+)`|\*\*(.+?)\*\*(?!\*)|\*([^*\n]+)\*/g
+  /｜([^｜\n【】{}《》]+)[【{《]([^】}》\n]+)[】}》]|([\u4E00-\u9FFF\u3400-\u4DBF々ヶヵ]+)[【{《]([^】}》\n]+)[】}》]|\{([^|\n{}]+)\|([^}\n]+)\}|\[\[(?:(v|g):)?([^\]|]+)(?:\|([^\]]+))?\]\]|<br\s*\/?>|`([^`\n]+)`|\*\*(.+?)\*\*(?!\*)|\*([^*\n]+)\*/g
 
 function appendText(nodes: InlineNode[], content: string): void {
   if (!content) {

@@ -3,7 +3,7 @@ import { extractPlainText, parseInline, parseMarkdownDocument } from './parser'
 
 describe('parseInline', () => {
   it('attaches Aozora, brace, and {base|reading} furigana cleanly', () => {
-    const nodes = parseInline('ナミヤ雑貨店【ざっかてん】の奇蹟{きせき}と{一人暮|ひとりぐ}らし')
+    const nodes = parseInline('ナミヤ雑貨店【ざっかてん】の奇蹟{きせき}と{一人暮|ひとりぐ}らしを得《え》る')
     expect(nodes).toEqual([
       { type: 'text', content: 'ナミヤ' },
       { type: 'ruby', base: '雑貨店', reading: 'ざっかてん' },
@@ -11,9 +11,11 @@ describe('parseInline', () => {
       { type: 'ruby', base: '奇蹟', reading: 'きせき' },
       { type: 'text', content: 'と' },
       { type: 'ruby', base: '一人暮', reading: 'ひとりぐ' },
-      { type: 'text', content: 'らし' },
+      { type: 'text', content: 'らしを' },
+      { type: 'ruby', base: '得', reading: 'え' },
+      { type: 'text', content: 'る' },
     ])
-    expect(extractPlainText(nodes)).toBe('ナミヤ雑貨店の奇蹟と一人暮らし')
+    expect(extractPlainText(nodes)).toBe('ナミヤ雑貨店の奇蹟と一人暮らしを得る')
   })
 
   it('supports explicit pipe ruby delimiters, line breaks, nested emphasis, and tokens with ruby', () => {

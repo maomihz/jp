@@ -63,4 +63,25 @@ describe('Portal App', () => {
     expect(firstMeaning).toHaveAttribute('aria-pressed', 'true')
     expect(firstMeaning.className).toContain('blur-0')
   })
+
+  it('integrates MH2ndG chapters, interactive vocab tokens, and vocab deck inside the shell', () => {
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'MH2ndG' }))
+    expect(
+      screen.getByRole('heading', { level: 2, name: '第一章：システムとポッケ村の施設' }),
+    ).toBeInTheDocument()
+    // Double-angle furigana 《え》 inside [[...|...]] renders as <rt>
+    expect(screen.getByText('え')).toBeInTheDocument()
+
+    // Clicking a vocab token opens its detail card
+    fireEvent.click(screen.getByRole('button', { name: 'あずかりじょ' }))
+    expect(screen.getByRole('complementary', { name: 'Selected vocabulary' })).toHaveTextContent(
+      '預かり所',
+    )
+
+    // Switch to MH2ndG vocab deck
+    fireEvent.click(screen.getByRole('tab', { name: /語彙/ }))
+    expect(screen.getByRole('searchbox', { name: 'Search MH2ndG vocabulary' })).toBeInTheDocument()
+  })
 })

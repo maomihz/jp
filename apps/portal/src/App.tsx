@@ -4,8 +4,9 @@ import type { FuriganaMode, ReaderFontSize, RecallMode } from '@jp/reader'
 import { GUIDES } from './catalog'
 import { CurriculumView } from './CurriculumView'
 import { GuideReaderView } from './GuideReaderView'
+import { Mh2ndgView } from './Mh2ndgView'
 
-type ActiveSection = 'guide' | 'curriculum'
+type ActiveSection = 'guide' | 'mh2ndg' | 'curriculum'
 
 const FONT_SIZE_OPTIONS: readonly ReaderFontSize[] = ['sm', 'md', 'lg']
 const FURIGANA_OPTIONS: readonly { value: FuriganaMode; label: string; ariaLabel?: string }[] = [
@@ -23,7 +24,10 @@ function readInitialSection(): ActiveSection {
     return 'guide'
   }
   const view = new URLSearchParams(window.location.search).get('view')
-  return view === 'curriculum' ? 'curriculum' : 'guide'
+  if (view === 'curriculum' || view === 'mh2ndg') {
+    return view
+  }
+  return 'guide'
 }
 
 function PortalShell() {
@@ -33,11 +37,11 @@ function PortalShell() {
   const selectSection = React.useCallback((next: ActiveSection) => {
     setSection(next)
     const url = new URL(window.location.href)
-    if (next === 'curriculum') {
-      url.searchParams.set('view', 'curriculum')
-      url.hash = ''
-    } else {
+    if (next === 'guide') {
       url.searchParams.delete('view')
+    } else {
+      url.searchParams.set('view', next)
+      url.hash = ''
     }
     window.history.replaceState(null, '', url)
     window.scrollTo({ top: 0 })
@@ -68,6 +72,17 @@ function PortalShell() {
                 }`}
               >
                 読書ガイド
+              </button>
+              <button
+                type="button"
+                onClick={() => selectSection('mh2ndg')}
+                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                  section === 'mh2ndg'
+                    ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
+                    : 'text-stone-600 hover:bg-stone-200/70 dark:text-stone-400 dark:hover:bg-stone-800'
+                }`}
+              >
+                MH2ndG
               </button>
               <button
                 type="button"
@@ -179,11 +194,9 @@ function PortalShell() {
         </div>
       </header>
 
-      {section === 'guide' ? (
-        <GuideReaderView guide={activeGuide} />
-      ) : (
-        <CurriculumView />
-      )}
+      {section === 'guide' && <GuideReaderView guide={activeGuide} />}
+      {section === 'mh2ndg' && <Mh2ndgView />}
+      {section === 'curriculum' && <CurriculumView />}
     </div>
   )
 }
