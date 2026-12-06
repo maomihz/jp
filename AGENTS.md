@@ -20,12 +20,13 @@ Never blend roles in a single authoring pass:
    - **Immutability invariant:** Must never rewrite, simplify, or alter any character of the Native Writer's underlying prose (`stripAnnotations(annotated) === rawNative`), enforced via `npm run validate:content -- --check-immutability <pass-1-ref>`.
 
 ## Content & Notation Contracts
-- **Canonical inline syntax:** Aozora ruby (`漢字《かんじ》`, `｜熟語《じゅくご》`) and Wikilink tokens (`[[id|surface]]` for conjugated/contextual forms, `[[id]]` when resolved from `dictionary.json`). `@jp/reader` retains support for `【...】` and `{base|reading}` for existing `library/` and `renshuu-n3-companion/` sources.
-- **Work layout & schema:** Self-contained `content/<category>/<slug>/` directories (never TypeScript string literals) containing:
+- **Canonical inline syntax (`content/`):** Aozora ruby only (`漢字《かんじ》`, `｜熟語《じゅくご》`) and bare Wikilink tokens (`[[id]]`, or `[[id|surface]]` for conjugated/contextual forms). Japanese lenticular brackets (`【…】`) are plain punctuation. `@jp/reader` retains `{base|reading}` exclusively for legacy `renshuu-n3-companion/` JSON (rejected in `content/` by `validate:content`).
+- **Work layout & schema:** All books, games, and reading guides live in self-contained `content/<category>/<slug>/` directories (never TypeScript string literals) containing:
   - `manifest.json`: `{ id, category: "book"|"game"|"curriculum", title, subtitle, level, badge?, chapters: [{ id, title, subtitle?, summary?, file }] }`
-  - `chapters/*.md`: one Markdown file per entry in `manifest.json` (no unreferenced `.md` files).
-  - `dictionary.json` (optional; required when chapters contain `[[...]]` tokens): object keyed by `id` with `{ id, kanji, kana, meaning, level, example }`.
-- **Portal registration:** Register works explicitly in `apps/portal/src/catalog.ts` via `defineChapterWork(...)` (importing `manifest.json` directly while lazy-loading `chapters/*.md` and `dictionary.json`) or `createLazyGuideWork(...)` (single-file reading guides under `library/`). No implicit filesystem globbing — registration stays compile-time checked and code-split.
+  - `chapters/*.md`: strict 1:1 `chapters/<name>.md` mapping with `manifest.json` (no unreferenced `.md` files).
+  - `dictionary.json` (optional; required when chapters use `[[...]]` tokens): object keyed by **canonical Japanese headword** (`id`, e.g., `"預かり所"`, `"〜ざるを得ない"` — no romaji, no hiragana-only keys) with `{ id, kind: "vocab"|"grammar", kanji, kana, level, meaning, pos?, note?, example? }`. Token classification (`vocab` vs `grammar`) lives solely in `dictionary.json`, never in inline prefixes.
+- **Language policy (`content/`):** `manifest.json` metadata (`title`, `subtitle`, `badge`, chapter `title`/`summary`) and `dictionary.json` tags (`level`, `pos`) are **Japanese**. `dictionary.json` glosses (`meaning`, `note`) are Japanese for N2/N1 works and English (or Japanese) for N3/mixed works, kept consistent within each work.
+- **Portal registration:** Register works explicitly in `apps/portal/src/catalog.ts` via `defineChapterWork(...)` (importing `manifest.json` directly while lazy-loading `chapters/*.md` and `dictionary.json`). No implicit filesystem globbing — registration stays compile-time checked and code-split.
 - **Local media isolation:** Downloaded audio, binary `.epub` files, and extracted book dumps stay in gitignored `data/` directories and must never be bundled into `apps/portal/dist/`.
 - **Curriculum rules:** Edits under `renshuu-n3-companion/` also obey `renshuu-n3-companion/AGENTS.md`.
 
