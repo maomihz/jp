@@ -1,1174 +1,1174 @@
 {
-  "預かり所": {
-    "id": "預かり所",
-    "kind": "vocab",
-    "kanji": "預かり所",
-    "kana": "あずかりじょ",
-    "level": "N3",
-    "meaning": "Storage / Item Box facility.",
-    "example": "アイテムボックスである預かり所に素材を預けざるを得ない。"
-  },
-  "持ち物": {
-    "id": "持ち物",
-    "kind": "vocab",
-    "kanji": "持ち物",
-    "kana": "もちもの",
-    "level": "N4",
-    "meaning": "Inventory / Belongings.",
-    "example": "出発する前に、持ち物を確認しないわけにはいかない。"
-  },
-  "装備": {
-    "id": "装備",
-    "kind": "vocab",
-    "kanji": "装備",
-    "kana": "そうび",
-    "level": "N3",
-    "meaning": "Equipment / To equip.",
-    "example": "強力なモンスターを相手にするなら、上位の装備を整えるべきだ。"
-  },
-  "農場": {
-    "id": "農場",
-    "kind": "vocab",
-    "kanji": "農場",
-    "kana": "のうじょう",
-    "level": "N3",
-    "meaning": "Farm (Pokke Farm).",
-    "example": "ポッケ農場を利用することによって、効率的に素材を集められる。"
-  },
-  "アイルーキッチン": {
-    "id": "アイルーキッチン",
-    "kind": "vocab",
-    "kanji": "アイルーキッチン",
-    "kana": "アイルーキッチン",
-    "level": "ゲーム用語",
-    "meaning": "Felyne Kitchen.",
-    "example": "アイルーキッチンで食事をしたおかげで、体力が最大まで上がった。"
-  },
-  "雇用": {
-    "id": "雇用",
-    "kind": "vocab",
-    "kanji": "雇用",
-    "kana": "こよう",
-    "level": "N2",
-    "meaning": "Hiring / Employment.",
-    "example": "優秀なアイルーを新たに雇用する。"
-  },
-  "武具屋": {
-    "id": "武具屋",
-    "kind": "vocab",
-    "kanji": "武具屋",
-    "kana": "ぶぐや",
-    "level": "ゲーム用語",
-    "meaning": "Armory.",
-    "example": "武具屋に行けば、初心者向けの装備が買えるに違いない。"
-  },
-  "加工屋": {
-    "id": "加工屋",
-    "kind": "vocab",
-    "kanji": "加工屋",
-    "kana": "かこうや",
-    "level": "ゲーム用語",
-    "meaning": "Smithy.",
-    "example": "加工屋の腕にかかれば、強力な武器が作れるはずだ。"
-  },
-  "行商人": {
-    "id": "行商人",
-    "kind": "vocab",
-    "kanji": "行商人",
-    "kana": "ぎょうしょうにん",
-    "level": "N1",
-    "meaning": "Peddler.",
-    "example": "村を訪れる行商人を通じて、珍しいアイテムを入手する。"
-  },
-  "トレニャー": {
-    "id": "トレニャー",
-    "kind": "vocab",
-    "kanji": "トレニャー",
-    "kana": "トレニャー",
-    "level": "ゲーム用語",
-    "meaning": "Trenya (Felyne Adventurer).",
-    "example": "ポッケポイントを支払い、トレニャーを冒険に派遣する。"
-  },
-  "ポッケポイント": {
-    "id": "ポッケポイント",
-    "kind": "vocab",
-    "kanji": "ポッケポイント",
-    "kana": "ポッケポイント",
-    "level": "ゲーム用語",
-    "meaning": "Pokke Points.",
-    "example": "精算アイテムを納品してポッケポイントを稼ぐ。"
-  },
-  "ネコバァ": {
-    "id": "ネコバァ",
-    "kind": "vocab",
-    "kanji": "ネコバァ",
-    "kana": "ねこばぁ",
-    "level": "ゲーム用語",
-    "meaning": "Felyne Lady / Granny Go-to.",
-    "example": "ネコバァから優秀なオトモアイルーを斡旋してもらう。"
-  },
-  "巨大な剣": {
-    "id": "巨大な剣",
-    "kind": "vocab",
-    "kanji": "巨大な剣",
-    "kana": "きょだいなけん",
-    "level": "ゲーム用語",
-    "meaning": "Giant Black Sword in Pokke Farm.",
-    "example": "ポッケ農場の洞窟に安置されている巨大な剣から、未知の欠片を採掘する。"
-  },
-  "村長": {
-    "id": "村長",
-    "kind": "vocab",
-    "kanji": "村長",
-    "kana": "そんちょう",
-    "level": "N2",
-    "meaning": "Village Elder.",
-    "example": "村長からの依頼とあっては、断るわけにはいかない。"
-  },
-  "調合": {
-    "id": "調合",
-    "kind": "vocab",
-    "kanji": "調合",
-    "kana": "ちょうごう",
-    "level": "ゲーム用語",
-    "meaning": "Combine / Mixing.",
-    "example": "薬草とアオキノコを調合して回復薬を作る。"
-  },
-  "オトモアイルー": {
-    "id": "オトモアイルー",
-    "kind": "vocab",
-    "kanji": "オトモアイルー",
-    "kana": "オトモアイルー",
-    "level": "ゲーム用語",
-    "meaning": "Felyne Comrade.",
-    "example": "オトモアイルーを連れて行くことで、狩りが劇的に楽になる。"
-  },
-  "なつき度": {
-    "id": "なつき度",
-    "kind": "vocab",
-    "kanji": "なつき度",
-    "kana": "なつきど",
-    "level": "N1",
-    "meaning": "Affection Level.",
-    "example": "なつき度が高いほど、オトモは頻繁に回復をサポートしてくれる。"
-  },
-  "性格": {
-    "id": "性格",
-    "kind": "vocab",
-    "kanji": "性格",
-    "kana": "せいかく",
-    "level": "N3",
-    "meaning": "Personality.",
-    "example": "オトモの性格次第で、戦闘中の行動パターンが大きく変わる。"
-  },
-  "遊撃手": {
-    "id": "遊撃手",
-    "kind": "vocab",
-    "kanji": "遊撃手",
-    "kana": "ゆうげきしゅぎ",
-    "level": "ゲーム用語",
-    "meaning": "Guerilla Tactic (Otomo behavior).",
-    "example": "遊撃手のオトモは、ヒットアンドアウェイを好む。"
-  },
-  "平和主義": {
-    "id": "平和主義",
-    "kind": "vocab",
-    "kanji": "平和主義",
-    "kana": "へいわしゅぎ",
-    "level": "N1",
-    "meaning": "Pacifist (Otomo behavior).",
-    "example": "平和主義のオトモは決して攻撃を行わず、採取に専念する。"
-  },
-  "武器のみ": {
-    "id": "武器のみ",
-    "kind": "vocab",
-    "kanji": "武器のみ",
-    "kana": "ぶきのみ",
-    "level": "ゲーム用語",
-    "meaning": "Weapon Only (Attack tendency).",
-    "example": "武器のみを使用するオトモは、爆弾で仲間を吹き飛ばす恐れがない。"
-  },
-  "爆弾のみ": {
-    "id": "爆弾のみ",
-    "kind": "vocab",
-    "kanji": "爆弾のみ",
-    "kana": "ばくだんのみ",
-    "level": "ゲーム用語",
-    "meaning": "Bomb Only (Attack tendency).",
-    "example": "爆弾のみのオトモは、硬い甲殻を持つモンスターに対して有効だ。"
-  },
-  "オトモスキル": {
-    "id": "オトモスキル",
-    "kind": "vocab",
-    "kanji": "オトモスキル",
-    "kana": "オトモスキル",
-    "level": "ゲーム用語",
-    "meaning": "Comrade Skill.",
-    "example": "修行を通じて、オトモに新たなオトモスキルを習得させる。"
-  },
-  "集会所": {
-    "id": "集会所",
-    "kind": "vocab",
-    "kanji": "集会所",
-    "kana": "しゅうかいじょ",
-    "level": "ゲーム用語",
-    "meaning": "Gathering Hall.",
-    "example": "集会所には、多くの熟練ハンターが集まっている。"
-  },
-  "ハンターランク": {
-    "id": "ハンターランク",
-    "kind": "vocab",
-    "kanji": "ハンターランク",
-    "kana": "ハンターランク",
-    "level": "ゲーム用語",
-    "meaning": "Hunter Rank (HR).",
-    "example": "一定のキークエストをクリアするに伴い、ハンターランクが上昇する。"
-  },
-  "G級": {
-    "id": "G級",
-    "kind": "vocab",
-    "kanji": "G級",
-    "kana": "G級",
-    "level": "ゲーム用語",
-    "meaning": "G-Rank.",
-    "example": "G級クエストは、上位とは比べ物にならないほどの難易度を誇る。"
-  },
-  "受注": {
-    "id": "受注",
-    "kind": "vocab",
-    "kanji": "受注",
-    "kana": "じゅちゅう",
-    "level": "N1",
-    "meaning": "Receiving an order / Accepting a quest.",
-    "example": "クエストを受注したからには、必ず成功させなければならない。"
-  },
-  "契約金": {
-    "id": "契約金",
-    "kind": "vocab",
-    "kanji": "契約金",
-    "kana": "けいやくきん",
-    "level": "N2",
-    "meaning": "Contract Fee.",
-    "example": "難易度が高いクエストほど、多額の契約金が要求される。"
-  },
-  "報酬金": {
-    "id": "報酬金",
-    "kind": "vocab",
-    "kanji": "報酬金",
-    "kana": "ほうしゅうきん",
-    "level": "N2",
-    "meaning": "Reward Money.",
-    "example": "力尽きるたびに、クエストクリア時の報酬金が減らされてしまう。"
-  },
-  "狩猟": {
-    "id": "狩猟",
-    "kind": "vocab",
-    "kanji": "狩猟",
-    "kana": "しゅりょう",
-    "level": "N1",
-    "meaning": "Hunting.",
-    "example": "その巨大な飛竜を狩猟するのは、決して容易なことではない。"
-  },
-  "討伐": {
-    "id": "討伐",
-    "kind": "vocab",
-    "kanji": "討伐",
-    "kana": "とうばつ",
-    "level": "N1",
-    "meaning": "Subjugation / Slaying.",
-    "example": "罠が効かない古龍に対しては、討伐するほかない。"
-  },
-  "捕獲": {
-    "id": "捕獲",
-    "kind": "vocab",
-    "kanji": "捕獲",
-    "kana": "ほかく",
-    "level": "N1",
-    "meaning": "Capture.",
-    "example": "生け捕りにする（捕獲する）方が得られる素材が多いこともある。"
-  },
-  "撃退": {
-    "id": "撃退",
-    "kind": "vocab",
-    "kanji": "撃退",
-    "kana": "げきたい",
-    "level": "N1",
-    "meaning": "Repelling.",
-    "example": "体力を削りきれずとも、一定のダメージを与えれば撃退扱いとなる。"
-  },
-  "キークエスト": {
-    "id": "キークエスト",
-    "kind": "vocab",
-    "kanji": "キークエスト",
-    "kana": "キークエスト",
-    "level": "ゲーム用語",
-    "meaning": "Key Quest.",
-    "example": "次のランクに進むためには、特定のキークエストをこなさざるを得ない。"
-  },
-  "緊急クエスト": {
-    "id": "緊急クエスト",
-    "kind": "vocab",
-    "kanji": "緊急クエスト",
-    "kana": "きんきゅうくえすと",
-    "level": "N3",
-    "meaning": "Urgent Quest.",
-    "example": "緊急クエストを達成して初めて、新たなランクが解放される。"
-  },
-  "雪山": {
-    "id": "雪山",
-    "kind": "vocab",
-    "kanji": "雪山",
-    "kana": "せつさん",
-    "level": "N3",
-    "meaning": "Snowy Mountains.",
-    "example": "雪山の山頂付近は、ホットドリンクなしではいられないほどの極寒だ。"
-  },
-  "密林": {
-    "id": "密林",
-    "kind": "vocab",
-    "kanji": "密林",
-    "kana": "みつりん",
-    "level": "N1",
-    "meaning": "Jungle.",
-    "example": "雨が降りしきる密林では、視界が悪化する恐れがある。"
-  },
-  "砂漠": {
-    "id": "砂漠",
-    "kind": "vocab",
-    "kanji": "砂漠",
-    "kana": "さばく",
-    "level": "N2",
-    "meaning": "Desert.",
-    "example": "砂漠は昼と夜とで気温が激変するため、両方のドリンクが求められる。"
-  },
-  "沼地": {
-    "id": "沼地",
-    "kind": "vocab",
-    "kanji": "沼地",
-    "kana": "ぬまち",
-    "level": "N1",
-    "meaning": "Swamp.",
-    "example": "沼地の毒の沼に足を踏み入れると、たちまち毒状態に陥る。"
-  },
-  "火山": {
-    "id": "火山",
-    "kind": "vocab",
-    "kanji": "火山",
-    "kana": "かざん",
-    "level": "N1",
-    "meaning": "Volcano.",
-    "example": "火山の溶岩地帯は、立っているだけでも体力を奪っていく。"
-  },
-  "樹海": {
-    "id": "樹海",
-    "kind": "vocab",
-    "kanji": "樹海",
-    "kana": "じゅかい",
-    "level": "N1",
-    "meaning": "Great Forest.",
-    "example": "未知のモンスターが潜む樹海は、探索する価値がある。"
-  },
-  "塔": {
-    "id": "塔",
-    "kind": "vocab",
-    "kanji": "塔",
-    "kana": "とう",
-    "level": "N3",
-    "meaning": "Tower.",
-    "example": "古龍が棲みついているとされる塔へと向かう。"
-  },
-  "ホットドリンク": {
-    "id": "ホットドリンク",
-    "kind": "vocab",
-    "kanji": "ホットドリンク",
-    "kana": "ホットドリンク",
-    "level": "ゲーム用語",
-    "meaning": "Hot Drink.",
-    "example": "寒さでスタミナの減少が早まるのを防ぐため、ホットドリンクを飲む。"
-  },
-  "クーラードリンク": {
-    "id": "クーラードリンク",
-    "kind": "vocab",
-    "kanji": "クーラードリンク",
-    "kana": "クーラードリンク",
-    "level": "ゲーム用語",
-    "meaning": "Cold Drink.",
-    "example": "クーラードリンクを飲まない限り、熱によって体力が減り続ける。"
-  },
-  "地形ダメージ": {
-    "id": "地形ダメージ",
-    "kind": "vocab",
-    "kanji": "地形ダメージ",
-    "kana": "ちけいだめーじ",
-    "level": "ゲーム用語",
-    "meaning": "Terrain Damage.",
-    "example": "溶岩による地形ダメージは、スキルで無効化することが可能だ。"
-  },
-  "体力": {
-    "id": "体力",
-    "kind": "vocab",
-    "kanji": "体力",
-    "kana": "たいりょく",
-    "level": "N3",
-    "meaning": "Physical strength / HP.",
-    "example": "体力が残り少ない状態では、どんな攻撃も命取りになりかねない。"
-  },
-  "スタミナ": {
-    "id": "スタミナ",
-    "kind": "vocab",
-    "kanji": "スタミナ",
-    "kana": "すたみな",
-    "level": "ゲーム用語",
-    "meaning": "Stamina.",
-    "example": "回避行動やダッシュを行うに伴い、スタミナが消費される。"
-  },
-  "斬れ味": {
-    "id": "斬れ味",
-    "kind": "vocab",
-    "kanji": "斬れ味",
-    "kana": "きれあじ",
-    "level": "N1",
-    "meaning": "Sharpness.",
-    "example": "斬れ味が落ちたまま攻撃を続けるのは、無謀というものだ。"
-  },
-  "会心率": {
-    "id": "会心率",
-    "kind": "vocab",
-    "kanji": "会心率",
-    "kana": "かいしんりつ",
-    "level": "ゲーム用語",
-    "meaning": "Critical hit rate / Affinity.",
-    "example": "会心率がマイナスの武器は、威力が下がるリスクを伴う。"
-  },
-  "毒": {
-    "id": "毒",
-    "kind": "vocab",
-    "kanji": "毒",
-    "kana": "どく",
-    "level": "N3",
-    "meaning": "Poison.",
-    "example": "毒状態のまま放置すれば、徐々に体力を奪われてしまう。"
-  },
-  "麻痺": {
-    "id": "麻痺",
-    "kind": "vocab",
-    "kanji": "麻痺",
-    "kana": "まひ",
-    "level": "N1",
-    "meaning": "Paralysis.",
-    "example": "麻痺して動けないハンターに、容赦ない追撃が迫る。"
-  },
-  "睡眠": {
-    "id": "睡眠",
-    "kind": "vocab",
-    "kanji": "睡眠",
-    "kana": "すいみん",
-    "level": "N3",
-    "meaning": "Sleep.",
-    "example": "睡眠ガスを浴びて、深い眠りに落ちてしまった。"
-  },
-  "気絶": {
-    "id": "気絶",
-    "kind": "vocab",
-    "kanji": "気絶",
-    "kana": "きぜつ",
-    "level": "N2",
-    "meaning": "Faint / Stun.",
-    "example": "連続して攻撃を受けると気絶してしまう恐れがある。"
-  },
-  "雪だるま": {
-    "id": "雪だるま",
-    "kind": "vocab",
-    "kanji": "雪だるま",
-    "kana": "ゆきだるま",
-    "level": "N3",
-    "meaning": "Snowman.",
-    "example": "雪だるま状態に陥り、身動きが取れなくなる。"
-  },
-  "咆哮": {
-    "id": "咆哮",
-    "kind": "vocab",
-    "kanji": "咆哮",
-    "kana": "ほうこう",
-    "level": "N1",
-    "meaning": "Roar.",
-    "example": "鼓膜を破らんばかりの咆哮によって、行動を制限される。"
-  },
-  "風圧": {
-    "id": "風圧",
-    "kind": "vocab",
-    "kanji": "風圧",
-    "kana": "ふうあつ",
-    "level": "N1",
-    "meaning": "Wind pressure.",
-    "example": "飛竜が羽ばたく際の激しい風圧で吹き飛ばされた。"
-  },
-  "振動": {
-    "id": "振動",
-    "kind": "vocab",
-    "kanji": "振動",
-    "kana": "しんどう",
-    "level": "N2",
-    "meaning": "Vibration / Tremor.",
-    "example": "巨大なモンスターが足を踏み鳴らし、地面に強い振動が走った。"
-  },
-  "大剣": {
-    "id": "大剣",
-    "kind": "vocab",
-    "kanji": "大剣",
-    "kana": "たいけん",
-    "level": "ゲーム用語",
-    "meaning": "Great Sword.",
-    "example": "大剣の重い一撃は、モンスターの堅い甲殻をも打ち砕く。"
-  },
-  "ハンマー": {
-    "id": "ハンマー",
-    "kind": "vocab",
-    "kanji": "ハンマー",
-    "kana": "はんまー",
-    "level": "N3",
-    "meaning": "Hammer.",
-    "example": "ハンマーで頭部を的確に狙い、モンスターを気絶させる。"
-  },
-  "太刀": {
-    "id": "太刀",
-    "kind": "vocab",
-    "kanji": "太刀",
-    "kana": "たち",
-    "level": "ゲーム用語",
-    "meaning": "Long Sword.",
-    "example": "太刀の流れるような連続攻撃から逃れられる獲物はいない。"
-  },
-  "双剣": {
-    "id": "双剣",
-    "kind": "vocab",
-    "kanji": "双剣",
-    "kana": "そうけん",
-    "level": "ゲーム用語",
-    "meaning": "Dual Blades.",
-    "example": "スタミナを消費する代わり、双剣の乱舞は圧倒的な手数を誇る。"
-  },
-  "片手剣": {
-    "id": "片手剣",
-    "kind": "vocab",
-    "kanji": "片手剣",
-    "kana": "かたてけん",
-    "level": "ゲーム用語",
-    "meaning": "Sword and Shield.",
-    "example": "片手剣は、抜刀したままアイテムを使用できるという利点がある。"
-  },
-  "狩猟笛": {
-    "id": "狩猟笛",
-    "kind": "vocab",
-    "kanji": "狩猟笛",
-    "kana": "しゅりょうぶえ",
-    "level": "ゲーム用語",
-    "meaning": "Hunting Horn.",
-    "example": "狩猟笛の旋律は、仲間全員の能力を向上させる効果を持つ。"
-  },
-  "ランス": {
-    "id": "ランス",
-    "kind": "vocab",
-    "kanji": "ランス",
-    "kana": "らんす",
-    "level": "ゲーム用語",
-    "meaning": "Lance.",
-    "example": "巨大な盾を構えるランスは、鉄壁の防御を誇る。"
-  },
-  "ガンランス": {
-    "id": "ガンランス",
-    "kind": "vocab",
-    "kanji": "ガンランス",
-    "kana": "がんらんす",
-    "level": "ゲーム用語",
-    "meaning": "Gunlance.",
-    "example": "ガンランスの竜撃砲は、隙が大きいものの絶大な威力を発揮する。"
-  },
-  "ライトボウガン": {
-    "id": "ライトボウガン",
-    "kind": "vocab",
-    "kanji": "ライトボウガン",
-    "kana": "らいとぼうがん",
-    "level": "ゲーム用語",
-    "meaning": "Light Bowgun.",
-    "example": "ライトボウガンは身軽なため、敵の攻撃を避けつつ射撃しやすい。"
-  },
-  "ヘビィボウガン": {
-    "id": "ヘビィボウガン",
-    "kind": "vocab",
-    "kanji": "ヘビィボウガン",
-    "kana": "へびぃぼうがん",
-    "level": "ゲーム用語",
-    "meaning": "Heavy Bowgun.",
-    "example": "機動力を犠牲にする代わりに、ヘビィボウガンの火力は凄まじい。"
-  },
-  "弓": {
-    "id": "弓",
-    "kind": "vocab",
-    "kanji": "弓",
-    "kana": "ゆみ",
-    "level": "N3",
-    "meaning": "Bow.",
-    "example": "弓を引き絞り、弱点を的確に射抜く。"
-  },
-  "弾": {
-    "id": "弾",
-    "kind": "vocab",
-    "kanji": "弾",
-    "kana": "たま",
-    "level": "N3",
-    "meaning": "Bullet / Ammo.",
-    "example": "ガンナーにとって、弾の調合素材を切らすことは死を意味する。"
-  },
-  "ビン": {
-    "id": "ビン",
-    "kind": "vocab",
-    "kanji": "ビン",
-    "kana": "びん",
-    "level": "N3",
-    "meaning": "Bottle / Coating.",
-    "example": "弓に強撃ビンを装着することで、威力が格段に跳ね上がる。"
-  },
-  "回復薬": {
-    "id": "回復薬",
-    "kind": "vocab",
-    "kanji": "回復薬",
-    "kana": "かいふくやく",
-    "level": "ゲーム用語",
-    "meaning": "Potion.",
-    "example": "受けた傷を癒やすべく、回復薬を飲み干した。"
-  },
-  "こんがり肉": {
-    "id": "こんがり肉",
-    "kind": "vocab",
-    "kanji": "こんがり肉",
-    "kana": "こんがりにく",
-    "level": "ゲーム用語",
-    "meaning": "Well-done Steak.",
-    "example": "こんがり肉を食べることによって、減少したスタミナの最大値を回復させる。"
-  },
-  "砥石": {
-    "id": "砥石",
-    "kind": "vocab",
-    "kanji": "砥石",
-    "kana": "といし",
-    "level": "N1",
-    "meaning": "Whetstone.",
-    "example": "戦闘の合間を縫って、砥石で武器を研ぐ。"
-  },
-  "護符": {
-    "id": "護符",
-    "kind": "vocab",
-    "kanji": "護符",
-    "kana": "ごふ",
-    "level": "N1",
-    "meaning": "Charm / Amulet.",
-    "example": "攻撃力を高める力の護符は、常に持ち歩くべきアイテムの一つだ。"
-  },
-  "爪": {
-    "id": "爪",
-    "kind": "vocab",
-    "kanji": "爪",
-    "kana": "つめ",
-    "level": "N2",
-    "meaning": "Talon / Claw.",
-    "example": "護符と老山龍の爪を調合することで、さらに強力なアイテムが生み出される。"
-  },
-  "ペイントボール": {
-    "id": "ペイントボール",
-    "kind": "vocab",
-    "kanji": "ペイントボール",
-    "kana": "ぺいんとぼーる",
-    "level": "ゲーム用語",
-    "meaning": "Paintball.",
-    "example": "逃げるモンスターを見失わないよう、ペイントボールをぶつけておく。"
-  },
-  "落とし穴": {
-    "id": "落とし穴",
-    "kind": "vocab",
-    "kanji": "落とし穴",
-    "kana": "おとしあな",
-    "level": "N1",
-    "meaning": "Pitfall Trap.",
-    "example": "巧妙に仕掛けられた落とし穴に、モンスターがはまった。"
-  },
-  "シビレ罠": {
-    "id": "シビレ罠",
-    "kind": "vocab",
-    "kanji": "シビレ罠",
-    "kana": "しびれわな",
-    "level": "ゲーム用語",
-    "meaning": "Shock Trap.",
-    "example": "シビレ罠にかかり、強大なモンスターも身動きが取れなくなっている。"
-  },
-  "捕獲用麻酔玉": {
-    "id": "捕獲用麻酔玉",
-    "kind": "vocab",
-    "kanji": "捕獲用麻酔玉",
-    "kana": "ほかくようますいだま",
-    "level": "ゲーム用語",
-    "meaning": "Tranq Bomb.",
-    "example": "罠にかかったモンスターに対し、捕獲用麻酔玉を投げつける。"
-  },
-  "閃光玉": {
-    "id": "閃光玉",
-    "kind": "vocab",
-    "kanji": "閃光玉",
-    "kana": "せんこうだま",
-    "level": "ゲーム用語",
-    "meaning": "Flash Bomb.",
-    "example": "空を飛ぶ飛竜の目の前で閃光玉を炸裂させ、墜落を狙う。"
-  },
-  "音爆弾": {
-    "id": "音爆弾",
-    "kind": "vocab",
-    "kanji": "音爆弾",
-    "kana": "おとばくだん",
-    "level": "ゲーム用語",
-    "meaning": "Sonic Bomb.",
-    "example": "地中に潜ったモンスターに対して音爆弾を使い、地上へ引きずり出す。"
-  },
-  "大タル爆弾": {
-    "id": "大タル爆弾",
-    "kind": "vocab",
-    "kanji": "大タル爆弾",
-    "kana": "おおたるばくだん",
-    "level": "ゲーム用語",
-    "meaning": "Large Barrel Bomb.",
-    "example": "睡眠中のモンスターに対して、大タル爆弾Gで大ダメージを与える。"
-  },
-  "消散剤": {
-    "id": "消散剤",
-    "kind": "vocab",
-    "kanji": "消散剤",
-    "kana": "しょうさんざい",
-    "level": "ゲーム用語",
-    "meaning": "Cleanser.",
-    "example": "雪だるま状態を解除するために、急いで消散剤を使用する。"
-  },
-  "頭": {
-    "id": "頭",
-    "kind": "vocab",
-    "kanji": "頭",
-    "kana": "あたま",
-    "level": "N4",
-    "meaning": "Head.",
-    "example": "頭の装備は見た目に大きく影響する。"
-  },
-  "胴": {
-    "id": "胴",
-    "kind": "vocab",
-    "kanji": "胴",
-    "kana": "どう",
-    "level": "N2",
-    "meaning": "Torso / Chest.",
-    "example": "胴の防具は防御力の要となる。"
-  },
-  "腕": {
-    "id": "腕",
-    "kind": "vocab",
-    "kanji": "腕",
-    "kana": "うで",
-    "level": "N3",
-    "meaning": "Arm.",
-    "example": "腕のパーツには特定のスキルポイントが割り当てられている。"
-  },
-  "腰": {
-    "id": "腰",
-    "kind": "vocab",
-    "kanji": "腰",
-    "kana": "こし",
-    "level": "N3",
-    "meaning": "Waist.",
-    "example": "腰の装甲が、予期せぬ攻撃から身を守ってくれる。"
-  },
-  "脚": {
-    "id": "脚",
-    "kind": "vocab",
-    "kanji": "脚",
-    "kana": "あし",
-    "level": "N4",
-    "meaning": "Legs.",
-    "example": "脚の防具を選ぶ際は、回避行動への影響も考慮すべきだ。"
-  },
-  "X・Zシリーズ": {
-    "id": "X・Zシリーズ",
-    "kind": "vocab",
-    "kanji": "X・Zシリーズ",
-    "kana": "エックス・ゼットシリーズ",
-    "level": "ゲーム用語",
-    "meaning": "G-Rank Armor designations in MHP2G.",
-    "example": "G級素材を用いたXシリーズやZシリーズの防具は、驚異的な防御力を誇る。"
-  },
-  "装飾品": {
-    "id": "装飾品",
-    "kind": "vocab",
-    "kanji": "装飾品",
-    "kana": "そうしょくひん",
-    "level": "N1",
-    "meaning": "Decoration / Ornament.",
-    "example": "防具のスロットに装飾品をはめ込み、スキルを発動させる。"
-  },
-  "発動スキル": {
-    "id": "発動スキル",
-    "kind": "vocab",
-    "kanji": "発動スキル",
-    "kana": "はつどうすきる",
-    "level": "ゲーム用語",
-    "meaning": "Active Skill.",
-    "example": "発動スキル次第で、狩りの難易度は劇的に変化する。"
-  },
-  "攻撃力UP": {
-    "id": "攻撃力UP",
-    "kind": "vocab",
-    "kanji": "攻撃力UP",
-    "kana": "こうげきりょくあっぷ",
-    "level": "ゲーム用語",
-    "meaning": "Attack Up.",
-    "example": "純粋に火力を高める攻撃力UPは、非常に汎用性が高い。"
-  },
-  "見切り": {
-    "id": "見切り",
-    "kind": "vocab",
-    "kanji": "見切り",
-    "kana": "みきり",
-    "level": "N1",
-    "meaning": "Reckless Abandon / Insight.",
-    "example": "見切りのスキルをつければ、会心の一撃が出やすくなる。"
-  },
-  "斬れ味レベル+1": {
-    "id": "斬れ味レベル+1",
-    "kind": "vocab",
-    "kanji": "斬れ味レベル+1",
-    "kana": "きれあじれべるぷらすいち",
-    "level": "ゲーム用語",
-    "meaning": "Sharpness +1 / Handicraft.",
-    "example": "剣士にとって、斬れ味レベル+1は喉から手が出るほど欲しいスキルだ。"
-  },
-  "業物": {
-    "id": "業物",
-    "kind": "vocab",
-    "kanji": "業物",
-    "kana": "わざもの",
-    "level": "N1",
-    "meaning": "Razor Sharp / Fine sword.",
-    "example": "業物のスキルがあれば、砥石を使う頻度を格段に減らせる。"
-  },
-  "抜刀術": {
-    "id": "抜刀術",
-    "kind": "vocab",
-    "kanji": "抜刀術",
-    "kana": "ばっとうじゅつ",
-    "level": "ゲーム用語",
-    "meaning": "Critical Draw / Unsheathing technique.",
-    "example": "抜刀術は、一撃離脱を基本とする大剣の戦術に不可欠である。"
-  },
-  "回避性能": {
-    "id": "回避性能",
-    "kind": "vocab",
-    "kanji": "回避性能",
-    "kana": "かいひせいのう",
-    "level": "ゲーム用語",
-    "meaning": "Evade +.",
-    "example": "回避性能を高めることによって、敵の攻撃をすり抜けるように避ける。"
-  },
-  "高級耳栓": {
-    "id": "高級耳栓",
-    "kind": "vocab",
-    "kanji": "高級耳栓",
-    "kana": "こうきゅうみみせん",
-    "level": "ゲーム用語",
-    "meaning": "High Grade Earplugs.",
-    "example": "高級耳栓を備えていれば、古龍の強烈な咆哮すら恐れるに足らない。"
-  },
-  "火事場力": {
-    "id": "火事場力",
-    "kind": "vocab",
-    "kanji": "火事場力",
-    "kana": "かじばぢから",
-    "level": "N1",
-    "meaning": "Adrenaline / Latent power in an emergency.",
-    "example": "火事場力を発動させた状態での戦闘は、一瞬の油断も許されない。"
-  },
-  "飛竜種": {
-    "id": "飛竜種",
-    "kind": "vocab",
-    "kanji": "飛竜種",
-    "kana": "ひりゅうしゅ",
-    "level": "ゲーム用語",
-    "meaning": "Flying Wyvern.",
-    "example": "空の王者と呼ばれるリオレウスは、飛竜種の代表格である。"
-  },
-  "鳥竜種": {
-    "id": "鳥竜種",
-    "kind": "vocab",
-    "kanji": "鳥竜種",
-    "kana": "ちょうりゅうしゅ",
-    "level": "ゲーム用語",
-    "meaning": "Bird Wyvern.",
-    "example": "イャンクックなどの鳥竜種は、初心者の登竜門として知られている。"
-  },
-  "古龍種": {
-    "id": "古龍種",
-    "kind": "vocab",
-    "kanji": "古龍種",
-    "kana": "こりゅうしゅ",
-    "level": "ゲーム用語",
-    "meaning": "Elder Dragon.",
-    "example": "天災とも呼ばれる古龍種は、罠にかからないという厄介な特徴を持つ。"
-  },
-  "ナルガクルガ": {
-    "id": "ナルガクルガ",
-    "kind": "vocab",
-    "kanji": "ナルガクルガ",
-    "kana": "ナルガクルガ",
-    "level": "ゲーム用語",
-    "meaning": "Nargacuga.",
-    "example": "ナルガクルガの俊敏な動きと鋭い刃翼には、恐怖を抱かざるを得ない。"
-  },
-  "ティガレックス": {
-    "id": "ティガレックス",
-    "kind": "vocab",
-    "kanji": "ティガレックス",
-    "kana": "ティガレックス",
-    "level": "ゲーム用語",
-    "meaning": "Tigrex.",
-    "example": "ティガレックスの凶暴な突進は、多くのハンターを葬ってきた。"
-  },
-  "ウカムルバス": {
-    "id": "ウカムルバス",
-    "kind": "vocab",
-    "kanji": "ウカムルバス",
-    "kana": "ウカムルバス",
-    "level": "ゲーム用語",
-    "meaning": "Ukanlos (Final G-Rank Boss of P2G).",
-    "example": "雪山の深奥で、崩竜ウカムルバスとの最終決戦に挑む。"
-  },
-  "アカムトルム": {
-    "id": "アカムトルム",
-    "kind": "vocab",
-    "kanji": "アカムトルム",
-    "kana": "アカムトルム",
-    "level": "ゲーム用語",
-    "meaning": "Akantor.",
-    "example": "覇竜アカムトルムの圧倒的な巨体と咆哮に戦慄する。"
-  },
-  "肉質": {
-    "id": "肉質",
-    "kind": "vocab",
-    "kanji": "肉質",
-    "kana": "にくしつ",
-    "level": "ゲーム用語",
-    "meaning": "Hitzone / Flesh softness.",
-    "example": "モンスターの肉質を把握することは、効率的な狩猟において不可欠である。"
-  },
-  "部位破壊": {
-    "id": "部位破壊",
-    "kind": "vocab",
-    "kanji": "部位破壊",
-    "kana": "ぶいはかい",
-    "level": "ゲーム用語",
-    "meaning": "Part destruction / Break.",
-    "example": "尻尾の部位破壊に成功したことで、貴重な素材が得られる可能性が高まった。"
-  },
-  "剥ぎ取り": {
-    "id": "剥ぎ取り",
-    "kind": "vocab",
-    "kanji": "剥ぎ取り",
-    "kana": "はぎとり",
-    "level": "ゲーム用語",
-    "meaning": "Carving.",
-    "example": "討伐直後、安全を確認してから急いで剥ぎ取りを行う。"
-  },
-  "鱗": {
-    "id": "鱗",
-    "kind": "vocab",
-    "kanji": "鱗",
-    "kana": "うろこ",
-    "level": "N1",
-    "meaning": "Scale.",
-    "example": "下位のモンスターからは、ごく一般的な鱗が手に入る。"
-  },
-  "厚鱗": {
-    "id": "厚鱗",
-    "kind": "vocab",
-    "kanji": "厚鱗",
-    "kana": "こうりん",
-    "level": "ゲーム用語",
-    "meaning": "Thick Scale (G-Rank).",
-    "example": "G級モンスターの厚鱗は、非常に分厚く強靭だ。"
-  },
-  "甲殻": {
-    "id": "甲殻",
-    "kind": "vocab",
-    "kanji": "甲殻",
-    "kana": "こうかく",
-    "level": "N1",
-    "meaning": "Shell / Carapace.",
-    "example": "硬い甲殻に阻まれ、刃が弾き返されてしまった。"
-  },
-  "重殻": {
-    "id": "重殻",
-    "kind": "vocab",
-    "kanji": "重殻",
-    "kana": "じゅうかく",
-    "level": "ゲーム用語",
-    "meaning": "Heavy Shell (G-Rank).",
-    "example": "重殻を加工するには、熟練の職人の技術が求められる。"
-  },
-  "逆鱗": {
-    "id": "逆鱗",
-    "kind": "vocab",
-    "kanji": "逆鱗",
-    "kana": "げきりん",
-    "level": "N1",
-    "meaning": "Plate (Rare drop).",
-    "example": "何十回と狩猟を重ねた末、ついに幻の逆鱗を手に入れた。"
-  },
-  "天鱗": {
-    "id": "天鱗",
-    "kind": "vocab",
-    "kanji": "天鱗",
-    "kana": "てんりん",
-    "level": "ゲーム用語",
-    "meaning": "Heavenly Scale.",
-    "example": "究極の武具の素材となる天鱗は、極めて稀少である。"
-  },
-  "怯み値": {
-    "id": "怯み値",
-    "kind": "vocab",
-    "kanji": "怯み値",
-    "kana": "ひるみち",
-    "level": "ゲーム用語",
-    "meaning": "Stagger Limit.",
-    "example": "各部位に設定された怯み値を蓄積させることによって、モンスターの行動をキャンセルできる。"
-  },
-  "無敵時間": {
-    "id": "無敵時間",
-    "kind": "vocab",
-    "kanji": "無敵時間",
-    "kana": "むてきじかん",
-    "level": "ゲーム用語",
-    "meaning": "Invincibility Frames (i-frames).",
-    "example": "回避行動に伴うわずかな無敵時間を利用して、攻撃をすり抜ける。"
-  },
-  "クエストを受注する": {
-    "id": "クエストを受注する",
-    "kind": "vocab",
-    "kanji": "クエストを受注する",
-    "kana": "くえすとをじゅちゅうする",
-    "level": "N1",
-    "meaning": "To accept a quest.",
-    "example": "集会所の受付嬢からクエストを受注する。"
-  },
-  "力尽きました": {
-    "id": "力尽きました",
-    "kind": "vocab",
-    "kanji": "力尽きました",
-    "kana": "ちからつきました",
-    "level": "N2",
-    "meaning": "You fainted / Carted.",
-    "example": "無残にも画面に「力尽きました」という文字が浮かび上がった。"
-  },
-  "目的を達成しました": {
-    "id": "目的を達成しました",
-    "kind": "vocab",
-    "kanji": "目的を達成しました",
-    "kana": "もくてきをたっせいしました",
-    "level": "N2",
-    "meaning": "Objective achieved / Quest Cleared.",
-    "example": "ファンファーレと共に「目的を達成しました」と表示される。"
-  },
-  "セーブしますか？": {
-    "id": "セーブしますか？",
-    "kind": "vocab",
-    "kanji": "セーブしますか？",
-    "kana": "せーぶしますか？",
-    "level": "ゲーム用語",
-    "meaning": "Do you want to save?",
-    "example": "ゲーム終了前に「セーブしますか？」と聞かれ、「はい」を選択した。"
-  },
-  "〜ざるを得ない": {
-    "id": "〜ざるを得ない",
-    "kind": "grammar",
-    "kanji": "〜ざるを得ない",
-    "kana": "〜ざるをえない",
-    "level": "N2",
-    "meaning": "Cannot help but do / Must do.",
-    "example": "強力なモンスターを前にして、退却せざるを得なかった。"
-  },
-  "〜に伴い": {
-    "id": "〜に伴い",
-    "kind": "grammar",
-    "kanji": "〜に伴い",
-    "kana": "〜にともない",
-    "level": "N2",
-    "meaning": "Along with / As X happens, Y happens.",
-    "example": "クエストの難易度が上がるに伴い、より強力な装備が必要になる。"
-  },
-  "〜にほかならない": {
-    "id": "〜にほかならない",
-    "kind": "grammar",
-    "kanji": "〜にほかならない",
-    "kana": "〜にほかならない",
-    "level": "N1",
-    "meaning": "Is nothing but / Is exactly.",
-    "example": "毎日の農場での採集が、一流ハンターへの近道にほかならない。"
-  },
-  "〜に違いない": {
-    "id": "〜に違いない",
-    "kind": "grammar",
-    "kanji": "〜に違いない",
-    "kana": "〜にちがいない",
-    "level": "N3",
-    "meaning": "Must be / Undoubtedly.",
-    "example": "この足跡からして、巨大な飛竜がいるに違いない。"
-  },
-  "〜のみならず": {
-    "id": "〜のみならず",
-    "kind": "grammar",
-    "kanji": "〜のみならず",
-    "kana": "〜のみならず",
-    "level": "N2",
-    "meaning": "Not only... but also.",
-    "example": "彼は剣士としてのみならず、ガンナーとしても一流だ。"
-  },
-  "〜を問わず": {
-    "id": "〜を問わず",
-    "kind": "grammar",
-    "kanji": "〜を問わず",
-    "kana": "〜をとわず",
-    "level": "N2",
-    "meaning": "Regardless of...",
-    "example": "昼夜を問わず、砂漠の環境はハンターの体力を奪う。"
-  },
-  "〜恐れがある": {
-    "id": "〜恐れがある",
-    "kind": "grammar",
-    "kanji": "〜恐れがある",
-    "kana": "〜おそれがある",
-    "level": "N2",
-    "meaning": "There is a risk/fear that...",
-    "example": "防具を強化しなければ、一撃で力尽きる恐れがある。"
-  },
-  "一線を画す": {
-    "id": "一線を画す",
-    "kind": "vocab",
-    "kanji": "一線を画す",
-    "kana": "いっせんをかくす",
-    "level": "N1",
-    "pos": "慣用句",
-    "meaning": "To draw a line / To be distinctly different.",
-    "example": "G級のモンスターは、上位までとは一線を画す強さを持っている。"
-  },
-  "後を絶たない": {
-    "id": "後を絶たない",
-    "kind": "vocab",
-    "kanji": "後を絶たない",
-    "kana": "あとをたたない",
-    "level": "N2",
-    "pos": "慣用句",
-    "meaning": "There is no end to / Continue to happen.",
-    "example": "ティガレックスの突進によって力尽きるハンターが後を絶たない。"
-  }
+	"預かり所": {
+		"id": "預かり所",
+		"kind": "vocab",
+		"kanji": "預かり所",
+		"kana": "あずかりじょ",
+		"level": "N3",
+		"meaning": "Storage / Item Box facility.",
+		"example": "アイテムボックスである預かり所に素材を預けざるを得ない。"
+	},
+	"持ち物": {
+		"id": "持ち物",
+		"kind": "vocab",
+		"kanji": "持ち物",
+		"kana": "もちもの",
+		"level": "N4",
+		"meaning": "Inventory / Belongings.",
+		"example": "出発する前に、持ち物を確認しないわけにはいかない。"
+	},
+	"装備": {
+		"id": "装備",
+		"kind": "vocab",
+		"kanji": "装備",
+		"kana": "そうび",
+		"level": "N3",
+		"meaning": "Equipment / To equip.",
+		"example": "強力なモンスターを相手にするなら、上位の装備を整えるべきだ。"
+	},
+	"農場": {
+		"id": "農場",
+		"kind": "vocab",
+		"kanji": "農場",
+		"kana": "のうじょう",
+		"level": "N3",
+		"meaning": "Farm (Pokke Farm).",
+		"example": "ポッケ農場を利用することによって、効率的に素材を集められる。"
+	},
+	"アイルーキッチン": {
+		"id": "アイルーキッチン",
+		"kind": "vocab",
+		"kanji": "アイルーキッチン",
+		"kana": "アイルーキッチン",
+		"level": "ゲーム用語",
+		"meaning": "Felyne Kitchen.",
+		"example": "アイルーキッチンで食事をしたおかげで、体力が最大まで上がった。"
+	},
+	"雇用": {
+		"id": "雇用",
+		"kind": "vocab",
+		"kanji": "雇用",
+		"kana": "こよう",
+		"level": "N2",
+		"meaning": "Hiring / Employment.",
+		"example": "優秀なアイルーを新たに雇用する。"
+	},
+	"武具屋": {
+		"id": "武具屋",
+		"kind": "vocab",
+		"kanji": "武具屋",
+		"kana": "ぶぐや",
+		"level": "ゲーム用語",
+		"meaning": "Armory.",
+		"example": "武具屋に行けば、初心者向けの装備が買えるに違いない。"
+	},
+	"加工屋": {
+		"id": "加工屋",
+		"kind": "vocab",
+		"kanji": "加工屋",
+		"kana": "かこうや",
+		"level": "ゲーム用語",
+		"meaning": "Smithy.",
+		"example": "加工屋の腕にかかれば、強力な武器が作れるはずだ。"
+	},
+	"行商人": {
+		"id": "行商人",
+		"kind": "vocab",
+		"kanji": "行商人",
+		"kana": "ぎょうしょうにん",
+		"level": "N1",
+		"meaning": "Peddler.",
+		"example": "村を訪れる行商人を通じて、珍しいアイテムを入手する。"
+	},
+	"トレニャー": {
+		"id": "トレニャー",
+		"kind": "vocab",
+		"kanji": "トレニャー",
+		"kana": "トレニャー",
+		"level": "ゲーム用語",
+		"meaning": "Trenya (Felyne Adventurer).",
+		"example": "ポッケポイントを支払い、トレニャーを冒険に派遣する。"
+	},
+	"ポッケポイント": {
+		"id": "ポッケポイント",
+		"kind": "vocab",
+		"kanji": "ポッケポイント",
+		"kana": "ポッケポイント",
+		"level": "ゲーム用語",
+		"meaning": "Pokke Points.",
+		"example": "精算アイテムを納品してポッケポイントを稼ぐ。"
+	},
+	"ネコバァ": {
+		"id": "ネコバァ",
+		"kind": "vocab",
+		"kanji": "ネコバァ",
+		"kana": "ねこばぁ",
+		"level": "ゲーム用語",
+		"meaning": "Felyne Lady / Granny Go-to.",
+		"example": "ネコバァから優秀なオトモアイルーを斡旋してもらう。"
+	},
+	"巨大な剣": {
+		"id": "巨大な剣",
+		"kind": "vocab",
+		"kanji": "巨大な剣",
+		"kana": "きょだいなけん",
+		"level": "ゲーム用語",
+		"meaning": "Giant Black Sword in Pokke Farm.",
+		"example": "ポッケ農場の洞窟に安置されている巨大な剣から、未知の欠片を採掘する。"
+	},
+	"村長": {
+		"id": "村長",
+		"kind": "vocab",
+		"kanji": "村長",
+		"kana": "そんちょう",
+		"level": "N2",
+		"meaning": "Village Elder.",
+		"example": "村長からの依頼とあっては、断るわけにはいかない。"
+	},
+	"調合": {
+		"id": "調合",
+		"kind": "vocab",
+		"kanji": "調合",
+		"kana": "ちょうごう",
+		"level": "ゲーム用語",
+		"meaning": "Combine / Mixing.",
+		"example": "薬草とアオキノコを調合して回復薬を作る。"
+	},
+	"オトモアイルー": {
+		"id": "オトモアイルー",
+		"kind": "vocab",
+		"kanji": "オトモアイルー",
+		"kana": "オトモアイルー",
+		"level": "ゲーム用語",
+		"meaning": "Felyne Comrade.",
+		"example": "オトモアイルーを連れて行くことで、狩りが劇的に楽になる。"
+	},
+	"なつき度": {
+		"id": "なつき度",
+		"kind": "vocab",
+		"kanji": "なつき度",
+		"kana": "なつきど",
+		"level": "N1",
+		"meaning": "Affection Level.",
+		"example": "なつき度が高いほど、オトモは頻繁に回復をサポートしてくれる。"
+	},
+	"性格": {
+		"id": "性格",
+		"kind": "vocab",
+		"kanji": "性格",
+		"kana": "せいかく",
+		"level": "N3",
+		"meaning": "Personality.",
+		"example": "オトモの性格次第で、戦闘中の行動パターンが大きく変わる。"
+	},
+	"遊撃手": {
+		"id": "遊撃手",
+		"kind": "vocab",
+		"kanji": "遊撃手",
+		"kana": "ゆうげきしゅぎ",
+		"level": "ゲーム用語",
+		"meaning": "Guerilla Tactic (Otomo behavior).",
+		"example": "遊撃手のオトモは、ヒットアンドアウェイを好む。"
+	},
+	"平和主義": {
+		"id": "平和主義",
+		"kind": "vocab",
+		"kanji": "平和主義",
+		"kana": "へいわしゅぎ",
+		"level": "N1",
+		"meaning": "Pacifist (Otomo behavior).",
+		"example": "平和主義のオトモは決して攻撃を行わず、採取に専念する。"
+	},
+	"武器のみ": {
+		"id": "武器のみ",
+		"kind": "vocab",
+		"kanji": "武器のみ",
+		"kana": "ぶきのみ",
+		"level": "ゲーム用語",
+		"meaning": "Weapon Only (Attack tendency).",
+		"example": "武器のみを使用するオトモは、爆弾で仲間を吹き飛ばす恐れがない。"
+	},
+	"爆弾のみ": {
+		"id": "爆弾のみ",
+		"kind": "vocab",
+		"kanji": "爆弾のみ",
+		"kana": "ばくだんのみ",
+		"level": "ゲーム用語",
+		"meaning": "Bomb Only (Attack tendency).",
+		"example": "爆弾のみのオトモは、硬い甲殻を持つモンスターに対して有効だ。"
+	},
+	"オトモスキル": {
+		"id": "オトモスキル",
+		"kind": "vocab",
+		"kanji": "オトモスキル",
+		"kana": "オトモスキル",
+		"level": "ゲーム用語",
+		"meaning": "Comrade Skill.",
+		"example": "修行を通じて、オトモに新たなオトモスキルを習得させる。"
+	},
+	"集会所": {
+		"id": "集会所",
+		"kind": "vocab",
+		"kanji": "集会所",
+		"kana": "しゅうかいじょ",
+		"level": "ゲーム用語",
+		"meaning": "Gathering Hall.",
+		"example": "集会所には、多くの熟練ハンターが集まっている。"
+	},
+	"ハンターランク": {
+		"id": "ハンターランク",
+		"kind": "vocab",
+		"kanji": "ハンターランク",
+		"kana": "ハンターランク",
+		"level": "ゲーム用語",
+		"meaning": "Hunter Rank (HR).",
+		"example": "一定のキークエストをクリアするに伴い、ハンターランクが上昇する。"
+	},
+	"G級": {
+		"id": "G級",
+		"kind": "vocab",
+		"kanji": "G級",
+		"kana": "G級",
+		"level": "ゲーム用語",
+		"meaning": "G-Rank.",
+		"example": "G級クエストは、上位とは比べ物にならないほどの難易度を誇る。"
+	},
+	"受注": {
+		"id": "受注",
+		"kind": "vocab",
+		"kanji": "受注",
+		"kana": "じゅちゅう",
+		"level": "N1",
+		"meaning": "Receiving an order / Accepting a quest.",
+		"example": "クエストを受注したからには、必ず成功させなければならない。"
+	},
+	"契約金": {
+		"id": "契約金",
+		"kind": "vocab",
+		"kanji": "契約金",
+		"kana": "けいやくきん",
+		"level": "N2",
+		"meaning": "Contract Fee.",
+		"example": "難易度が高いクエストほど、多額の契約金が要求される。"
+	},
+	"報酬金": {
+		"id": "報酬金",
+		"kind": "vocab",
+		"kanji": "報酬金",
+		"kana": "ほうしゅうきん",
+		"level": "N2",
+		"meaning": "Reward Money.",
+		"example": "力尽きるたびに、クエストクリア時の報酬金が減らされてしまう。"
+	},
+	"狩猟": {
+		"id": "狩猟",
+		"kind": "vocab",
+		"kanji": "狩猟",
+		"kana": "しゅりょう",
+		"level": "N1",
+		"meaning": "Hunting.",
+		"example": "その巨大な飛竜を狩猟するのは、決して容易なことではない。"
+	},
+	"討伐": {
+		"id": "討伐",
+		"kind": "vocab",
+		"kanji": "討伐",
+		"kana": "とうばつ",
+		"level": "N1",
+		"meaning": "Subjugation / Slaying.",
+		"example": "罠が効かない古龍に対しては、討伐するほかない。"
+	},
+	"捕獲": {
+		"id": "捕獲",
+		"kind": "vocab",
+		"kanji": "捕獲",
+		"kana": "ほかく",
+		"level": "N1",
+		"meaning": "Capture.",
+		"example": "生け捕りにする（捕獲する）方が得られる素材が多いこともある。"
+	},
+	"撃退": {
+		"id": "撃退",
+		"kind": "vocab",
+		"kanji": "撃退",
+		"kana": "げきたい",
+		"level": "N1",
+		"meaning": "Repelling.",
+		"example": "体力を削りきれずとも、一定のダメージを与えれば撃退扱いとなる。"
+	},
+	"キークエスト": {
+		"id": "キークエスト",
+		"kind": "vocab",
+		"kanji": "キークエスト",
+		"kana": "キークエスト",
+		"level": "ゲーム用語",
+		"meaning": "Key Quest.",
+		"example": "次のランクに進むためには、特定のキークエストをこなさざるを得ない。"
+	},
+	"緊急クエスト": {
+		"id": "緊急クエスト",
+		"kind": "vocab",
+		"kanji": "緊急クエスト",
+		"kana": "きんきゅうくえすと",
+		"level": "N3",
+		"meaning": "Urgent Quest.",
+		"example": "緊急クエストを達成して初めて、新たなランクが解放される。"
+	},
+	"雪山": {
+		"id": "雪山",
+		"kind": "vocab",
+		"kanji": "雪山",
+		"kana": "せつさん",
+		"level": "N3",
+		"meaning": "Snowy Mountains.",
+		"example": "雪山の山頂付近は、ホットドリンクなしではいられないほどの極寒だ。"
+	},
+	"密林": {
+		"id": "密林",
+		"kind": "vocab",
+		"kanji": "密林",
+		"kana": "みつりん",
+		"level": "N1",
+		"meaning": "Jungle.",
+		"example": "雨が降りしきる密林では、視界が悪化する恐れがある。"
+	},
+	"砂漠": {
+		"id": "砂漠",
+		"kind": "vocab",
+		"kanji": "砂漠",
+		"kana": "さばく",
+		"level": "N2",
+		"meaning": "Desert.",
+		"example": "砂漠は昼と夜とで気温が激変するため、両方のドリンクが求められる。"
+	},
+	"沼地": {
+		"id": "沼地",
+		"kind": "vocab",
+		"kanji": "沼地",
+		"kana": "ぬまち",
+		"level": "N1",
+		"meaning": "Swamp.",
+		"example": "沼地の毒の沼に足を踏み入れると、たちまち毒状態に陥る。"
+	},
+	"火山": {
+		"id": "火山",
+		"kind": "vocab",
+		"kanji": "火山",
+		"kana": "かざん",
+		"level": "N1",
+		"meaning": "Volcano.",
+		"example": "火山の溶岩地帯は、立っているだけでも体力を奪っていく。"
+	},
+	"樹海": {
+		"id": "樹海",
+		"kind": "vocab",
+		"kanji": "樹海",
+		"kana": "じゅかい",
+		"level": "N1",
+		"meaning": "Great Forest.",
+		"example": "未知のモンスターが潜む樹海は、探索する価値がある。"
+	},
+	"塔": {
+		"id": "塔",
+		"kind": "vocab",
+		"kanji": "塔",
+		"kana": "とう",
+		"level": "N3",
+		"meaning": "Tower.",
+		"example": "古龍が棲みついているとされる塔へと向かう。"
+	},
+	"ホットドリンク": {
+		"id": "ホットドリンク",
+		"kind": "vocab",
+		"kanji": "ホットドリンク",
+		"kana": "ホットドリンク",
+		"level": "ゲーム用語",
+		"meaning": "Hot Drink.",
+		"example": "寒さでスタミナの減少が早まるのを防ぐため、ホットドリンクを飲む。"
+	},
+	"クーラードリンク": {
+		"id": "クーラードリンク",
+		"kind": "vocab",
+		"kanji": "クーラードリンク",
+		"kana": "クーラードリンク",
+		"level": "ゲーム用語",
+		"meaning": "Cold Drink.",
+		"example": "クーラードリンクを飲まない限り、熱によって体力が減り続ける。"
+	},
+	"地形ダメージ": {
+		"id": "地形ダメージ",
+		"kind": "vocab",
+		"kanji": "地形ダメージ",
+		"kana": "ちけいだめーじ",
+		"level": "ゲーム用語",
+		"meaning": "Terrain Damage.",
+		"example": "溶岩による地形ダメージは、スキルで無効化することが可能だ。"
+	},
+	"体力": {
+		"id": "体力",
+		"kind": "vocab",
+		"kanji": "体力",
+		"kana": "たいりょく",
+		"level": "N3",
+		"meaning": "Physical strength / HP.",
+		"example": "体力が残り少ない状態では、どんな攻撃も命取りになりかねない。"
+	},
+	"スタミナ": {
+		"id": "スタミナ",
+		"kind": "vocab",
+		"kanji": "スタミナ",
+		"kana": "すたみな",
+		"level": "ゲーム用語",
+		"meaning": "Stamina.",
+		"example": "回避行動やダッシュを行うに伴い、スタミナが消費される。"
+	},
+	"斬れ味": {
+		"id": "斬れ味",
+		"kind": "vocab",
+		"kanji": "斬れ味",
+		"kana": "きれあじ",
+		"level": "N1",
+		"meaning": "Sharpness.",
+		"example": "斬れ味が落ちたまま攻撃を続けるのは、無謀というものだ。"
+	},
+	"会心率": {
+		"id": "会心率",
+		"kind": "vocab",
+		"kanji": "会心率",
+		"kana": "かいしんりつ",
+		"level": "ゲーム用語",
+		"meaning": "Critical hit rate / Affinity.",
+		"example": "会心率がマイナスの武器は、威力が下がるリスクを伴う。"
+	},
+	"毒": {
+		"id": "毒",
+		"kind": "vocab",
+		"kanji": "毒",
+		"kana": "どく",
+		"level": "N3",
+		"meaning": "Poison.",
+		"example": "毒状態のまま放置すれば、徐々に体力を奪われてしまう。"
+	},
+	"麻痺": {
+		"id": "麻痺",
+		"kind": "vocab",
+		"kanji": "麻痺",
+		"kana": "まひ",
+		"level": "N1",
+		"meaning": "Paralysis.",
+		"example": "麻痺して動けないハンターに、容赦ない追撃が迫る。"
+	},
+	"睡眠": {
+		"id": "睡眠",
+		"kind": "vocab",
+		"kanji": "睡眠",
+		"kana": "すいみん",
+		"level": "N3",
+		"meaning": "Sleep.",
+		"example": "睡眠ガスを浴びて、深い眠りに落ちてしまった。"
+	},
+	"気絶": {
+		"id": "気絶",
+		"kind": "vocab",
+		"kanji": "気絶",
+		"kana": "きぜつ",
+		"level": "N2",
+		"meaning": "Faint / Stun.",
+		"example": "連続して攻撃を受けると気絶してしまう恐れがある。"
+	},
+	"雪だるま": {
+		"id": "雪だるま",
+		"kind": "vocab",
+		"kanji": "雪だるま",
+		"kana": "ゆきだるま",
+		"level": "N3",
+		"meaning": "Snowman.",
+		"example": "雪だるま状態に陥り、身動きが取れなくなる。"
+	},
+	"咆哮": {
+		"id": "咆哮",
+		"kind": "vocab",
+		"kanji": "咆哮",
+		"kana": "ほうこう",
+		"level": "N1",
+		"meaning": "Roar.",
+		"example": "鼓膜を破らんばかりの咆哮によって、行動を制限される。"
+	},
+	"風圧": {
+		"id": "風圧",
+		"kind": "vocab",
+		"kanji": "風圧",
+		"kana": "ふうあつ",
+		"level": "N1",
+		"meaning": "Wind pressure.",
+		"example": "飛竜が羽ばたく際の激しい風圧で吹き飛ばされた。"
+	},
+	"振動": {
+		"id": "振動",
+		"kind": "vocab",
+		"kanji": "振動",
+		"kana": "しんどう",
+		"level": "N2",
+		"meaning": "Vibration / Tremor.",
+		"example": "巨大なモンスターが足を踏み鳴らし、地面に強い振動が走った。"
+	},
+	"大剣": {
+		"id": "大剣",
+		"kind": "vocab",
+		"kanji": "大剣",
+		"kana": "たいけん",
+		"level": "ゲーム用語",
+		"meaning": "Great Sword.",
+		"example": "大剣の重い一撃は、モンスターの堅い甲殻をも打ち砕く。"
+	},
+	"ハンマー": {
+		"id": "ハンマー",
+		"kind": "vocab",
+		"kanji": "ハンマー",
+		"kana": "はんまー",
+		"level": "N3",
+		"meaning": "Hammer.",
+		"example": "ハンマーで頭部を的確に狙い、モンスターを気絶させる。"
+	},
+	"太刀": {
+		"id": "太刀",
+		"kind": "vocab",
+		"kanji": "太刀",
+		"kana": "たち",
+		"level": "ゲーム用語",
+		"meaning": "Long Sword.",
+		"example": "太刀の流れるような連続攻撃から逃れられる獲物はいない。"
+	},
+	"双剣": {
+		"id": "双剣",
+		"kind": "vocab",
+		"kanji": "双剣",
+		"kana": "そうけん",
+		"level": "ゲーム用語",
+		"meaning": "Dual Blades.",
+		"example": "スタミナを消費する代わり、双剣の乱舞は圧倒的な手数を誇る。"
+	},
+	"片手剣": {
+		"id": "片手剣",
+		"kind": "vocab",
+		"kanji": "片手剣",
+		"kana": "かたてけん",
+		"level": "ゲーム用語",
+		"meaning": "Sword and Shield.",
+		"example": "片手剣は、抜刀したままアイテムを使用できるという利点がある。"
+	},
+	"狩猟笛": {
+		"id": "狩猟笛",
+		"kind": "vocab",
+		"kanji": "狩猟笛",
+		"kana": "しゅりょうぶえ",
+		"level": "ゲーム用語",
+		"meaning": "Hunting Horn.",
+		"example": "狩猟笛の旋律は、仲間全員の能力を向上させる効果を持つ。"
+	},
+	"ランス": {
+		"id": "ランス",
+		"kind": "vocab",
+		"kanji": "ランス",
+		"kana": "らんす",
+		"level": "ゲーム用語",
+		"meaning": "Lance.",
+		"example": "巨大な盾を構えるランスは、鉄壁の防御を誇る。"
+	},
+	"ガンランス": {
+		"id": "ガンランス",
+		"kind": "vocab",
+		"kanji": "ガンランス",
+		"kana": "がんらんす",
+		"level": "ゲーム用語",
+		"meaning": "Gunlance.",
+		"example": "ガンランスの竜撃砲は、隙が大きいものの絶大な威力を発揮する。"
+	},
+	"ライトボウガン": {
+		"id": "ライトボウガン",
+		"kind": "vocab",
+		"kanji": "ライトボウガン",
+		"kana": "らいとぼうがん",
+		"level": "ゲーム用語",
+		"meaning": "Light Bowgun.",
+		"example": "ライトボウガンは身軽なため、敵の攻撃を避けつつ射撃しやすい。"
+	},
+	"ヘビィボウガン": {
+		"id": "ヘビィボウガン",
+		"kind": "vocab",
+		"kanji": "ヘビィボウガン",
+		"kana": "へびぃぼうがん",
+		"level": "ゲーム用語",
+		"meaning": "Heavy Bowgun.",
+		"example": "機動力を犠牲にする代わりに、ヘビィボウガンの火力は凄まじい。"
+	},
+	"弓": {
+		"id": "弓",
+		"kind": "vocab",
+		"kanji": "弓",
+		"kana": "ゆみ",
+		"level": "N3",
+		"meaning": "Bow.",
+		"example": "弓を引き絞り、弱点を的確に射抜く。"
+	},
+	"弾": {
+		"id": "弾",
+		"kind": "vocab",
+		"kanji": "弾",
+		"kana": "たま",
+		"level": "N3",
+		"meaning": "Bullet / Ammo.",
+		"example": "ガンナーにとって、弾の調合素材を切らすことは死を意味する。"
+	},
+	"ビン": {
+		"id": "ビン",
+		"kind": "vocab",
+		"kanji": "ビン",
+		"kana": "びん",
+		"level": "N3",
+		"meaning": "Bottle / Coating.",
+		"example": "弓に強撃ビンを装着することで、威力が格段に跳ね上がる。"
+	},
+	"回復薬": {
+		"id": "回復薬",
+		"kind": "vocab",
+		"kanji": "回復薬",
+		"kana": "かいふくやく",
+		"level": "ゲーム用語",
+		"meaning": "Potion.",
+		"example": "受けた傷を癒やすべく、回復薬を飲み干した。"
+	},
+	"こんがり肉": {
+		"id": "こんがり肉",
+		"kind": "vocab",
+		"kanji": "こんがり肉",
+		"kana": "こんがりにく",
+		"level": "ゲーム用語",
+		"meaning": "Well-done Steak.",
+		"example": "こんがり肉を食べることによって、減少したスタミナの最大値を回復させる。"
+	},
+	"砥石": {
+		"id": "砥石",
+		"kind": "vocab",
+		"kanji": "砥石",
+		"kana": "といし",
+		"level": "N1",
+		"meaning": "Whetstone.",
+		"example": "戦闘の合間を縫って、砥石で武器を研ぐ。"
+	},
+	"護符": {
+		"id": "護符",
+		"kind": "vocab",
+		"kanji": "護符",
+		"kana": "ごふ",
+		"level": "N1",
+		"meaning": "Charm / Amulet.",
+		"example": "攻撃力を高める力の護符は、常に持ち歩くべきアイテムの一つだ。"
+	},
+	"爪": {
+		"id": "爪",
+		"kind": "vocab",
+		"kanji": "爪",
+		"kana": "つめ",
+		"level": "N2",
+		"meaning": "Talon / Claw.",
+		"example": "護符と老山龍の爪を調合することで、さらに強力なアイテムが生み出される。"
+	},
+	"ペイントボール": {
+		"id": "ペイントボール",
+		"kind": "vocab",
+		"kanji": "ペイントボール",
+		"kana": "ぺいんとぼーる",
+		"level": "ゲーム用語",
+		"meaning": "Paintball.",
+		"example": "逃げるモンスターを見失わないよう、ペイントボールをぶつけておく。"
+	},
+	"落とし穴": {
+		"id": "落とし穴",
+		"kind": "vocab",
+		"kanji": "落とし穴",
+		"kana": "おとしあな",
+		"level": "N1",
+		"meaning": "Pitfall Trap.",
+		"example": "巧妙に仕掛けられた落とし穴に、モンスターがはまった。"
+	},
+	"シビレ罠": {
+		"id": "シビレ罠",
+		"kind": "vocab",
+		"kanji": "シビレ罠",
+		"kana": "しびれわな",
+		"level": "ゲーム用語",
+		"meaning": "Shock Trap.",
+		"example": "シビレ罠にかかり、強大なモンスターも身動きが取れなくなっている。"
+	},
+	"捕獲用麻酔玉": {
+		"id": "捕獲用麻酔玉",
+		"kind": "vocab",
+		"kanji": "捕獲用麻酔玉",
+		"kana": "ほかくようますいだま",
+		"level": "ゲーム用語",
+		"meaning": "Tranq Bomb.",
+		"example": "罠にかかったモンスターに対し、捕獲用麻酔玉を投げつける。"
+	},
+	"閃光玉": {
+		"id": "閃光玉",
+		"kind": "vocab",
+		"kanji": "閃光玉",
+		"kana": "せんこうだま",
+		"level": "ゲーム用語",
+		"meaning": "Flash Bomb.",
+		"example": "空を飛ぶ飛竜の目の前で閃光玉を炸裂させ、墜落を狙う。"
+	},
+	"音爆弾": {
+		"id": "音爆弾",
+		"kind": "vocab",
+		"kanji": "音爆弾",
+		"kana": "おとばくだん",
+		"level": "ゲーム用語",
+		"meaning": "Sonic Bomb.",
+		"example": "地中に潜ったモンスターに対して音爆弾を使い、地上へ引きずり出す。"
+	},
+	"大タル爆弾": {
+		"id": "大タル爆弾",
+		"kind": "vocab",
+		"kanji": "大タル爆弾",
+		"kana": "おおたるばくだん",
+		"level": "ゲーム用語",
+		"meaning": "Large Barrel Bomb.",
+		"example": "睡眠中のモンスターに対して、大タル爆弾Gで大ダメージを与える。"
+	},
+	"消散剤": {
+		"id": "消散剤",
+		"kind": "vocab",
+		"kanji": "消散剤",
+		"kana": "しょうさんざい",
+		"level": "ゲーム用語",
+		"meaning": "Cleanser.",
+		"example": "雪だるま状態を解除するために、急いで消散剤を使用する。"
+	},
+	"頭": {
+		"id": "頭",
+		"kind": "vocab",
+		"kanji": "頭",
+		"kana": "あたま",
+		"level": "N4",
+		"meaning": "Head.",
+		"example": "頭の装備は見た目に大きく影響する。"
+	},
+	"胴": {
+		"id": "胴",
+		"kind": "vocab",
+		"kanji": "胴",
+		"kana": "どう",
+		"level": "N2",
+		"meaning": "Torso / Chest.",
+		"example": "胴の防具は防御力の要となる。"
+	},
+	"腕": {
+		"id": "腕",
+		"kind": "vocab",
+		"kanji": "腕",
+		"kana": "うで",
+		"level": "N3",
+		"meaning": "Arm.",
+		"example": "腕のパーツには特定のスキルポイントが割り当てられている。"
+	},
+	"腰": {
+		"id": "腰",
+		"kind": "vocab",
+		"kanji": "腰",
+		"kana": "こし",
+		"level": "N3",
+		"meaning": "Waist.",
+		"example": "腰の装甲が、予期せぬ攻撃から身を守ってくれる。"
+	},
+	"脚": {
+		"id": "脚",
+		"kind": "vocab",
+		"kanji": "脚",
+		"kana": "あし",
+		"level": "N4",
+		"meaning": "Legs.",
+		"example": "脚の防具を選ぶ際は、回避行動への影響も考慮すべきだ。"
+	},
+	"X・Zシリーズ": {
+		"id": "X・Zシリーズ",
+		"kind": "vocab",
+		"kanji": "X・Zシリーズ",
+		"kana": "エックス・ゼットシリーズ",
+		"level": "ゲーム用語",
+		"meaning": "G-Rank Armor designations in MHP2G.",
+		"example": "G級素材を用いたXシリーズやZシリーズの防具は、驚異的な防御力を誇る。"
+	},
+	"装飾品": {
+		"id": "装飾品",
+		"kind": "vocab",
+		"kanji": "装飾品",
+		"kana": "そうしょくひん",
+		"level": "N1",
+		"meaning": "Decoration / Ornament.",
+		"example": "防具のスロットに装飾品をはめ込み、スキルを発動させる。"
+	},
+	"発動スキル": {
+		"id": "発動スキル",
+		"kind": "vocab",
+		"kanji": "発動スキル",
+		"kana": "はつどうすきる",
+		"level": "ゲーム用語",
+		"meaning": "Active Skill.",
+		"example": "発動スキル次第で、狩りの難易度は劇的に変化する。"
+	},
+	"攻撃力UP": {
+		"id": "攻撃力UP",
+		"kind": "vocab",
+		"kanji": "攻撃力UP",
+		"kana": "こうげきりょくあっぷ",
+		"level": "ゲーム用語",
+		"meaning": "Attack Up.",
+		"example": "純粋に火力を高める攻撃力UPは、非常に汎用性が高い。"
+	},
+	"見切り": {
+		"id": "見切り",
+		"kind": "vocab",
+		"kanji": "見切り",
+		"kana": "みきり",
+		"level": "N1",
+		"meaning": "Reckless Abandon / Insight.",
+		"example": "見切りのスキルをつければ、会心の一撃が出やすくなる。"
+	},
+	"斬れ味レベル+1": {
+		"id": "斬れ味レベル+1",
+		"kind": "vocab",
+		"kanji": "斬れ味レベル+1",
+		"kana": "きれあじれべるぷらすいち",
+		"level": "ゲーム用語",
+		"meaning": "Sharpness +1 / Handicraft.",
+		"example": "剣士にとって、斬れ味レベル+1は喉から手が出るほど欲しいスキルだ。"
+	},
+	"業物": {
+		"id": "業物",
+		"kind": "vocab",
+		"kanji": "業物",
+		"kana": "わざもの",
+		"level": "N1",
+		"meaning": "Razor Sharp / Fine sword.",
+		"example": "業物のスキルがあれば、砥石を使う頻度を格段に減らせる。"
+	},
+	"抜刀術": {
+		"id": "抜刀術",
+		"kind": "vocab",
+		"kanji": "抜刀術",
+		"kana": "ばっとうじゅつ",
+		"level": "ゲーム用語",
+		"meaning": "Critical Draw / Unsheathing technique.",
+		"example": "抜刀術は、一撃離脱を基本とする大剣の戦術に不可欠である。"
+	},
+	"回避性能": {
+		"id": "回避性能",
+		"kind": "vocab",
+		"kanji": "回避性能",
+		"kana": "かいひせいのう",
+		"level": "ゲーム用語",
+		"meaning": "Evade +.",
+		"example": "回避性能を高めることによって、敵の攻撃をすり抜けるように避ける。"
+	},
+	"高級耳栓": {
+		"id": "高級耳栓",
+		"kind": "vocab",
+		"kanji": "高級耳栓",
+		"kana": "こうきゅうみみせん",
+		"level": "ゲーム用語",
+		"meaning": "High Grade Earplugs.",
+		"example": "高級耳栓を備えていれば、古龍の強烈な咆哮すら恐れるに足らない。"
+	},
+	"火事場力": {
+		"id": "火事場力",
+		"kind": "vocab",
+		"kanji": "火事場力",
+		"kana": "かじばぢから",
+		"level": "N1",
+		"meaning": "Adrenaline / Latent power in an emergency.",
+		"example": "火事場力を発動させた状態での戦闘は、一瞬の油断も許されない。"
+	},
+	"飛竜種": {
+		"id": "飛竜種",
+		"kind": "vocab",
+		"kanji": "飛竜種",
+		"kana": "ひりゅうしゅ",
+		"level": "ゲーム用語",
+		"meaning": "Flying Wyvern.",
+		"example": "空の王者と呼ばれるリオレウスは、飛竜種の代表格である。"
+	},
+	"鳥竜種": {
+		"id": "鳥竜種",
+		"kind": "vocab",
+		"kanji": "鳥竜種",
+		"kana": "ちょうりゅうしゅ",
+		"level": "ゲーム用語",
+		"meaning": "Bird Wyvern.",
+		"example": "イャンクックなどの鳥竜種は、初心者の登竜門として知られている。"
+	},
+	"古龍種": {
+		"id": "古龍種",
+		"kind": "vocab",
+		"kanji": "古龍種",
+		"kana": "こりゅうしゅ",
+		"level": "ゲーム用語",
+		"meaning": "Elder Dragon.",
+		"example": "天災とも呼ばれる古龍種は、罠にかからないという厄介な特徴を持つ。"
+	},
+	"ナルガクルガ": {
+		"id": "ナルガクルガ",
+		"kind": "vocab",
+		"kanji": "ナルガクルガ",
+		"kana": "ナルガクルガ",
+		"level": "ゲーム用語",
+		"meaning": "Nargacuga.",
+		"example": "ナルガクルガの俊敏な動きと鋭い刃翼には、恐怖を抱かざるを得ない。"
+	},
+	"ティガレックス": {
+		"id": "ティガレックス",
+		"kind": "vocab",
+		"kanji": "ティガレックス",
+		"kana": "ティガレックス",
+		"level": "ゲーム用語",
+		"meaning": "Tigrex.",
+		"example": "ティガレックスの凶暴な突進は、多くのハンターを葬ってきた。"
+	},
+	"ウカムルバス": {
+		"id": "ウカムルバス",
+		"kind": "vocab",
+		"kanji": "ウカムルバス",
+		"kana": "ウカムルバス",
+		"level": "ゲーム用語",
+		"meaning": "Ukanlos (Final G-Rank Boss of P2G).",
+		"example": "雪山の深奥で、崩竜ウカムルバスとの最終決戦に挑む。"
+	},
+	"アカムトルム": {
+		"id": "アカムトルム",
+		"kind": "vocab",
+		"kanji": "アカムトルム",
+		"kana": "アカムトルム",
+		"level": "ゲーム用語",
+		"meaning": "Akantor.",
+		"example": "覇竜アカムトルムの圧倒的な巨体と咆哮に戦慄する。"
+	},
+	"肉質": {
+		"id": "肉質",
+		"kind": "vocab",
+		"kanji": "肉質",
+		"kana": "にくしつ",
+		"level": "ゲーム用語",
+		"meaning": "Hitzone / Flesh softness.",
+		"example": "モンスターの肉質を把握することは、効率的な狩猟において不可欠である。"
+	},
+	"部位破壊": {
+		"id": "部位破壊",
+		"kind": "vocab",
+		"kanji": "部位破壊",
+		"kana": "ぶいはかい",
+		"level": "ゲーム用語",
+		"meaning": "Part destruction / Break.",
+		"example": "尻尾の部位破壊に成功したことで、貴重な素材が得られる可能性が高まった。"
+	},
+	"剥ぎ取り": {
+		"id": "剥ぎ取り",
+		"kind": "vocab",
+		"kanji": "剥ぎ取り",
+		"kana": "はぎとり",
+		"level": "ゲーム用語",
+		"meaning": "Carving.",
+		"example": "討伐直後、安全を確認してから急いで剥ぎ取りを行う。"
+	},
+	"鱗": {
+		"id": "鱗",
+		"kind": "vocab",
+		"kanji": "鱗",
+		"kana": "うろこ",
+		"level": "N1",
+		"meaning": "Scale.",
+		"example": "下位のモンスターからは、ごく一般的な鱗が手に入る。"
+	},
+	"厚鱗": {
+		"id": "厚鱗",
+		"kind": "vocab",
+		"kanji": "厚鱗",
+		"kana": "こうりん",
+		"level": "ゲーム用語",
+		"meaning": "Thick Scale (G-Rank).",
+		"example": "G級モンスターの厚鱗は、非常に分厚く強靭だ。"
+	},
+	"甲殻": {
+		"id": "甲殻",
+		"kind": "vocab",
+		"kanji": "甲殻",
+		"kana": "こうかく",
+		"level": "N1",
+		"meaning": "Shell / Carapace.",
+		"example": "硬い甲殻に阻まれ、刃が弾き返されてしまった。"
+	},
+	"重殻": {
+		"id": "重殻",
+		"kind": "vocab",
+		"kanji": "重殻",
+		"kana": "じゅうかく",
+		"level": "ゲーム用語",
+		"meaning": "Heavy Shell (G-Rank).",
+		"example": "重殻を加工するには、熟練の職人の技術が求められる。"
+	},
+	"逆鱗": {
+		"id": "逆鱗",
+		"kind": "vocab",
+		"kanji": "逆鱗",
+		"kana": "げきりん",
+		"level": "N1",
+		"meaning": "Plate (Rare drop).",
+		"example": "何十回と狩猟を重ねた末、ついに幻の逆鱗を手に入れた。"
+	},
+	"天鱗": {
+		"id": "天鱗",
+		"kind": "vocab",
+		"kanji": "天鱗",
+		"kana": "てんりん",
+		"level": "ゲーム用語",
+		"meaning": "Heavenly Scale.",
+		"example": "究極の武具の素材となる天鱗は、極めて稀少である。"
+	},
+	"怯み値": {
+		"id": "怯み値",
+		"kind": "vocab",
+		"kanji": "怯み値",
+		"kana": "ひるみち",
+		"level": "ゲーム用語",
+		"meaning": "Stagger Limit.",
+		"example": "各部位に設定された怯み値を蓄積させることによって、モンスターの行動をキャンセルできる。"
+	},
+	"無敵時間": {
+		"id": "無敵時間",
+		"kind": "vocab",
+		"kanji": "無敵時間",
+		"kana": "むてきじかん",
+		"level": "ゲーム用語",
+		"meaning": "Invincibility Frames (i-frames).",
+		"example": "回避行動に伴うわずかな無敵時間を利用して、攻撃をすり抜ける。"
+	},
+	"クエストを受注する": {
+		"id": "クエストを受注する",
+		"kind": "vocab",
+		"kanji": "クエストを受注する",
+		"kana": "くえすとをじゅちゅうする",
+		"level": "N1",
+		"meaning": "To accept a quest.",
+		"example": "集会所の受付嬢からクエストを受注する。"
+	},
+	"力尽きました": {
+		"id": "力尽きました",
+		"kind": "vocab",
+		"kanji": "力尽きました",
+		"kana": "ちからつきました",
+		"level": "N2",
+		"meaning": "You fainted / Carted.",
+		"example": "無残にも画面に「力尽きました」という文字が浮かび上がった。"
+	},
+	"目的を達成しました": {
+		"id": "目的を達成しました",
+		"kind": "vocab",
+		"kanji": "目的を達成しました",
+		"kana": "もくてきをたっせいしました",
+		"level": "N2",
+		"meaning": "Objective achieved / Quest Cleared.",
+		"example": "ファンファーレと共に「目的を達成しました」と表示される。"
+	},
+	"セーブしますか？": {
+		"id": "セーブしますか？",
+		"kind": "vocab",
+		"kanji": "セーブしますか？",
+		"kana": "せーぶしますか？",
+		"level": "ゲーム用語",
+		"meaning": "Do you want to save?",
+		"example": "ゲーム終了前に「セーブしますか？」と聞かれ、「はい」を選択した。"
+	},
+	"〜ざるを得ない": {
+		"id": "〜ざるを得ない",
+		"kind": "grammar",
+		"kanji": "〜ざるを得ない",
+		"kana": "〜ざるをえない",
+		"level": "N2",
+		"meaning": "Cannot help but do / Must do.",
+		"example": "強力なモンスターを前にして、退却せざるを得なかった。"
+	},
+	"〜に伴い": {
+		"id": "〜に伴い",
+		"kind": "grammar",
+		"kanji": "〜に伴い",
+		"kana": "〜にともない",
+		"level": "N2",
+		"meaning": "Along with / As X happens, Y happens.",
+		"example": "クエストの難易度が上がるに伴い、より強力な装備が必要になる。"
+	},
+	"〜にほかならない": {
+		"id": "〜にほかならない",
+		"kind": "grammar",
+		"kanji": "〜にほかならない",
+		"kana": "〜にほかならない",
+		"level": "N1",
+		"meaning": "Is nothing but / Is exactly.",
+		"example": "毎日の農場での採集が、一流ハンターへの近道にほかならない。"
+	},
+	"〜に違いない": {
+		"id": "〜に違いない",
+		"kind": "grammar",
+		"kanji": "〜に違いない",
+		"kana": "〜にちがいない",
+		"level": "N3",
+		"meaning": "Must be / Undoubtedly.",
+		"example": "この足跡からして、巨大な飛竜がいるに違いない。"
+	},
+	"〜のみならず": {
+		"id": "〜のみならず",
+		"kind": "grammar",
+		"kanji": "〜のみならず",
+		"kana": "〜のみならず",
+		"level": "N2",
+		"meaning": "Not only... but also.",
+		"example": "彼は剣士としてのみならず、ガンナーとしても一流だ。"
+	},
+	"〜を問わず": {
+		"id": "〜を問わず",
+		"kind": "grammar",
+		"kanji": "〜を問わず",
+		"kana": "〜をとわず",
+		"level": "N2",
+		"meaning": "Regardless of...",
+		"example": "昼夜を問わず、砂漠の環境はハンターの体力を奪う。"
+	},
+	"〜恐れがある": {
+		"id": "〜恐れがある",
+		"kind": "grammar",
+		"kanji": "〜恐れがある",
+		"kana": "〜おそれがある",
+		"level": "N2",
+		"meaning": "There is a risk/fear that...",
+		"example": "防具を強化しなければ、一撃で力尽きる恐れがある。"
+	},
+	"一線を画す": {
+		"id": "一線を画す",
+		"kind": "vocab",
+		"kanji": "一線を画す",
+		"kana": "いっせんをかくす",
+		"level": "N1",
+		"pos": "慣用句",
+		"meaning": "To draw a line / To be distinctly different.",
+		"example": "G級のモンスターは、上位までとは一線を画す強さを持っている。"
+	},
+	"後を絶たない": {
+		"id": "後を絶たない",
+		"kind": "vocab",
+		"kanji": "後を絶たない",
+		"kana": "あとをたたない",
+		"level": "N2",
+		"pos": "慣用句",
+		"meaning": "There is no end to / Continue to happen.",
+		"example": "ティガレックスの突進によって力尽きるハンターが後を絶たない。"
+	}
 }

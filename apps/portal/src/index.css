@@ -3,12 +3,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", system-ui, -apple-system, sans-serif;
-  }
+	html {
+		scroll-behavior: smooth;
+		font-family:
+			"Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP",
+			system-ui, -apple-system, sans-serif;
+	}
 
-  ruby {
-    ruby-position: over;
-  }
+	ruby {
+		ruby-position: over;
+	}
 }
