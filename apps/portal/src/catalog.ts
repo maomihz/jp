@@ -1,4 +1,5 @@
 import * as React from 'react'
+import namiyaManifest from '../../../content/books/namiya-n2/manifest.json'
 import mh2ndgManifest from '../../../content/games/mh2ndg/manifest.json'
 import type { DictionaryEntry, LoadedChapterWork, WorkManifest } from './ChapterWorkView'
 
@@ -16,14 +17,6 @@ export interface WorkViewProps {
   readonly onRecallAvailabilityChange: (available: boolean) => void
 }
 
-export interface GuideEntry {
-  readonly id: string
-  readonly title: string
-  readonly subtitle: string
-  readonly level: string
-  readonly markdown: string
-}
-
 export interface WorkDefinition {
   readonly id: string
   readonly category: WorkCategory
@@ -33,22 +26,6 @@ export interface WorkDefinition {
   readonly meta: string
   readonly defaultRecallAvailable: boolean
   readonly component: React.LazyExoticComponent<React.ComponentType<WorkViewProps>>
-}
-
-export function createLazyGuideWork(
-  meta: Omit<GuideEntry, 'markdown'>,
-  loadMarkdown: () => Promise<{ default: string }>,
-): React.LazyExoticComponent<React.ComponentType<WorkViewProps>> {
-  return React.lazy(async () => {
-    const [{ GuideReaderView }, markdownModule] = await Promise.all([
-      import('./GuideReaderView'),
-      loadMarkdown(),
-    ])
-    const guide: GuideEntry = { ...meta, markdown: markdownModule.default }
-    const BoundGuideView: React.ComponentType<WorkViewProps> = (props) =>
-      React.createElement(GuideReaderView, { guide, ...props })
-    return { default: BoundGuideView }
-  })
 }
 
 export function createLazyChapterWork(
@@ -93,6 +70,11 @@ export function defineChapterWork({
   }
 }
 
+const namiyaChapterLoaders = import.meta.glob<string>(
+  '../../../content/books/namiya-n2/chapters/*.md',
+  { query: '?raw', import: 'default' },
+)
+
 const mh2ndgChapterLoaders = import.meta.glob<string>(
   '../../../content/games/mh2ndg/chapters/*.md',
   { query: '?raw', import: 'default' },
@@ -117,24 +99,21 @@ const LazyCurriculumView = React.lazy(async () => {
 })
 
 export const WORKS: readonly WorkDefinition[] = [
-  {
-    id: 'namiya-n2',
-    category: 'book',
-    title: 'ナミヤ雑貨店の奇蹟',
-    subtitle: '読書手引き・語彙・人物相関総覧',
-    level: 'JLPT N2',
-    meta: '全5章・重要語彙カード',
+  defineChapterWork({
+    manifest: namiyaManifest as WorkManifest,
+    meta: `全${namiyaManifest.chapters.length}章・重要語彙カード`,
     defaultRecallAvailable: false,
-    component: createLazyGuideWork(
-      {
-        id: 'namiya-n2',
-        title: 'ナミヤ雑貨店の奇蹟',
-        subtitle: '読書手引き・語彙・人物相関総覧',
-        level: 'JLPT N2',
-      },
-      () => import('../../../library/namiya_n2_reading_guide.md?raw'),
-    ),
-  },
+    loadContent: async () => {
+      const [dictMod, chaptersByFile] = await Promise.all([
+        import('../../../content/books/namiya-n2/dictionary.json'),
+        loadChapterMap(namiyaChapterLoaders),
+      ])
+      return {
+        dictionary: dictMod.default as Record<string, DictionaryEntry>,
+        chaptersByFile,
+      }
+    },
+  }),
   defineChapterWork({
     manifest: mh2ndgManifest as WorkManifest,
     meta: `全${mh2ndgManifest.chapters.length}章・ポップアップ辞書`,

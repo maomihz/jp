@@ -16,11 +16,11 @@ describe('Portal App', () => {
     // Open Namiya guide from shelf
     fireEvent.click(screen.getByRole('link', { name: /ナミヤ雑貨店の奇蹟/ }))
 
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('ナミヤ雑貨店の奇蹟')
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('序文：本書を手に取るあなたへ')
     expect(screen.getByText('ざっかてん')).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: '目次' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: '章一覧' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'ルビ表示' })).toBeInTheDocument()
-    // 意味 recall control is hidden in 本文ガイド (no recallable glosses)
+    // 意味 recall control is hidden in chapter view (no inline tokens)
     expect(screen.queryByRole('group', { name: '意味の表示' })).not.toBeInTheDocument()
 
     // Toggle furigana off
@@ -36,15 +36,15 @@ describe('Portal App', () => {
     window.history.replaceState(null, '', '/?work=namiya-n2')
     render(<App />)
 
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('ナミヤ雑貨店の奇蹟')
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('序文：本書を手に取るあなたへ')
     expect(screen.queryByRole('group', { name: '意味の表示' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /語彙 \(/ }))
-    expect(screen.getByRole('heading', { level: 1, name: 'JLPT N2 重要語彙・慣用句カード' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: '収録語彙・用語一覧' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: '意味の表示' })).toBeInTheDocument()
 
     // Filter vocab cards by search
-    const searchInput = screen.getByRole('searchbox', { name: '読書ガイド内を検索' })
+    const searchInput = screen.getByRole('searchbox', { name: '語彙を検索' })
     fireEvent.change(searchInput, { target: { value: 'バブル' } })
     expect(screen.queryByText('ためら')).not.toBeInTheDocument()
     expect(screen.getByText('ばぶるけいき')).toBeInTheDocument()
