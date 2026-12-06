@@ -1,6 +1,5 @@
 import * as React from 'react'
 import { READER_FONT_SIZE_CLASSES, RecallText, useReader } from '@jp/reader'
-import type { WorkViewProps } from './catalog'
 import { InlineText } from './components/InlineText'
 import { PrevNextNav } from './components/PrevNextNav'
 import { SearchInput } from './components/SearchInput'
@@ -397,7 +396,7 @@ function syncCurriculumParam(paramsToSet: { lesson?: string; matrix?: string }):
   window.history.replaceState(null, '', url)
 }
 
-export function CurriculumView({ onRecallAvailabilityChange }: WorkViewProps) {
+export function CurriculumView() {
   const {
     preferences: { fontSize },
   } = useReader()
@@ -407,10 +406,6 @@ export function CurriculumView({ onRecallAvailabilityChange }: WorkViewProps) {
   const [lessonId, setLessonId] = React.useState<string>(initialState.lessonId)
   const [matrixId, setMatrixId] = React.useState<string>(initialState.matrixId)
   const [searchQuery, setSearchQuery] = React.useState('')
-
-  React.useEffect(() => {
-    onRecallAvailabilityChange(mode === 'units')
-  }, [mode, onRecallAvailabilityChange])
 
   const selectLesson = React.useCallback((nextUnitNumber: number, nextLessonId: string) => {
     setUnitNumber(nextUnitNumber)

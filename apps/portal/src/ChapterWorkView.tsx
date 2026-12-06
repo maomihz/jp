@@ -8,9 +8,9 @@ import {
   stripAnnotations,
   useReader,
 } from '@jp/reader'
-import type { BlockNode, InlineNode, ListNode, TokenKind, TokenNode } from '@jp/reader'
+import type { InlineNode, TokenKind, TokenNode } from '@jp/reader'
 import { WORK_CATEGORY_LABELS } from './catalog'
-import type { WorkCategory, WorkViewProps } from './catalog'
+import type { WorkCategory } from './catalog'
 import { InlineText } from './components/InlineText'
 import { PrevNextNav } from './components/PrevNextNav'
 import { SearchInput } from './components/SearchInput'
@@ -72,61 +72,6 @@ function readInitialChapterId(chapters: readonly ChapterManifestEntry[]): string
     return param
   }
   return fallback
-}
-
-function inlineNodesContainToken(nodes: readonly InlineNode[]): boolean {
-  for (const node of nodes) {
-    if (node.type === 'token') {
-      return true
-    }
-    if (node.type === 'emphasis' && inlineNodesContainToken(node.children)) {
-      return true
-    }
-  }
-  return false
-}
-
-function listContainsToken(list: ListNode): boolean {
-  for (const item of list.items) {
-    if (inlineNodesContainToken(item.content)) {
-      return true
-    }
-    if (item.children && listContainsToken(item.children)) {
-      return true
-    }
-  }
-  return false
-}
-
-function blocksContainToken(blocks: readonly BlockNode[]): boolean {
-  for (const block of blocks) {
-    switch (block.type) {
-      case 'heading':
-      case 'paragraph':
-      case 'blockquote':
-        if (inlineNodesContainToken(block.children)) {
-          return true
-        }
-        break
-      case 'list':
-        if (listContainsToken(block)) {
-          return true
-        }
-        break
-      case 'table':
-        if (
-          block.headers.some(inlineNodesContainToken) ||
-          block.rows.some((row) => row.some(inlineNodesContainToken))
-        ) {
-          return true
-        }
-        break
-      case 'code':
-      case 'divider':
-        break
-    }
-  }
-  return false
 }
 
 function shouldShowSeparateKana(item: DictionaryEntry): boolean {
@@ -246,14 +191,11 @@ function DictionaryPopoverCard({
   )
 }
 
-export interface ChapterWorkViewProps extends WorkViewProps {
+export interface ChapterWorkViewProps {
   readonly work: LoadedChapterWork
 }
 
-export function ChapterWorkView({
-  work,
-  onRecallAvailabilityChange,
-}: ChapterWorkViewProps) {
+export function ChapterWorkView({ work }: ChapterWorkViewProps) {
   const { manifest, chaptersByFile, dictionary } = work
   const {
     preferences: { fontSize },
@@ -280,15 +222,6 @@ export function ChapterWorkView({
     () => parseMarkdownDocument(activeMarkdown),
     [activeMarkdown],
   )
-
-  const hasInlineTokens = React.useMemo(
-    () => blocksContainToken(parsedChapter.blocks),
-    [parsedChapter.blocks],
-  )
-
-  React.useEffect(() => {
-    onRecallAvailabilityChange(hasDictionary && (mode === 'vocab' || hasInlineTokens))
-  }, [hasDictionary, hasInlineTokens, mode, onRecallAvailabilityChange])
 
   const chapterSubheadings = React.useMemo(
     () => parsedChapter.toc.filter((entry) => entry.level >= 2 && entry.level <= 3),
@@ -414,9 +347,7 @@ export function ChapterWorkView({
           )}
         </div>
         <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
-          {hasDictionary && hasInlineTokens
-            ? '下線付きの語をタップすると辞書が表示されます。'
-            : manifest.subtitle}
+          {manifest.subtitle}
         </p>
         {hasDictionary && (
           <SegmentedControl

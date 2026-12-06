@@ -42,9 +42,6 @@ function WorkLoadingFallback() {
 function PortalShell() {
   const [activeWork, setActiveWork] = React.useState<WorkDefinition | undefined>(readInitialWork)
   const activeWorkIdRef = React.useRef<string | undefined>(activeWork?.id)
-  const [hasRecall, setHasRecall] = React.useState<boolean>(
-    () => readInitialWork()?.defaultRecallAvailable ?? false,
-  )
   const { preferences, setFuriganaMode, setRecallMode, setFontSize, toggleTheme } = useReader()
 
   React.useEffect(() => {
@@ -64,9 +61,7 @@ function PortalShell() {
       url.searchParams.delete('work')
     }
     window.history.pushState(null, '', url)
-    const nextWork = resolveWorkFromSearch(url.search)
-    setActiveWork(nextWork)
-    setHasRecall(nextWork?.defaultRecallAvailable ?? false)
+    setActiveWork(resolveWorkFromSearch(url.search))
     window.scrollTo({ top: 0 })
   }, [])
 
@@ -77,7 +72,6 @@ function PortalShell() {
         return
       }
       setActiveWork(nextWork)
-      setHasRecall(nextWork?.defaultRecallAvailable ?? false)
       window.scrollTo({ top: 0 })
     }
     window.addEventListener('popstate', handlePopState)
@@ -148,19 +142,17 @@ function PortalShell() {
                   />
                 </div>
 
-                {hasRecall && (
-                  <div className="flex items-center gap-1.5">
-                    <span className="hidden text-[11px] font-medium text-stone-500 md:inline dark:text-stone-400">
-                      意味
-                    </span>
-                    <SegmentedControl
-                      value={preferences.recallMode}
-                      options={RECALL_OPTIONS}
-                      onChange={setRecallMode}
-                      ariaLabel="意味の表示"
-                    />
-                  </div>
-                )}
+                <div className="flex items-center gap-1.5">
+                  <span className="hidden text-[11px] font-medium text-stone-500 md:inline dark:text-stone-400">
+                    意味
+                  </span>
+                  <SegmentedControl
+                    value={preferences.recallMode}
+                    options={RECALL_OPTIONS}
+                    onChange={setRecallMode}
+                    ariaLabel="意味の表示"
+                  />
+                </div>
 
                 <SegmentedControl
                   value={preferences.fontSize}
@@ -185,7 +177,7 @@ function PortalShell() {
 
       {ActiveWorkComponent && activeWork ? (
         <React.Suspense fallback={<WorkLoadingFallback />}>
-          <ActiveWorkComponent key={activeWork.id} onRecallAvailabilityChange={setHasRecall} />
+          <ActiveWorkComponent key={activeWork.id} />
         </React.Suspense>
       ) : (
         <LibraryShelfView onSelectWork={(workId) => navigateToWork(workId)} />

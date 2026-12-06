@@ -20,8 +20,7 @@ describe('Portal App', () => {
     expect(screen.getByText('ざっかてん')).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: '章一覧' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'ルビ表示' })).toBeInTheDocument()
-    // 意味 recall control is hidden in chapter view (no inline tokens)
-    expect(screen.queryByRole('group', { name: '意味の表示' })).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '意味の表示' })).toBeInTheDocument()
 
     // Toggle furigana off
     fireEvent.click(screen.getByRole('button', { name: 'ルビ非表示' }))
@@ -37,7 +36,7 @@ describe('Portal App', () => {
     render(<App />)
 
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('序文：本書を手に取るあなたへ')
-    expect(screen.queryByRole('group', { name: '意味の表示' })).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '意味の表示' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /語彙 \(/ }))
     expect(screen.getByRole('heading', { level: 1, name: '収録語彙・用語一覧' })).toBeInTheDocument()
@@ -101,10 +100,10 @@ describe('Portal App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'ルビ非表示' }))
     expect(screen.queryByText('ひとりぐ')).not.toBeInTheDocument()
 
-    // Switch to Synonym Matrices -> hides 意味 recall control
+    // Switch to Synonym Matrices -> global 意味 control stays stable in header
     fireEvent.click(screen.getByRole('button', { name: /類義表現/ }))
     expect(screen.getByText('最小対テスト')).toBeInTheDocument()
-    expect(screen.queryByRole('group', { name: '意味の表示' })).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '意味の表示' })).toBeInTheDocument()
   })
 
   it('restores chapter and lesson position from URL query params across reloads', async () => {
@@ -146,7 +145,7 @@ describe('Portal App', () => {
 
     render(
       <ReaderProvider>
-        <ChapterWorkView work={sampleWork} onRecallAvailabilityChange={() => {}} />
+        <ChapterWorkView work={sampleWork} />
       </ReaderProvider>,
     )
 

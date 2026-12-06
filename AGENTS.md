@@ -2,7 +2,7 @@
 
 ## Product Contract
 - **Purpose:** Production-grade, AI-native Japanese immersion and study companion spanning books, games, and structured JLPT curricula.
-- **Entry & Shell:** `apps/portal` is the actively supported shell: Library/Shelf landing page grouping all works, minimal top bar (Home/Library return + active work title + global `ルビ` / `文字サイズ` / `テーマ` controls; `意味` recall blur shown only in views with recallable glosses), and **Japanese UI chrome throughout**.
+- **Entry & Shell:** `apps/portal` is the actively supported shell: Library/Shelf landing page grouping all works, minimal top bar (Home/Library return + active work title + global `ルビ` / `意味` / `文字サイズ` / `テーマ` controls), and **Japanese UI chrome throughout**.
 - **URL State:** Active work (`?work=`) and reading position (`?chapter=`, `?lesson=`, `?matrix=`) persist across reloads via query parameters.
 - **Preserved Subpage:** `renshuu-n3-companion/` (`/renshuu-n3/`) is frozen and preserved as a fallback until `apps/portal` reaches full curriculum parity; `apps/portal` actively supports the curriculum directly from `renshuu-n3-companion/curriculum/*.json`.
 

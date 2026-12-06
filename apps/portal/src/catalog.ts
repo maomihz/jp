@@ -13,10 +13,6 @@ export const WORK_CATEGORY_LABELS: Readonly<Record<WorkCategory, string>> = {
   curriculum: 'カリキュラム',
 }
 
-export interface WorkViewProps {
-  readonly onRecallAvailabilityChange: (available: boolean) => void
-}
-
 export interface WorkDefinition {
   readonly id: string
   readonly category: WorkCategory
@@ -24,37 +20,31 @@ export interface WorkDefinition {
   readonly subtitle: string
   readonly level: string
   readonly meta: string
-  readonly defaultRecallAvailable: boolean
-  readonly component: React.LazyExoticComponent<React.ComponentType<WorkViewProps>>
-}
-
-export function createLazyChapterWork(
-  loadWork: () => Promise<LoadedChapterWork>,
-): React.LazyExoticComponent<React.ComponentType<WorkViewProps>> {
-  return React.lazy(async () => {
-    const [{ ChapterWorkView }, work] = await Promise.all([
-      import('./ChapterWorkView'),
-      loadWork(),
-    ])
-    const BoundChapterWorkView: React.ComponentType<WorkViewProps> = (props) =>
-      React.createElement(ChapterWorkView, { work, ...props })
-    return { default: BoundChapterWorkView }
-  })
+  readonly component: React.LazyExoticComponent<React.ComponentType>
 }
 
 export interface ChapterWorkRegistration {
   readonly manifest: WorkManifest
   readonly meta?: string
-  readonly defaultRecallAvailable: boolean
   readonly loadContent: () => Promise<Omit<LoadedChapterWork, 'manifest'>>
 }
 
 export function defineChapterWork({
   manifest,
   meta,
-  defaultRecallAvailable,
   loadContent,
 }: ChapterWorkRegistration): WorkDefinition {
+  const component = React.lazy(async () => {
+    const [{ ChapterWorkView }, content] = await Promise.all([
+      import('./ChapterWorkView'),
+      loadContent(),
+    ])
+    const work: LoadedChapterWork = { manifest, ...content }
+    const BoundChapterWorkView: React.ComponentType = () =>
+      React.createElement(ChapterWorkView, { work })
+    return { default: BoundChapterWorkView }
+  })
+
   return {
     id: manifest.id,
     category: manifest.category,
@@ -62,11 +52,7 @@ export function defineChapterWork({
     subtitle: manifest.subtitle,
     level: manifest.level,
     meta: meta ?? `全${manifest.chapters.length}章`,
-    defaultRecallAvailable,
-    component: createLazyChapterWork(async () => ({
-      manifest,
-      ...(await loadContent()),
-    })),
+    component,
   }
 }
 
@@ -102,7 +88,6 @@ export const WORKS: readonly WorkDefinition[] = [
   defineChapterWork({
     manifest: namiyaManifest as WorkManifest,
     meta: `全${namiyaManifest.chapters.length}章・重要語彙カード`,
-    defaultRecallAvailable: false,
     loadContent: async () => {
       const [dictMod, chaptersByFile] = await Promise.all([
         import('../../../content/books/namiya-n2/dictionary.json'),
@@ -117,7 +102,6 @@ export const WORKS: readonly WorkDefinition[] = [
   defineChapterWork({
     manifest: mh2ndgManifest as WorkManifest,
     meta: `全${mh2ndgManifest.chapters.length}章・ポップアップ辞書`,
-    defaultRecallAvailable: true,
     loadContent: async () => {
       const [dictMod, chaptersByFile] = await Promise.all([
         import('../../../content/games/mh2ndg/dictionary.json'),
@@ -136,7 +120,6 @@ export const WORKS: readonly WorkDefinition[] = [
     subtitle: '単元別レッスン・確認クイズ・類義表現マトリクス',
     level: 'JLPT N3',
     meta: '全12単元・類義表現12表',
-    defaultRecallAvailable: true,
     component: LazyCurriculumView,
   },
 ]
