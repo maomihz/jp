@@ -8,7 +8,7 @@ import {
   stripAnnotations,
   useReader,
 } from '@jp/reader'
-import type { InlineNode, TokenKind, TokenNode } from '@jp/reader'
+import type { BlockNode, InlineNode, ListNode, TokenKind, TokenNode } from '@jp/reader'
 import { WORK_CATEGORY_LABELS } from './catalog'
 import type { WorkCategory, WorkViewProps } from './catalog'
 import { InlineText } from './components/InlineText'
@@ -74,12 +74,81 @@ function readInitialChapterId(chapters: readonly ChapterManifestEntry[]): string
   return fallback
 }
 
+function inlineNodesContainToken(nodes: readonly InlineNode[]): boolean {
+  for (const node of nodes) {
+    if (node.type === 'token') {
+      return true
+    }
+    if (node.type === 'emphasis' && inlineNodesContainToken(node.children)) {
+      return true
+    }
+  }
+  return false
+}
+
+function listContainsToken(list: ListNode): boolean {
+  for (const item of list.items) {
+    if (inlineNodesContainToken(item.content)) {
+      return true
+    }
+    if (item.children && listContainsToken(item.children)) {
+      return true
+    }
+  }
+  return false
+}
+
+function blocksContainToken(blocks: readonly BlockNode[]): boolean {
+  for (const block of blocks) {
+    switch (block.type) {
+      case 'heading':
+      case 'paragraph':
+      case 'blockquote':
+        if (inlineNodesContainToken(block.children)) {
+          return true
+        }
+        break
+      case 'list':
+        if (listContainsToken(block)) {
+          return true
+        }
+        break
+      case 'table':
+        if (
+          block.headers.some(inlineNodesContainToken) ||
+          block.rows.some((row) => row.some(inlineNodesContainToken))
+        ) {
+          return true
+        }
+        break
+      case 'code':
+      case 'divider':
+        break
+    }
+  }
+  return false
+}
+
+function shouldShowSeparateKana(item: DictionaryEntry): boolean {
+  return !item.kanji.includes('《') && stripAnnotations(item.kanji) !== item.kana
+}
+
 function syncChapterParam(chapterId: string): void {
   if (typeof window === 'undefined') {
     return
   }
   const url = new URL(window.location.href)
   url.searchParams.set('chapter', chapterId)
+  url.hash = ''
+  window.history.replaceState(null, '', url)
+}
+
+function clearLocationHash(): void {
+  if (typeof window === 'undefined' || !window.location.hash) {
+    return
+  }
+  const url = new URL(window.location.href)
+  url.hash = ''
   window.history.replaceState(null, '', url)
 }
 
@@ -149,7 +218,7 @@ function DictionaryPopoverCard({
           <h3 className="mt-1.5 text-lg font-bold text-stone-950 dark:text-stone-50">
             <InlineText text={item.kanji} />
           </h3>
-          {item.kana !== item.kanji && (
+          {shouldShowSeparateKana(item) && (
             <p className="text-xs text-stone-500 dark:text-stone-400">{item.kana}</p>
           )}
         </div>
@@ -198,14 +267,6 @@ export function ChapterWorkView({
 
   const vocabItems = React.useMemo(() => Object.values(dictionary), [dictionary])
   const hasDictionary = vocabItems.length > 0
-  const hasInlineTokens = React.useMemo(
-    () => Object.values(chaptersByFile).some((md) => md.includes('[[')),
-    [chaptersByFile],
-  )
-
-  React.useEffect(() => {
-    onRecallAvailabilityChange(hasDictionary && (mode === 'vocab' || hasInlineTokens))
-  }, [hasDictionary, hasInlineTokens, mode, onRecallAvailabilityChange])
 
   const chapters = manifest.chapters
   const activeIndex = Math.max(
@@ -219,6 +280,15 @@ export function ChapterWorkView({
     () => parseMarkdownDocument(activeMarkdown),
     [activeMarkdown],
   )
+
+  const hasInlineTokens = React.useMemo(
+    () => blocksContainToken(parsedChapter.blocks),
+    [parsedChapter.blocks],
+  )
+
+  React.useEffect(() => {
+    onRecallAvailabilityChange(hasDictionary && (mode === 'vocab' || hasInlineTokens))
+  }, [hasDictionary, hasInlineTokens, mode, onRecallAvailabilityChange])
 
   const chapterSubheadings = React.useMemo(
     () => parsedChapter.toc.filter((entry) => entry.level >= 2 && entry.level <= 3),
@@ -314,6 +384,7 @@ export function ChapterWorkView({
 
   const selectMode = React.useCallback((nextMode: ChapterWorkMode) => {
     setMode(nextMode)
+    clearLocationHash()
     window.scrollTo({ top: 0 })
   }, [])
 
@@ -518,7 +589,7 @@ export function ChapterWorkView({
                         <h2 className="text-base font-bold text-stone-950 dark:text-stone-50">
                           <InlineText text={item.kanji} />
                         </h2>
-                        {item.kana !== item.kanji && (
+                        {shouldShowSeparateKana(item) && (
                           <p className="text-xs text-stone-500 dark:text-stone-400">{item.kana}</p>
                         )}
                       </div>
