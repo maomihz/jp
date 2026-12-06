@@ -9,71 +9,61 @@
     {
       "id": "c01",
       "title": "第一章：システムとポッケ村の施設",
-      "subtitle": "System & Pokke Village Facilities",
-      "summary": "Before heading out on a hunt, you must prepare your inventory and equipment. This chapter covers the basic facilities of Pokke village, including the item box, farm, and felyne kitchen.",
+      "summary": "狩猟に出発する前に欠かせない持ち物・装備の準備と、預かり所・ポッケ農場・アイルーキッチンなどポッケ村の基本施設を解説します。",
       "file": "chapters/01-village.md"
     },
     {
       "id": "c02",
       "title": "第二章：オトモアイルーシステム",
-      "subtitle": "Felyne Comrade System",
-      "summary": "Felyne Comrades (Otomo) are your AI companions in solo hunts. This chapter explores their temperaments, attack biases, and how affection levels affect their behavior.",
+      "summary": "ソロ狩猟の心強い相棒となるオトモアイルーの性格・攻撃傾向・なつき度と、立ち回りへの影響を整理します。",
       "file": "chapters/02-otomo.md"
     },
     {
       "id": "c03",
       "title": "第三章：集会所とクエストの種類",
-      "subtitle": "Guild Hall & Quest Types",
-      "summary": "The core loop of Monster Hunter is taking on quests from the Gathering Hall. Learn the differences between hunting, capturing, repelling, and the importance of Key Quests to raise your Hunter Rank.",
+      "summary": "集会所で受注する狩猟・捕獲・撃退クエストの違いと、ハンターランク昇格の鍵となるキークエストの仕組みを解説します。",
       "file": "chapters/03-quests.md"
     },
     {
       "id": "c04",
       "title": "第四章：過酷な自然環境と地形効果",
-      "subtitle": "Harsh Environments & Terrain Effects",
-      "summary": "Each hunting ground features unique hazards. This section details the harsh climates of the Snowy Mountains, Desert, and Volcano, and the essential drinks needed to survive them.",
+      "summary": "雪山・砂漠・火山といった過酷なフィールド特有の環境変化と、対策に必須のホット／クーラードリンクの活用法を学びます。",
       "file": "chapters/04-environments.md"
     },
     {
       "id": "c05",
       "title": "第五章：戦闘の基本と状態異常",
-      "subtitle": "Combat Fundamentals & Status Ailments",
-      "summary": "Understanding the basics of combat is essential. This chapter covers stamina management, weapon sharpness, affinity, and the various status ailments inflicted by monsters.",
+      "summary": "スタミナ管理、武器の斬れ味と会心率、さらに毒・麻痺・睡眠などの状態異常といった戦闘の基礎システムを網羅します。",
       "file": "chapters/05-combat.md"
     },
     {
       "id": "c06",
       "title": "第六章：武器の特性と立ち回り",
-      "subtitle": "Weapon Characteristics & Tactics",
-      "summary": "A brief overview of the diverse weapon types available to hunters, from the heavy-hitting Great Sword and Hammer to the tactical Bowguns and Hunting Horn.",
+      "summary": "大剣・ハンマーなどの重量級からボウガン・狩猟笛まで、多彩な武器種の特性と基本的な立ち回りを概観します。",
       "file": "chapters/06-weapons.md"
     },
     {
       "id": "c07",
       "title": "第七章：狩猟を支えるアイテムと罠",
-      "subtitle": "Support Items & Traps",
-      "summary": "Hunters rely on a vast array of items. Learn about basic recovery items, traps, bombs, and crucial utility tools like Whetstones and Paintballs.",
+      "summary": "回復アイテムや罠・爆弾に加え、砥石・ペイントボールなど狩猟の成否を左右する補助アイテムの使い分けを紹介します。",
       "file": "chapters/07-items.md"
     },
     {
       "id": "c08",
       "title": "第八章：防具の組み合わせと発動スキル",
-      "subtitle": "Armor Sets & Active Skills",
-      "summary": "Armor skills define your build. This chapter introduces the skill point system, decorations, and how mixing armor pieces can activate powerful passive abilities.",
+      "summary": "スキルポイント制と装飾品の仕組み、防具の組み合わせによって強力なパッシブスキルを発動させる構築術を解説します。",
       "file": "chapters/08-armor.md"
     },
     {
       "id": "c09",
       "title": "第九章：モンスターの生態と希少素材",
-      "subtitle": "Monster Ecology & Rare Materials",
-      "summary": "Monsters possess intricate mechanics including enrage states, breakable parts, and severable tails. Master these concepts to maximize your rewards.",
+      "summary": "モンスターの怒り状態、部位破壊、尻尾切断といった生態メカニズムを押さえ、希少素材を効率よく狙うための基礎を学びます。",
       "file": "chapters/09-monsters.md"
     },
     {
       "id": "c10",
       "title": "第十章：高度な戦術と狩猟の終わり",
-      "subtitle": "Advanced Tactics & Quest Conclusion",
-      "summary": "For veteran hunters, this final chapter explores advanced concepts like invincibility frames (i-frames), motion values, hitzones, and animation canceling.",
+      "summary": "回避の無敵時間（フレーム回避）、モーション値、肉質、モーションキャンセルなど上級ハンター向けの戦術概念を整理します。",
       "file": "chapters/10-advanced.md"
     }
   ]

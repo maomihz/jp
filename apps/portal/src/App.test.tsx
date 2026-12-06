@@ -132,12 +132,13 @@ describe('Portal App', () => {
       },
       chaptersByFile: { 'chapters/01.md': '本文テスト。' },
       dictionary: {
-        zaru: {
-          id: 'zaru',
+        '〜ざるを得ない': {
+          id: '〜ざるを得ない',
+          kind: 'grammar',
           kanji: '〜ざるを得《え》ない',
           kana: '〜ざるをえない',
           meaning: 'Cannot help but.',
-          level: 'N2 Grammar',
+          level: 'N2',
           example: '過酷《かこく》な狩猟《しゅりょう》を生き抜かざるを得《え》ない。',
         },
       },

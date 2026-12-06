@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  BRACE_PIPE_RUBY_SOURCE,
   RUBY_OR_TOKEN_PATTERN,
   TOKEN_PATTERN,
   stripAnnotations,
@@ -13,7 +14,9 @@ import {
 export { stripAnnotations }
 
 const VALID_CATEGORIES = new Set(['book', 'game', 'curriculum'])
+const VALID_TOKEN_KINDS = new Set(['vocab', 'grammar'])
 const CHAPTER_FILE_PATTERN = /^chapters\/[^/\\]+\.md$/
+const LEGACY_BRACE_PIPE_RUBY_PATTERN = new RegExp(BRACE_PIPE_RUBY_SOURCE)
 
 function isPlainObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -42,7 +45,8 @@ export function validateDictionaryData(data, fileLabel) {
     return { errors: [`${fileLabel}: dictionary must be a JSON object`], dictionary: null }
   }
 
-  const requiredFields = ['id', 'kanji', 'kana', 'meaning', 'level', 'example']
+  const requiredFields = ['id', 'kanji', 'kana', 'meaning', 'level']
+  const optionalStringFields = ['pos', 'note', 'example']
   for (const [key, entry] of Object.entries(data)) {
     if (!isPlainObject(entry)) {
       errors.push(`${fileLabel}: entry "${key}" must be an object`)
@@ -51,9 +55,19 @@ export function validateDictionaryData(data, fileLabel) {
     if (entry.id !== key) {
       errors.push(`${fileLabel}: entry "${key}" has mismatched id "${String(entry.id)}"`)
     }
+    if (!VALID_TOKEN_KINDS.has(entry.kind)) {
+      errors.push(
+        `${fileLabel}: entry "${key}" has invalid kind "${String(entry.kind)}" (expected "vocab" or "grammar")`,
+      )
+    }
     for (const field of requiredFields) {
       if (!isNonEmptyString(entry[field])) {
         errors.push(`${fileLabel}: entry "${key}" is missing non-empty "${field}"`)
+      }
+    }
+    for (const field of optionalStringFields) {
+      if (entry[field] !== undefined && !isNonEmptyString(entry[field])) {
+        errors.push(`${fileLabel}: entry "${key}" optional "${field}" must be a non-empty string`)
       }
     }
   }
@@ -222,6 +236,12 @@ export function validateChapterMarkdown({ markdown, fileLabel, dictionary }) {
           errors.push(`${fileLabel}:${lineNumber}: token "${id}" has empty explicit surface`)
         }
         match = tokenRegex.exec(segment)
+      }
+
+      if (LEGACY_BRACE_PIPE_RUBY_PATTERN.test(segment)) {
+        errors.push(
+          `${fileLabel}:${lineNumber}: legacy "{base|reading}" ruby is disallowed in content/; use Aozora "漢字《かんじ》" or "｜熟語《じゅくご》"`,
+        )
       }
 
       const stripped = segment.replace(

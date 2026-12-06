@@ -8,7 +8,7 @@ import {
   stripAnnotations,
   useReader,
 } from '@jp/reader'
-import type { InlineNode, TokenNode } from '@jp/reader'
+import type { InlineNode, TokenKind, TokenNode } from '@jp/reader'
 import { WORK_CATEGORY_LABELS } from './catalog'
 import type { WorkCategory, WorkViewProps } from './catalog'
 import { InlineText } from './components/InlineText'
@@ -20,11 +20,14 @@ import { SidebarLayout } from './components/SidebarLayout'
 
 export interface DictionaryEntry {
   readonly id: string
+  readonly kind: TokenKind
   readonly kanji: string
   readonly kana: string
   readonly meaning: string
   readonly level: string
-  readonly example: string
+  readonly pos?: string
+  readonly note?: string
+  readonly example?: string
 }
 
 export interface ChapterManifestEntry {
@@ -55,18 +58,8 @@ type ChapterWorkMode = 'chapters' | 'vocab'
 
 const ALL_LEVEL_KEY = 'ALL'
 
-const LEVEL_LABELS: Readonly<Record<string, string>> = {
-  [ALL_LEVEL_KEY]: 'すべて',
-  'Game Term': 'ゲーム用語',
-  'Idiom / N1': 'N1 慣用句',
-  'Idiom / N2': 'N2 慣用句',
-  'N1 Grammar': 'N1 文法',
-  'N2 Grammar': 'N2 文法',
-  'N3 Grammar': 'N3 文法',
-}
-
 function formatLevelLabel(level: string): string {
-  return LEVEL_LABELS[level] ?? level
+  return level === ALL_LEVEL_KEY ? 'すべて' : level
 }
 
 function readInitialChapterId(chapters: readonly ChapterManifestEntry[]): string {
@@ -95,6 +88,26 @@ function VocabExample({ example }: { example: string }) {
     <p className="mt-3 rounded-lg bg-stone-50 p-2.5 text-xs leading-relaxed text-stone-700 dark:bg-stone-950/70 dark:text-stone-300">
       <InlineText text={example} />
     </p>
+  )
+}
+
+function DictionaryBadges({ item }: { item: DictionaryEntry }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="inline-block rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300">
+        {item.level}
+      </span>
+      {item.kind === 'grammar' && (
+        <span className="inline-block rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium text-violet-800 dark:bg-violet-950/70 dark:text-violet-300">
+          文法
+        </span>
+      )}
+      {item.pos && (
+        <span className="inline-block rounded-full bg-stone-100/80 px-2 py-0.5 text-[11px] text-stone-500 dark:bg-stone-800/80 dark:text-stone-400">
+          {item.pos}
+        </span>
+      )}
+    </div>
   )
 }
 
@@ -132,9 +145,7 @@ function DictionaryPopoverCard({
     <div>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <span className="inline-block rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300">
-            {formatLevelLabel(item.level)}
-          </span>
+          <DictionaryBadges item={item} />
           <h3 className="mt-1.5 text-lg font-bold text-stone-950 dark:text-stone-50">
             <InlineText text={item.kanji} />
           </h3>
@@ -152,9 +163,16 @@ function DictionaryPopoverCard({
         </button>
       </div>
       <p className="mt-2.5 text-sm text-stone-800 dark:text-stone-200">
-        <RecallText>{item.meaning}</RecallText>
+        <RecallText>
+          <InlineText text={item.meaning} />
+        </RecallText>
       </p>
-      <VocabExample example={item.example} />
+      {item.note && (
+        <p className="mt-2 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
+          <InlineText text={item.note} />
+        </p>
+      )}
+      {item.example && <VocabExample example={item.example} />}
     </div>
   )
 }
@@ -180,10 +198,14 @@ export function ChapterWorkView({
 
   const vocabItems = React.useMemo(() => Object.values(dictionary), [dictionary])
   const hasDictionary = vocabItems.length > 0
+  const hasInlineTokens = React.useMemo(
+    () => Object.values(chaptersByFile).some((md) => md.includes('[[')),
+    [chaptersByFile],
+  )
 
   React.useEffect(() => {
-    onRecallAvailabilityChange(hasDictionary)
-  }, [hasDictionary, onRecallAvailabilityChange])
+    onRecallAvailabilityChange(hasDictionary && (mode === 'vocab' || hasInlineTokens))
+  }, [hasDictionary, hasInlineTokens, mode, onRecallAvailabilityChange])
 
   const chapters = manifest.chapters
   const activeIndex = Math.max(
@@ -196,6 +218,11 @@ export function ChapterWorkView({
   const parsedChapter = React.useMemo(
     () => parseMarkdownDocument(activeMarkdown),
     [activeMarkdown],
+  )
+
+  const chapterSubheadings = React.useMemo(
+    () => parsedChapter.toc.filter((entry) => entry.level >= 2 && entry.level <= 3),
+    [parsedChapter.toc],
   )
 
   const levels = React.useMemo(
@@ -211,9 +238,14 @@ export function ChapterWorkView({
           item.kanji,
           stripAnnotations(item.kanji),
           item.kana,
+          item.level,
+          item.pos ?? '',
           item.meaning,
-          item.example,
-          stripAnnotations(item.example),
+          stripAnnotations(item.meaning),
+          item.note ?? '',
+          stripAnnotations(item.note ?? ''),
+          item.example ?? '',
+          stripAnnotations(item.example ?? ''),
         ]
           .join('\n')
           .toLowerCase(),
@@ -306,7 +338,7 @@ export function ChapterWorkView({
           )}
         </div>
         <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
-          {hasDictionary
+          {hasDictionary && hasInlineTokens
             ? '下線付きの語をタップすると辞書が表示されます。'
             : manifest.subtitle}
         </p>
@@ -342,19 +374,35 @@ export function ChapterWorkView({
         {chapters.map((chapter) => {
           const isActive = chapter.id === activeChapter?.id
           return (
-            <button
-              key={chapter.id}
-              type="button"
-              onClick={() => selectChapter(chapter.id)}
-              aria-current={isActive ? 'page' : undefined}
-              className={`block w-full truncate rounded-md px-2 py-1 text-left transition-colors ${
-                isActive
-                  ? 'bg-amber-50 font-semibold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200'
-                  : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
-              }`}
-            >
-              {chapter.title}
-            </button>
+            <div key={chapter.id}>
+              <button
+                type="button"
+                onClick={() => selectChapter(chapter.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`block w-full truncate rounded-md px-2 py-1 text-left transition-colors ${
+                  isActive
+                    ? 'bg-amber-50 font-semibold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200'
+                    : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
+                }`}
+              >
+                {chapter.title}
+              </button>
+              {isActive && chapterSubheadings.length > 0 && (
+                <div className="mt-1 mb-1.5 space-y-0.5 pl-3">
+                  {chapterSubheadings.map((heading) => (
+                    <a
+                      key={heading.id}
+                      href={`#${heading.id}`}
+                      className={`block truncate rounded px-2 py-0.5 text-xs text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-900 dark:hover:text-stone-100 ${
+                        heading.level >= 3 ? 'pl-3' : ''
+                      }`}
+                    >
+                      {heading.title}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
           )
         })}
       </nav>
@@ -440,7 +488,7 @@ export function ChapterWorkView({
                 収録語彙・用語一覧
               </h1>
               <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                上部の「意味：隠す」を使うと英語訳を伏せて確認できます。
+                上部の「意味：隠す」を使うと意味を伏せて確認できます。
               </p>
             </div>
             <span className="text-xs font-medium text-stone-500 dark:text-stone-400">
@@ -460,7 +508,7 @@ export function ChapterWorkView({
                   className="flex flex-col justify-between rounded-xl border border-stone-200/90 bg-white p-4 shadow-xs dark:border-stone-800 dark:bg-stone-900/90"
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <h2 className="text-base font-bold text-stone-950 dark:text-stone-50">
                           <InlineText text={item.kanji} />
@@ -469,15 +517,20 @@ export function ChapterWorkView({
                           <p className="text-xs text-stone-500 dark:text-stone-400">{item.kana}</p>
                         )}
                       </div>
-                      <span className="shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300">
-                        {formatLevelLabel(item.level)}
-                      </span>
+                      <DictionaryBadges item={item} />
                     </div>
-                    <p className="mt-2.5 text-sm text-stone-800 dark:text-stone-200">
-                      <RecallText>{item.meaning}</RecallText>
+                    <p className="mt-2.5 text-sm leading-relaxed text-stone-800 dark:text-stone-200">
+                      <RecallText>
+                        <InlineText text={item.meaning} />
+                      </RecallText>
                     </p>
+                    {item.note && (
+                      <p className="mt-2 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
+                        <InlineText text={item.note} />
+                      </p>
+                    )}
                   </div>
-                  <VocabExample example={item.example} />
+                  {item.example && <VocabExample example={item.example} />}
                 </article>
               ))}
             </div>
