@@ -5,10 +5,11 @@ import { DocumentRenderer, RecallText } from './renderer'
 import { ReaderProvider, useReader } from './state'
 
 function FuriganaToggleProbe() {
-  const { preferences, toggleFurigana } = useReader()
+  const { preferences, setFuriganaMode } = useReader()
+  const isOn = preferences.furiganaMode !== 'off'
   return (
-    <button type="button" onClick={toggleFurigana}>
-      {preferences.showFurigana ? 'Hide Furigana' : 'Show Furigana'}
+    <button type="button" onClick={() => setFuriganaMode(isOn ? 'off' : 'on')}>
+      {isOn ? 'Hide Furigana' : 'Show Furigana'}
     </button>
   )
 }
@@ -18,7 +19,7 @@ describe('DocumentRenderer & ReaderProvider', () => {
     const doc = parseMarkdownDocument('# 郵便口《ゆうびんぐち》\n\n奇蹟《きせき》が起きた。')
 
     render(
-      <ReaderProvider initialPreferences={{ showFurigana: true }}>
+      <ReaderProvider initialPreferences={{ furiganaMode: 'on' }}>
         <FuriganaToggleProbe />
         <DocumentRenderer blocks={doc.blocks} />
       </ReaderProvider>,

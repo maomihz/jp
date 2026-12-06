@@ -9,7 +9,6 @@ import type {
 import { TokenPopoverProvider } from './TokenPopover'
 
 const DEFAULT_PREFERENCES: ReaderPreferences = {
-  showFurigana: true,
   furiganaMode: 'on',
   recallMode: 'show',
   fontSize: 'md',
@@ -18,34 +17,13 @@ const DEFAULT_PREFERENCES: ReaderPreferences = {
 
 interface ReaderContextValue {
   preferences: ReaderPreferences
-  setShowFurigana: (show: boolean) => void
-  toggleFurigana: () => void
   setFuriganaMode: (mode: FuriganaMode) => void
   setRecallMode: (mode: RecallMode) => void
-  toggleRecallMode: () => void
   setFontSize: (size: ReaderFontSize) => void
-  setTheme: (theme: ReaderTheme) => void
   toggleTheme: () => void
 }
 
 const ReaderContext = React.createContext<ReaderContextValue | null>(null)
-
-function resolveFuriganaMode(
-  parsed: Partial<ReaderPreferences>,
-  fallback: ReaderPreferences,
-): FuriganaMode {
-  if (
-    parsed.furiganaMode === 'on' ||
-    parsed.furiganaMode === 'peek' ||
-    parsed.furiganaMode === 'off'
-  ) {
-    return parsed.furiganaMode
-  }
-  if (typeof parsed.showFurigana === 'boolean') {
-    return parsed.showFurigana ? 'on' : 'off'
-  }
-  return fallback.furiganaMode
-}
 
 function normalizePreferences(
   rawPrefs?: Partial<ReaderPreferences>,
@@ -54,21 +32,23 @@ function normalizePreferences(
   if (!rawPrefs) {
     return fallback
   }
-  const furiganaMode = resolveFuriganaMode(rawPrefs, fallback)
-  return {
-    furiganaMode,
-    showFurigana: furiganaMode !== 'off',
-    recallMode:
-      rawPrefs.recallMode === 'show' || rawPrefs.recallMode === 'blur'
-        ? rawPrefs.recallMode
-        : fallback.recallMode,
-    fontSize:
-      rawPrefs.fontSize === 'sm' || rawPrefs.fontSize === 'md' || rawPrefs.fontSize === 'lg'
-        ? rawPrefs.fontSize
-        : fallback.fontSize,
-    theme:
-      rawPrefs.theme === 'light' || rawPrefs.theme === 'dark' ? rawPrefs.theme : fallback.theme,
-  }
+  const furiganaMode: FuriganaMode =
+    rawPrefs.furiganaMode === 'on' ||
+    rawPrefs.furiganaMode === 'peek' ||
+    rawPrefs.furiganaMode === 'off'
+      ? rawPrefs.furiganaMode
+      : fallback.furiganaMode
+  const recallMode: RecallMode =
+    rawPrefs.recallMode === 'show' || rawPrefs.recallMode === 'blur'
+      ? rawPrefs.recallMode
+      : fallback.recallMode
+  const fontSize: ReaderFontSize =
+    rawPrefs.fontSize === 'sm' || rawPrefs.fontSize === 'md' || rawPrefs.fontSize === 'lg'
+      ? rawPrefs.fontSize
+      : fallback.fontSize
+  const theme: ReaderTheme =
+    rawPrefs.theme === 'light' || rawPrefs.theme === 'dark' ? rawPrefs.theme : fallback.theme
+  return { furiganaMode, recallMode, fontSize, theme }
 }
 
 function readStoredPreferences(
@@ -122,52 +102,19 @@ export function ReaderProvider({ children, initialPreferences, storageKey }: Rea
     persistPreferences(preferences, storageKey)
   }, [preferences, storageKey])
 
-  const updatePreferences = React.useCallback(
-    (updater: (prev: ReaderPreferences) => ReaderPreferences) => {
-      setPreferences(updater)
-    },
-    [],
-  )
-
   const value = React.useMemo<ReaderContextValue>(
     () => ({
       preferences,
-      setShowFurigana: (showFurigana) =>
-        updatePreferences((prev) => ({
-          ...prev,
-          showFurigana,
-          furiganaMode: showFurigana ? 'on' : 'off',
-        })),
-      toggleFurigana: () =>
-        updatePreferences((prev) => {
-          const nextMode: FuriganaMode = prev.furiganaMode === 'off' ? 'on' : 'off'
-          return {
-            ...prev,
-            furiganaMode: nextMode,
-            showFurigana: nextMode !== 'off',
-          }
-        }),
-      setFuriganaMode: (furiganaMode) =>
-        updatePreferences((prev) => ({
-          ...prev,
-          furiganaMode,
-          showFurigana: furiganaMode !== 'off',
-        })),
-      setRecallMode: (recallMode) => updatePreferences((prev) => ({ ...prev, recallMode })),
-      toggleRecallMode: () =>
-        updatePreferences((prev) => ({
-          ...prev,
-          recallMode: prev.recallMode === 'show' ? 'blur' : 'show',
-        })),
-      setFontSize: (fontSize) => updatePreferences((prev) => ({ ...prev, fontSize })),
-      setTheme: (theme) => updatePreferences((prev) => ({ ...prev, theme })),
+      setFuriganaMode: (furiganaMode) => setPreferences((prev) => ({ ...prev, furiganaMode })),
+      setRecallMode: (recallMode) => setPreferences((prev) => ({ ...prev, recallMode })),
+      setFontSize: (fontSize) => setPreferences((prev) => ({ ...prev, fontSize })),
       toggleTheme: () =>
-        updatePreferences((prev) => ({
+        setPreferences((prev) => ({
           ...prev,
           theme: prev.theme === 'light' ? 'dark' : 'light',
         })),
     }),
-    [preferences, updatePreferences],
+    [preferences],
   )
 
   return (
