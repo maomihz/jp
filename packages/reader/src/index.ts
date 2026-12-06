@@ -1,4 +1,10 @@
-export { extractPlainText, parseInline, parseMarkdownDocument } from './parser'
+export {
+  extractPlainText,
+  parseInline,
+  parseMarkdownDocument,
+  stripAnnotations,
+} from './parser'
+export type { StripAnnotationsOptions } from './parser'
 export {
   DocumentRenderer,
   InlineRenderer,

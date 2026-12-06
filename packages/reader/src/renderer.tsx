@@ -92,7 +92,7 @@ export function RecallText({
       role="button"
       tabIndex={0}
       aria-pressed={revealed}
-      title={revealed ? 'Click to hide' : 'Click or hover to reveal'}
+      title={revealed ? 'クリックで隠す' : 'クリックまたはホバーで表示'}
       onClick={() => setRevealed((prev) => !prev)}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -386,7 +386,7 @@ export function DocumentRenderer({
               <div key={index} className="overflow-hidden rounded-xl border border-stone-200 bg-stone-50 dark:border-stone-800 dark:bg-stone-900/90">
                 {block.language && (
                   <div className="border-b border-stone-200 bg-stone-100/80 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-stone-500 uppercase dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
-                    {block.language === 'mermaid' ? '相関図・フロー図 (Mermaid)' : block.language}
+                    {block.language === 'mermaid' ? '相関図・フロー図' : block.language}
                   </div>
                 )}
                 <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-stone-800 dark:text-stone-200">

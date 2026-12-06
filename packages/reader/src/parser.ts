@@ -10,10 +10,23 @@ import type {
   TokenKind,
 } from './schema'
 
-// Matches optional explicit Aozora delimiter ｜base【reading】 or a kanji run before 【reading】 / {reading} / 《reading》,
-// inline tokens [[id|display]], <br/> breaks, inline code, bold (allowing inner single *), and italic.
-const INLINE_PATTERN =
-  /｜([^｜\n【】{}《》]+)[【{《]([^】}》\n]+)[】}》]|([\u4E00-\u9FFF\u3400-\u4DBF々ヶヵ]+)[【{《]([^】}》\n]+)[】}》]|\{([^|\n{}]+)\|([^}\n]+)\}|\[\[(?:(v|g):)?([^\]|]+)(?:\|([^\]]+))?\]\]|<br\s*\/?>|`([^`\n]+)`|\*\*(.+?)\*\*(?!\*)|\*([^*\n]+)\*/g
+const PIPE_RUBY_SOURCE = '｜([^｜\\n【】{}《》]+)[【{《]([^】}》\\n]+)[】}》]'
+const KANJI_RUBY_SOURCE = '([\\u4E00-\\u9FFF\\u3400-\\u4DBF々ヶヵ]+)[【{《]([^】}》\\n]+)[】}》]'
+const BRACE_PIPE_RUBY_SOURCE = '\\{([^|\\n{}]+)\\|([^}\\n]+)\\}'
+const TOKEN_SOURCE = '\\[\\[(?:(v|g):)?([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]'
+
+const RUBY_PATTERN = new RegExp(
+  `${PIPE_RUBY_SOURCE}|${KANJI_RUBY_SOURCE}|${BRACE_PIPE_RUBY_SOURCE}`,
+  'g',
+)
+const TOKEN_PATTERN = new RegExp(TOKEN_SOURCE, 'g')
+
+// Matches optional explicit Aozora delimiter ｜base《reading》 or a kanji run before 【reading】 / {reading} / 《reading》,
+// curriculum {base|reading}, inline tokens [[id|display]], <br/> breaks, inline code, bold, and italic.
+const INLINE_PATTERN = new RegExp(
+  `${PIPE_RUBY_SOURCE}|${KANJI_RUBY_SOURCE}|${BRACE_PIPE_RUBY_SOURCE}|${TOKEN_SOURCE}|<br\\s*\\/?>|\`([^\`\\n]+)\`|\\*\\*(.+?)\\*\\*(?!\\*)|\\*([^*\\n]+)\\*`,
+  'g',
+)
 
 function appendText(nodes: InlineNode[], content: string): void {
   if (!content) {
@@ -100,6 +113,64 @@ export function parseInline(input: string): InlineNode[] {
   }
 
   return nodes
+}
+
+export interface StripAnnotationsOptions {
+  readonly resolveTokenSurface?: (id: string) => string | undefined
+}
+
+function stripInlineAnnotations(line: string, options?: StripAnnotationsOptions): string {
+  return line
+    .split(/(`[^`\n]+`)/)
+    .map((segment, index) => {
+      if (index % 2 === 1) {
+        return segment
+      }
+      const withoutTokens = segment.replace(
+        TOKEN_PATTERN,
+        (_match, _prefix: string | undefined, id: string, surface: string | undefined) =>
+          surface ?? options?.resolveTokenSurface?.(id) ?? id,
+      )
+      return withoutTokens.replace(
+        RUBY_PATTERN,
+        (
+          _match,
+          pipeBase: string | undefined,
+          _pipeReading: string | undefined,
+          kanjiBase: string | undefined,
+          _kanjiReading: string | undefined,
+          braceBase: string | undefined,
+        ) => pipeBase ?? kanjiBase ?? braceBase ?? '',
+      )
+    })
+    .join('')
+}
+
+export function stripAnnotations(markdown: string, options?: StripAnnotationsOptions): string {
+  const parts = markdown.split(/(\r?\n)/)
+  let fenceClosePattern: RegExp | null = null
+
+  for (let index = 0; index < parts.length; index += 2) {
+    const line = parts[index] ?? ''
+    const trimmed = line.trim()
+
+    if (fenceClosePattern) {
+      if (fenceClosePattern.test(trimmed)) {
+        fenceClosePattern = null
+      }
+      continue
+    }
+
+    const fenceMatch = /^(`{3,})/.exec(trimmed)
+    if (fenceMatch) {
+      fenceClosePattern = new RegExp(`^\`{${fenceMatch[1]!.length},}\\s*$`)
+      continue
+    }
+
+    parts[index] = stripInlineAnnotations(line, options)
+  }
+
+  return parts.join('')
 }
 
 export function extractPlainText(nodes: readonly InlineNode[]): string {

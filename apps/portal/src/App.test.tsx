@@ -53,7 +53,7 @@ describe('Portal App', () => {
 
     // Enable Recall Blur and reveal a blurred meaning on click
     fireEvent.click(screen.getByRole('button', { name: 'Blur' }))
-    const blurredMeanings = screen.getAllByTitle('Click or hover to reveal')
+    const blurredMeanings = screen.getAllByTitle('クリックまたはホバーで表示')
     expect(blurredMeanings.length).toBeGreaterThan(0)
     const firstMeaning = blurredMeanings[0]!
     expect(firstMeaning).toHaveAttribute('aria-pressed', 'false')

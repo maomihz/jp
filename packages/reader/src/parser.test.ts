@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { extractPlainText, parseInline, parseMarkdownDocument } from './parser'
+import { extractPlainText, parseInline, parseMarkdownDocument, stripAnnotations } from './parser'
 
 describe('parseInline', () => {
   it('attaches Aozora, brace, and {base|reading} furigana cleanly', () => {
@@ -95,5 +95,39 @@ describe('parseMarkdownDocument', () => {
   it('handles whitespace-only list markers without hanging', () => {
     const doc = parseMarkdownDocument('- \n1. \n本文')
     expect(doc.blocks.map((block) => block.type)).toEqual(['list', 'list', 'paragraph'])
+  })
+})
+
+describe('stripAnnotations', () => {
+  it('strips ruby and token annotations while preserving raw Markdown, code, and CRLF', () => {
+    const annotated = [
+      '# **ナミヤ雑貨店【ざっかてん】**の奇蹟《きせき》',
+      '',
+      '> [[あずかりじょ]]から[[ざるをえない|ざるを得《え》ません]]。{一人暮|ひとりぐ}らしと｜丸光園《まるこうえん》。',
+      '',
+      'インライン`漢字《かんじ》[[raw]]`はそのまま。',
+      '',
+      '```txt',
+      'コード内の奇蹟【きせき】と[[id]]は維持',
+      '```',
+    ].join('\r\n')
+
+    const expected = [
+      '# **ナミヤ雑貨店**の奇蹟',
+      '',
+      '> 預かり所からざるを得ません。一人暮らしと丸光園。',
+      '',
+      'インライン`漢字《かんじ》[[raw]]`はそのまま。',
+      '',
+      '```txt',
+      'コード内の奇蹟【きせき】と[[id]]は維持',
+      '```',
+    ].join('\r\n')
+
+    expect(
+      stripAnnotations(annotated, {
+        resolveTokenSurface: (id) => (id === 'あずかりじょ' ? '預かり所' : undefined),
+      }),
+    ).toBe(expected)
   })
 })
