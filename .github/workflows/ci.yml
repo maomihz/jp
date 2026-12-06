@@ -82,6 +82,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Validate structured content
+        run: npm run validate:content
+
       - name: Run workspace tests
         run: npm test
 
