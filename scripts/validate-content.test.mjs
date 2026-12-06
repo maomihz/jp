@@ -47,12 +47,15 @@ describe('validateChapterMarkdown', () => {
     assert.equal(result.tokenCount, 2)
   })
 
-  it('reports unknown dictionary tokens, unclosed tokens, and malformed ruby', () => {
+  it('reports unknown dictionary tokens, unclosed tokens, mismatched delimiters, and broken token+ruby combinations', () => {
     const markdown = [
       '不明な語[[missing-id]]がある。',
       '閉じていない[[nojo がある。',
       '閉じていない漢字《かんじ がある。',
       '余分な｜区切りがある。',
+      '不一致の括弧漢字《かんじ}がある。',
+      'トークン外ルビ[[nojo|農場]]《のうじょう》は不可。',
+      'トークン囲み｜[[nojo]]《のうじょう》も不可。',
     ].join('\n')
 
     const result = validateChapterMarkdown({
@@ -61,11 +64,19 @@ describe('validateChapterMarkdown', () => {
       dictionary: SAMPLE_DICTIONARY,
     })
 
-    assert.equal(result.errors.length, 4)
+    assert.equal(result.errors.length, 8)
     assert.match(result.errors[0], /chapters\/bad\.md:1: unknown dictionary token id "missing-id"/)
     assert.match(result.errors[1], /chapters\/bad\.md:2: malformed or unclosed wikilink token/)
     assert.match(result.errors[2], /chapters\/bad\.md:3: malformed or unclosed Aozora ruby/)
     assert.match(result.errors[3], /chapters\/bad\.md:4: stray ruby base delimiter/)
+    assert.match(result.errors[4], /chapters\/bad\.md:5: malformed or unclosed Aozora ruby/)
+    assert.match(result.errors[5], /chapters\/bad\.md:6: malformed or unclosed Aozora ruby/)
+    assert.match(result.errors[6], /chapters\/bad\.md:7: malformed or unclosed Aozora ruby/)
+    assert.match(result.errors[7], /chapters\/bad\.md:7: stray ruby base delimiter/)
+  })
+
+  it('preserves kanji immediately before {base|reading}', () => {
+    assert.equal(stripAnnotations('私{一人暮|ひとりぐ}らし'), '私一人暮らし')
   })
 })
 

@@ -4,14 +4,20 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const VALID_CATEGORIES = new Set(['book', 'game', 'curriculum'])
+const CHAPTER_FILE_PATTERN = /^chapters\/[^/\\]+\.md$/
 
-const PIPE_RUBY_SOURCE = '｜([^｜\\n【】{}《》]+)[【{《]([^】}》\\n]+)[】}》]'
-const KANJI_RUBY_SOURCE = '([\\u4E00-\\u9FFF\\u3400-\\u4DBF々ヶヵ]+)[【{《]([^】}》\\n]+)[】}》]'
+const PAIRED_READING_SOURCE = '(?:《([^《》\\n]+)》|【([^【】\\n]+)】|\\{([^|{}\\n]+)\\})'
+const PIPE_RUBY_SOURCE = `｜([^｜\\n【】{}《》\\[\\]]+)${PAIRED_READING_SOURCE}`
+const KANJI_RUBY_SOURCE = `([\\u4E00-\\u9FFF\\u3400-\\u4DBF々ヶヵ]+)${PAIRED_READING_SOURCE}`
 const BRACE_PIPE_RUBY_SOURCE = '\\{([^|\\n{}]+)\\|([^}\\n]+)\\}'
 const TOKEN_SOURCE = '\\[\\[(?:(v|g):)?([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]'
 
 const RUBY_PATTERN = new RegExp(
   `${PIPE_RUBY_SOURCE}|${KANJI_RUBY_SOURCE}|${BRACE_PIPE_RUBY_SOURCE}`,
+  'g',
+)
+const RUBY_OR_TOKEN_PATTERN = new RegExp(
+  `${PIPE_RUBY_SOURCE}|${KANJI_RUBY_SOURCE}|${BRACE_PIPE_RUBY_SOURCE}|${TOKEN_SOURCE}`,
   'g',
 )
 const TOKEN_PATTERN = new RegExp(TOKEN_SOURCE, 'g')
@@ -24,6 +30,14 @@ function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim().length > 0
 }
 
+function stripRubyOnly(text) {
+  return text.replace(
+    RUBY_PATTERN,
+    (_match, pipeBase, _p1, _p2, _p3, kanjiBase, _k1, _k2, _k3, braceBase) =>
+      pipeBase ?? kanjiBase ?? braceBase ?? '',
+  )
+}
+
 function stripInlineAnnotations(line, resolveTokenSurface) {
   return line
     .split(/(`[^`\n]+`)/)
@@ -31,14 +45,29 @@ function stripInlineAnnotations(line, resolveTokenSurface) {
       if (index % 2 === 1) {
         return segment
       }
-      const withoutTokens = segment.replace(
-        TOKEN_PATTERN,
-        (_match, _prefix, id, surface) => surface ?? resolveTokenSurface?.(id) ?? id,
-      )
-      return withoutTokens.replace(
-        RUBY_PATTERN,
-        (_match, pipeBase, _pipeReading, kanjiBase, _kanjiReading, braceBase) =>
-          pipeBase ?? kanjiBase ?? braceBase ?? '',
+      return segment.replace(
+        RUBY_OR_TOKEN_PATTERN,
+        (
+          _match,
+          pipeBase,
+          _p1,
+          _p2,
+          _p3,
+          kanjiBase,
+          _k1,
+          _k2,
+          _k3,
+          braceBase,
+          _braceReading,
+          _tokenPrefix,
+          tokenId,
+          tokenSurface,
+        ) => {
+          if (tokenId !== undefined) {
+            return stripRubyOnly(tokenSurface ?? resolveTokenSurface?.(tokenId) ?? tokenId)
+          }
+          return pipeBase ?? kanjiBase ?? braceBase ?? ''
+        },
       )
     })
     .join('')
@@ -112,7 +141,11 @@ export function validateDictionaryData(data, fileLabel) {
 function validateManifestData(data, workDir, fileLabel) {
   const errors = []
   if (!isPlainObject(data)) {
-    return { errors: [`${fileLabel}: manifest must be a JSON object`], manifest: null }
+    return {
+      errors: [`${fileLabel}: manifest must be a JSON object`],
+      manifest: null,
+      chapterFiles: [],
+    }
   }
 
   for (const field of ['id', 'title', 'subtitle', 'level']) {
@@ -133,12 +166,15 @@ function validateManifestData(data, workDir, fileLabel) {
 
   if (!Array.isArray(data.chapters) || data.chapters.length === 0) {
     errors.push(`${fileLabel}: "chapters" must be a non-empty array`)
-    return { errors, manifest: null }
+    return { errors, manifest: null, chapterFiles: [] }
   }
 
   const seenChapterIds = new Set()
+  const seenChapterFiles = new Set()
   const resolvedWorkDir = path.resolve(workDir)
-  const referencedFiles = new Set()
+  const realWorkDir = fs.realpathSync(resolvedWorkDir)
+  const referencedRealPaths = new Set()
+  const chapterFiles = []
 
   for (let index = 0; index < data.chapters.length; index += 1) {
     const chapter = data.chapters[index]
@@ -167,37 +203,58 @@ function validateManifestData(data, workDir, fileLabel) {
       errors.push(`${prefix} is missing non-empty "file"`)
       continue
     }
-    if (path.isAbsolute(chapter.file) || !chapter.file.endsWith('.md')) {
-      errors.push(`${prefix} "file" must be a relative .md path (got "${chapter.file}")`)
+    if (!CHAPTER_FILE_PATTERN.test(chapter.file)) {
+      errors.push(`${prefix} "file" must match "chapters/<name>.md" (got "${chapter.file}")`)
       continue
     }
+    if (seenChapterFiles.has(chapter.file)) {
+      errors.push(`${prefix} has duplicate chapter file "${chapter.file}"`)
+      continue
+    }
+    seenChapterFiles.add(chapter.file)
+
     const targetPath = path.resolve(resolvedWorkDir, chapter.file)
-    if (!targetPath.startsWith(`${resolvedWorkDir}${path.sep}`)) {
-      errors.push(`${prefix} "file" escapes work directory ("${chapter.file}")`)
-      continue
-    }
     if (!fs.existsSync(targetPath)) {
       errors.push(`${prefix} references missing file "${chapter.file}"`)
       continue
     }
-    referencedFiles.add(targetPath)
+
+    const stat = fs.statSync(targetPath)
+    if (!stat.isFile()) {
+      errors.push(`${prefix} "file" must point to a regular file (got "${chapter.file}")`)
+      continue
+    }
+
+    const realTargetPath = fs.realpathSync(targetPath)
+    if (!realTargetPath.startsWith(`${realWorkDir}${path.sep}`)) {
+      errors.push(`${prefix} "file" escapes work directory via symlink ("${chapter.file}")`)
+      continue
+    }
+
+    referencedRealPaths.add(realTargetPath)
+    chapterFiles.push(targetPath)
   }
 
   const chaptersDir = path.join(resolvedWorkDir, 'chapters')
   if (fs.existsSync(chaptersDir) && fs.statSync(chaptersDir).isDirectory()) {
     for (const entry of fs.readdirSync(chaptersDir, { withFileTypes: true })) {
-      if (entry.isFile() && entry.name.endsWith('.md')) {
-        const candidatePath = path.resolve(chaptersDir, entry.name)
-        if (!referencedFiles.has(candidatePath)) {
-          errors.push(
-            `${fileLabel}: chapter file "chapters/${entry.name}" is not listed in manifest.json`,
-          )
-        }
+      if (!entry.name.endsWith('.md')) {
+        continue
+      }
+      const candidatePath = path.resolve(chaptersDir, entry.name)
+      if (!fs.existsSync(candidatePath) || !fs.statSync(candidatePath).isFile()) {
+        continue
+      }
+      const candidateRealPath = fs.realpathSync(candidatePath)
+      if (!referencedRealPaths.has(candidateRealPath)) {
+        errors.push(
+          `${fileLabel}: chapter file "chapters/${entry.name}" is not listed in manifest.json`,
+        )
       }
     }
   }
 
-  return { errors, manifest: data }
+  return { errors, manifest: data, chapterFiles }
 }
 
 export function validateChapterMarkdown({ markdown, fileLabel, dictionary }) {
@@ -244,20 +301,38 @@ export function validateChapterMarkdown({ markdown, fileLabel, dictionary }) {
         match = tokenRegex.exec(segment)
       }
 
-      const withoutTokens = segment.replace(TOKEN_PATTERN, (_m, _p, id, surface) => surface ?? id)
-      if (withoutTokens.includes('[[') || withoutTokens.includes(']]')) {
+      const stripped = segment.replace(
+        RUBY_OR_TOKEN_PATTERN,
+        (
+          _m,
+          pipeBase,
+          _p1,
+          _p2,
+          _p3,
+          kanjiBase,
+          _k1,
+          _k2,
+          _k3,
+          braceBase,
+          _braceReading,
+          _tokenPrefix,
+          tokenId,
+          tokenSurface,
+        ) => {
+          if (tokenId !== undefined) {
+            return stripRubyOnly(tokenSurface ?? tokenId)
+          }
+          return pipeBase ?? kanjiBase ?? braceBase ?? ''
+        },
+      )
+
+      if (stripped.includes('[[') || stripped.includes(']]')) {
         errors.push(`${fileLabel}:${lineNumber}: malformed or unclosed wikilink token`)
       }
-
-      const withoutRuby = withoutTokens.replace(
-        RUBY_PATTERN,
-        (_m, pipeBase, _pipeReading, kanjiBase, _kanjiReading, braceBase) =>
-          pipeBase ?? kanjiBase ?? braceBase ?? '',
-      )
-      if (withoutRuby.includes('《') || withoutRuby.includes('》')) {
+      if (stripped.includes('《') || stripped.includes('》')) {
         errors.push(`${fileLabel}:${lineNumber}: malformed or unclosed Aozora ruby annotation`)
       }
-      if (withoutRuby.includes('｜')) {
+      if (stripped.includes('｜')) {
         errors.push(`${fileLabel}:${lineNumber}: stray ruby base delimiter "｜"`)
       }
     }
@@ -303,8 +378,11 @@ export function checkImmutability({
 }
 
 function verifyGitRef(repoRoot, gitRef) {
+  if (!isNonEmptyString(gitRef) || gitRef.startsWith('-')) {
+    return false
+  }
   try {
-    execFileSync('git', ['rev-parse', '--verify', `${gitRef}^{commit}`], {
+    execFileSync('git', ['rev-parse', '--verify', '--end-of-options', `${gitRef}^{commit}`], {
       cwd: repoRoot,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -316,8 +394,11 @@ function verifyGitRef(repoRoot, gitRef) {
 }
 
 function readGitFileAtRef(repoRoot, gitRef, repoRelativePath) {
+  if (!isNonEmptyString(gitRef) || gitRef.startsWith('-')) {
+    return null
+  }
   try {
-    return execFileSync('git', ['show', `${gitRef}:${repoRelativePath}`], {
+    return execFileSync('git', ['show', '--end-of-options', `${gitRef}:${repoRelativePath}`], {
       cwd: repoRoot,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -334,7 +415,7 @@ export function validateWorkDirectory(workDir, { repoRoot } = {}) {
     repoRoot ? path.relative(repoRoot, targetPath) : targetPath
 
   const manifestPath = path.join(resolvedWorkDir, 'manifest.json')
-  if (!fs.existsSync(manifestPath)) {
+  if (!fs.existsSync(manifestPath) || !fs.statSync(manifestPath).isFile()) {
     return {
       workId: null,
       chapterCount: 0,
@@ -359,47 +440,40 @@ export function validateWorkDirectory(workDir, { repoRoot } = {}) {
     }
   }
 
-  const { errors: manifestErrors, manifest } = validateManifestData(
-    parsedManifest,
-    resolvedWorkDir,
-    formatLabel(manifestPath),
-  )
+  const {
+    errors: manifestErrors,
+    manifest,
+    chapterFiles,
+  } = validateManifestData(parsedManifest, resolvedWorkDir, formatLabel(manifestPath))
   errors.push(...manifestErrors)
 
   let dictionary = null
   const dictionaryPath = path.join(resolvedWorkDir, 'dictionary.json')
   if (fs.existsSync(dictionaryPath)) {
-    try {
-      const parsedDict = JSON.parse(fs.readFileSync(dictionaryPath, 'utf8'))
-      const dictResult = validateDictionaryData(parsedDict, formatLabel(dictionaryPath))
-      errors.push(...dictResult.errors)
-      dictionary = dictResult.dictionary
-    } catch (error) {
-      errors.push(`${formatLabel(dictionaryPath)}: invalid JSON (${error.message})`)
+    if (!fs.statSync(dictionaryPath).isFile()) {
+      errors.push(`${formatLabel(dictionaryPath)}: dictionary.json must be a regular file`)
+    } else {
+      try {
+        const parsedDict = JSON.parse(fs.readFileSync(dictionaryPath, 'utf8'))
+        const dictResult = validateDictionaryData(parsedDict, formatLabel(dictionaryPath))
+        errors.push(...dictResult.errors)
+        dictionary = dictResult.dictionary
+      } catch (error) {
+        errors.push(`${formatLabel(dictionaryPath)}: invalid JSON (${error.message})`)
+      }
     }
   }
 
   let tokenCount = 0
-  const chapterFiles = []
-  if (manifest) {
-    for (const chapter of manifest.chapters) {
-      if (!isNonEmptyString(chapter?.file) || path.isAbsolute(chapter.file)) {
-        continue
-      }
-      const chapterPath = path.resolve(resolvedWorkDir, chapter.file)
-      if (!chapterPath.startsWith(`${resolvedWorkDir}${path.sep}`) || !fs.existsSync(chapterPath)) {
-        continue
-      }
-      chapterFiles.push(chapterPath)
-      const markdown = fs.readFileSync(chapterPath, 'utf8')
-      const chapterResult = validateChapterMarkdown({
-        markdown,
-        fileLabel: formatLabel(chapterPath),
-        dictionary,
-      })
-      errors.push(...chapterResult.errors)
-      tokenCount += chapterResult.tokenCount
-    }
+  for (const chapterPath of chapterFiles) {
+    const markdown = fs.readFileSync(chapterPath, 'utf8')
+    const chapterResult = validateChapterMarkdown({
+      markdown,
+      fileLabel: formatLabel(chapterPath),
+      dictionary,
+    })
+    errors.push(...chapterResult.errors)
+    tokenCount += chapterResult.tokenCount
   }
 
   return {
@@ -425,6 +499,16 @@ export function validateContentRoot(contentRoot, { repoRoot, checkImmutabilityRe
     }
   }
 
+  if (checkImmutabilityRef && repoRoot && !verifyGitRef(repoRoot, checkImmutabilityRef)) {
+    return {
+      workCount: 0,
+      chapterCount: 0,
+      tokenCount: 0,
+      immutabilityChecked: 0,
+      errors: [`Invalid git ref for --check-immutability: "${checkImmutabilityRef}"`],
+    }
+  }
+
   const workDirs = []
   for (const categoryEntry of fs.readdirSync(resolvedRoot, { withFileTypes: true })) {
     if (!categoryEntry.isDirectory() || categoryEntry.name.startsWith('.') || categoryEntry.name === 'data') {
@@ -441,16 +525,6 @@ export function validateContentRoot(contentRoot, { repoRoot, checkImmutabilityRe
 
   if (workDirs.length === 0) {
     errors.push(`No works discovered under ${resolvedRoot}`)
-  }
-
-  if (checkImmutabilityRef && repoRoot && !verifyGitRef(repoRoot, checkImmutabilityRef)) {
-    return {
-      workCount: 0,
-      chapterCount: 0,
-      tokenCount: 0,
-      immutabilityChecked: 0,
-      errors: [`Invalid git ref for --check-immutability: "${checkImmutabilityRef}"`],
-    }
   }
 
   const seenWorkIds = new Set()
@@ -486,6 +560,9 @@ export function validateContentRoot(contentRoot, { repoRoot, checkImmutabilityRe
 
       for (const chapterPath of result.chapterFiles) {
         const relPath = path.relative(repoRoot, chapterPath).split(path.sep).join('/')
+        if (relPath.startsWith('..') || path.isAbsolute(relPath)) {
+          continue
+        }
         const baseMarkdown = readGitFileAtRef(repoRoot, checkImmutabilityRef, relPath)
         if (baseMarkdown === null) {
           continue
@@ -504,6 +581,12 @@ export function validateContentRoot(contentRoot, { repoRoot, checkImmutabilityRe
         }
       }
     }
+  }
+
+  if (checkImmutabilityRef && immutabilityChecked === 0 && errors.length === 0) {
+    errors.push(
+      `No chapters existed at git ref "${checkImmutabilityRef}" to verify immutability`,
+    )
   }
 
   return {
