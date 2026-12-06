@@ -1,202 +1,192 @@
 import * as React from 'react'
 import { ReaderProvider, useReader } from '@jp/reader'
 import type { FuriganaMode, ReaderFontSize, RecallMode } from '@jp/reader'
-import { GUIDES } from './catalog'
-import { CurriculumView } from './CurriculumView'
-import { GuideReaderView } from './GuideReaderView'
-import { Mh2ndgView } from './Mh2ndgView'
+import { resolveWorkFromSearch } from './catalog'
+import type { WorkDefinition } from './catalog'
+import { SegmentedControl } from './components/SegmentedControl'
+import type { SegmentedOption } from './components/SegmentedControl'
+import { LibraryShelfView } from './LibraryShelfView'
 
-type ActiveSection = 'guide' | 'mh2ndg' | 'curriculum'
-
-const FONT_SIZE_OPTIONS: readonly ReaderFontSize[] = ['sm', 'md', 'lg']
-const FURIGANA_OPTIONS: readonly { value: FuriganaMode; label: string; ariaLabel?: string }[] = [
-  { value: 'on', label: 'On' },
-  { value: 'peek', label: 'Peek' },
-  { value: 'off', label: 'Off', ariaLabel: 'ふりがな OFF' },
-]
-const RECALL_OPTIONS: readonly { value: RecallMode; label: string }[] = [
-  { value: 'show', label: 'Show' },
-  { value: 'blur', label: 'Blur' },
+const FURIGANA_OPTIONS: readonly SegmentedOption<FuriganaMode>[] = [
+  { value: 'on', label: '表示' },
+  { value: 'peek', label: 'ホバー' },
+  { value: 'off', label: '非表示', ariaLabel: 'ルビ非表示' },
 ]
 
-function readInitialSection(): ActiveSection {
+const RECALL_OPTIONS: readonly SegmentedOption<RecallMode>[] = [
+  { value: 'show', label: '表示' },
+  { value: 'blur', label: '隠す' },
+]
+
+const FONT_SIZE_OPTIONS: readonly SegmentedOption<ReaderFontSize>[] = [
+  { value: 'sm', label: '小' },
+  { value: 'md', label: '中' },
+  { value: 'lg', label: '大' },
+]
+
+function readInitialWork(): WorkDefinition | undefined {
   if (typeof window === 'undefined') {
-    return 'guide'
+    return undefined
   }
-  const view = new URLSearchParams(window.location.search).get('view')
-  if (view === 'curriculum' || view === 'mh2ndg') {
-    return view
-  }
-  return 'guide'
+  return resolveWorkFromSearch(window.location.search)
+}
+
+function WorkLoadingFallback() {
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-16 text-center text-sm text-stone-500 dark:text-stone-400">
+      読み込み中…
+    </div>
+  )
 }
 
 function PortalShell() {
-  const [section, setSection] = React.useState<ActiveSection>(readInitialSection)
+  const [activeWork, setActiveWork] = React.useState<WorkDefinition | undefined>(readInitialWork)
+  const activeWorkIdRef = React.useRef<string | undefined>(activeWork?.id)
+  const [hasRecall, setHasRecall] = React.useState<boolean>(
+    () => readInitialWork()?.defaultRecallAvailable ?? false,
+  )
   const { preferences, setFuriganaMode, setRecallMode, setFontSize, toggleTheme } = useReader()
 
-  const selectSection = React.useCallback((next: ActiveSection) => {
-    setSection(next)
+  React.useEffect(() => {
+    activeWorkIdRef.current = activeWork?.id
+  }, [activeWork?.id])
+
+  const navigateToWork = React.useCallback((workId: string | null) => {
     const url = new URL(window.location.href)
-    if (next === 'guide') {
-      url.searchParams.delete('view')
+    url.searchParams.delete('view')
+    url.hash = ''
+    if (workId) {
+      url.searchParams.set('work', workId)
     } else {
-      url.searchParams.set('view', next)
-      url.hash = ''
+      url.searchParams.delete('work')
     }
-    window.history.replaceState(null, '', url)
+    window.history.pushState(null, '', url)
+    const nextWork = resolveWorkFromSearch(url.search)
+    setActiveWork(nextWork)
+    setHasRecall(nextWork?.defaultRecallAvailable ?? false)
     window.scrollTo({ top: 0 })
+  }, [])
+
+  React.useEffect(() => {
+    const handlePopState = () => {
+      const nextWork = resolveWorkFromSearch(window.location.search)
+      if (nextWork?.id === activeWorkIdRef.current) {
+        return
+      }
+      setActiveWork(nextWork)
+      setHasRecall(nextWork?.defaultRecallAvailable ?? false)
+      window.scrollTo({ top: 0 })
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
   React.useEffect(() => {
     document.documentElement.classList.toggle('dark', preferences.theme === 'dark')
   }, [preferences.theme])
 
-  const activeGuide = GUIDES[0]!
+  React.useEffect(() => {
+    document.title = activeWork ? `${activeWork.title} — 日本語書棚` : '日本語書棚'
+  }, [activeWork])
+
+  const ActiveWorkComponent = activeWork?.component
 
   return (
     <div className="min-h-screen bg-[#faf8f5] text-stone-900 dark:bg-stone-950 dark:text-stone-100">
       <header className="sticky top-0 z-20 border-b border-stone-200/90 bg-[#faf8f5]/95 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="text-sm font-bold tracking-wide text-stone-950 dark:text-stone-50">
-              日本語プラットフォーム
-            </span>
-            <nav aria-label="Primary" className="flex items-center gap-1 text-sm">
-              <button
-                type="button"
-                onClick={() => selectSection('guide')}
-                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                  section === 'guide'
-                    ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                    : 'text-stone-600 hover:bg-stone-200/70 dark:text-stone-400 dark:hover:bg-stone-800'
-                }`}
-              >
-                読書ガイド
-              </button>
-              <button
-                type="button"
-                onClick={() => selectSection('mh2ndg')}
-                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                  section === 'mh2ndg'
-                    ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                    : 'text-stone-600 hover:bg-stone-200/70 dark:text-stone-400 dark:hover:bg-stone-800'
-                }`}
-              >
-                MH2ndG
-              </button>
-              <button
-                type="button"
-                onClick={() => selectSection('curriculum')}
-                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                  section === 'curriculum'
-                    ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                    : 'text-stone-600 hover:bg-stone-200/70 dark:text-stone-400 dark:hover:bg-stone-800'
-                }`}
-              >
-                N3 文法
-              </button>
-              <a
-                href="./renshuu-n3/"
-                className="rounded-md px-2.5 py-1 font-medium text-amber-800 transition-colors hover:bg-amber-100/70 dark:text-amber-300 dark:hover:bg-amber-950/50"
-              >
-                Renshuu N3 ↗
-              </a>
-            </nav>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5">
+          <div className="flex min-w-0 items-center gap-2 text-sm">
+            {activeWork ? (
+              <>
+                <a
+                  href="./"
+                  onClick={(event) => {
+                    if (
+                      !event.metaKey &&
+                      !event.ctrlKey &&
+                      !event.shiftKey &&
+                      !event.altKey &&
+                      event.button === 0
+                    ) {
+                      event.preventDefault()
+                      navigateToWork(null)
+                    }
+                  }}
+                  className="shrink-0 rounded-md px-2 py-1 font-medium text-stone-600 transition-colors hover:bg-stone-200/70 hover:text-stone-950 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-50"
+                >
+                  ← 書棚
+                </a>
+                <span aria-hidden="true" className="text-stone-300 dark:text-stone-700">
+                  /
+                </span>
+                <span className="truncate font-semibold text-stone-950 dark:text-stone-50">
+                  {activeWork.title}
+                </span>
+              </>
+            ) : (
+              <span className="font-bold tracking-wide text-stone-950 dark:text-stone-50">
+                日本語書棚
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <div className="flex items-center gap-1.5">
-              <span className="hidden text-[11px] font-medium text-stone-500 sm:inline dark:text-stone-400">
-                ルビ
-              </span>
-              <div
-                role="group"
-                aria-label="Furigana mode"
-                className="flex overflow-hidden rounded-md border border-stone-300 bg-white dark:border-stone-700 dark:bg-stone-900"
-              >
-                {FURIGANA_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-label={option.ariaLabel}
-                    aria-pressed={preferences.furiganaMode === option.value}
-                    onClick={() => setFuriganaMode(option.value)}
-                    className={`px-2 py-1 font-medium transition-colors ${
-                      preferences.furiganaMode === option.value
-                        ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                        : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800'
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            {activeWork && (
+              <>
+                <div className="flex items-center gap-1.5">
+                  <span className="hidden text-[11px] font-medium text-stone-500 md:inline dark:text-stone-400">
+                    ルビ
+                  </span>
+                  <SegmentedControl
+                    value={preferences.furiganaMode}
+                    options={FURIGANA_OPTIONS}
+                    onChange={setFuriganaMode}
+                    ariaLabel="ルビ表示"
+                  />
+                </div>
 
-            <div className="flex items-center gap-1.5">
-              <span className="hidden text-[11px] font-medium text-stone-500 sm:inline dark:text-stone-400">
-                意味
-              </span>
-              <div
-                role="group"
-                aria-label="Recall mode"
-                className="flex overflow-hidden rounded-md border border-stone-300 bg-white dark:border-stone-700 dark:bg-stone-900"
-              >
-                {RECALL_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={preferences.recallMode === option.value}
-                    onClick={() => setRecallMode(option.value)}
-                    className={`px-2 py-1 font-medium transition-colors ${
-                      preferences.recallMode === option.value
-                        ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                        : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800'
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+                {hasRecall && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="hidden text-[11px] font-medium text-stone-500 md:inline dark:text-stone-400">
+                      意味
+                    </span>
+                    <SegmentedControl
+                      value={preferences.recallMode}
+                      options={RECALL_OPTIONS}
+                      onChange={setRecallMode}
+                      ariaLabel="意味の表示"
+                    />
+                  </div>
+                )}
 
-            <div
-              role="group"
-              aria-label="Font size"
-              className="flex overflow-hidden rounded-md border border-stone-300 bg-white dark:border-stone-700 dark:bg-stone-900"
-            >
-              {FONT_SIZE_OPTIONS.map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => setFontSize(size)}
-                  aria-pressed={preferences.fontSize === size}
-                  className={`px-2 py-1 uppercase transition-colors ${
-                    preferences.fontSize === size
-                      ? 'bg-stone-200 font-semibold text-stone-950 dark:bg-stone-800 dark:text-stone-50'
-                      : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800'
-                  }`}
-                >
-                  {size}
-                </button>
-              ))}
-            </div>
+                <SegmentedControl
+                  value={preferences.fontSize}
+                  options={FONT_SIZE_OPTIONS}
+                  onChange={setFontSize}
+                  ariaLabel="文字サイズ"
+                />
+              </>
+            )}
 
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label="Toggle color theme"
+              aria-label="テーマ切替"
               className="rounded-md border border-stone-300 bg-white px-2.5 py-1 font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
             >
-              {preferences.theme === 'light' ? 'Dark' : 'Light'}
+              {preferences.theme === 'light' ? 'ダーク' : 'ライト'}
             </button>
           </div>
         </div>
       </header>
 
-      {section === 'guide' && <GuideReaderView guide={activeGuide} />}
-      {section === 'mh2ndg' && <Mh2ndgView />}
-      {section === 'curriculum' && <CurriculumView />}
+      {ActiveWorkComponent && activeWork ? (
+        <React.Suspense fallback={<WorkLoadingFallback />}>
+          <ActiveWorkComponent key={activeWork.id} onRecallAvailabilityChange={setHasRecall} />
+        </React.Suspense>
+      ) : (
+        <LibraryShelfView onSelectWork={(workId) => navigateToWork(workId)} />
+      )}
     </div>
   )
 }

@@ -1,19 +1,125 @@
-import namiyaGuideMarkdown from '../../../library/namiya_n2_reading_guide.md?raw'
+import * as React from 'react'
 
-export interface GuideEntry {
-  id: string
-  title: string
-  subtitle: string
-  level: string
-  markdown: string
+export type WorkCategory = 'book' | 'game' | 'curriculum'
+
+export const WORK_CATEGORIES: readonly WorkCategory[] = ['book', 'game', 'curriculum']
+
+export const WORK_CATEGORY_LABELS: Readonly<Record<WorkCategory, string>> = {
+  book: '書籍・読書ガイド',
+  game: 'ゲーム',
+  curriculum: 'カリキュラム',
 }
 
-export const GUIDES: readonly GuideEntry[] = [
+export interface WorkViewProps {
+  readonly onRecallAvailabilityChange: (available: boolean) => void
+}
+
+export interface GuideEntry {
+  readonly id: string
+  readonly title: string
+  readonly subtitle: string
+  readonly level: string
+  readonly markdown: string
+}
+
+export interface WorkDefinition {
+  readonly id: string
+  readonly category: WorkCategory
+  readonly title: string
+  readonly subtitle: string
+  readonly level: string
+  readonly meta: string
+  readonly defaultRecallAvailable: boolean
+  readonly component: React.LazyExoticComponent<React.ComponentType<WorkViewProps>>
+}
+
+function createLazyGuideWork(
+  meta: Omit<GuideEntry, 'markdown'>,
+  loadMarkdown: () => Promise<{ default: string }>,
+): React.LazyExoticComponent<React.ComponentType<WorkViewProps>> {
+  return React.lazy(async () => {
+    const [{ GuideReaderView }, markdownModule] = await Promise.all([
+      import('./GuideReaderView'),
+      loadMarkdown(),
+    ])
+    const guide: GuideEntry = { ...meta, markdown: markdownModule.default }
+    const BoundGuideView: React.ComponentType<WorkViewProps> = (props) =>
+      React.createElement(GuideReaderView, { guide, ...props })
+    return { default: BoundGuideView }
+  })
+}
+
+const LazyMh2ndgView = React.lazy(async () => {
+  const { Mh2ndgView } = await import('./Mh2ndgView')
+  return { default: Mh2ndgView }
+})
+
+const LazyCurriculumView = React.lazy(async () => {
+  const { CurriculumView } = await import('./CurriculumView')
+  return { default: CurriculumView }
+})
+
+export const WORKS: readonly WorkDefinition[] = [
   {
     id: 'namiya-n2',
+    category: 'book',
     title: 'ナミヤ雑貨店の奇蹟',
-    subtitle: 'N2 読書手引き・語彙・人物相関総覧',
+    subtitle: '読書手引き・語彙・人物相関総覧',
     level: 'JLPT N2',
-    markdown: namiyaGuideMarkdown,
+    meta: '全5章・重要語彙カード',
+    defaultRecallAvailable: false,
+    component: createLazyGuideWork(
+      {
+        id: 'namiya-n2',
+        title: 'ナミヤ雑貨店の奇蹟',
+        subtitle: '読書手引き・語彙・人物相関総覧',
+        level: 'JLPT N2',
+      },
+      () => import('../../../library/namiya_n2_reading_guide.md?raw'),
+    ),
+  },
+  {
+    id: 'mh2ndg',
+    category: 'game',
+    title: 'モンスターハンターポータブル 2nd G',
+    subtitle: 'ポッケ村・狩猟システム読解ガイド＆語彙辞書',
+    level: 'N3–N1',
+    meta: '全10章・ポップアップ辞書',
+    defaultRecallAvailable: true,
+    component: LazyMh2ndgView,
+  },
+  {
+    id: 'n3-grammar',
+    category: 'curriculum',
+    title: 'JLPT N3 文法',
+    subtitle: '単元別レッスン・確認クイズ・類義表現マトリクス',
+    level: 'JLPT N3',
+    meta: '全12単元・類義表現12表',
+    defaultRecallAvailable: true,
+    component: LazyCurriculumView,
   },
 ]
+
+const WORKS_BY_ID = new Map<string, WorkDefinition>(WORKS.map((work) => [work.id, work]))
+
+const LEGACY_VIEW_TO_WORK_ID: Readonly<Record<string, string>> = {
+  guide: 'namiya-n2',
+  mh2ndg: 'mh2ndg',
+  curriculum: 'n3-grammar',
+}
+
+export function resolveWorkFromSearch(search: string): WorkDefinition | undefined {
+  const params = new URLSearchParams(search)
+  const workId = params.get('work')
+  if (workId) {
+    return WORKS_BY_ID.get(workId)
+  }
+  const legacyView = params.get('view')
+  if (legacyView) {
+    const mappedId = LEGACY_VIEW_TO_WORK_ID[legacyView]
+    if (mappedId) {
+      return WORKS_BY_ID.get(mappedId)
+    }
+  }
+  return undefined
+}

@@ -7,17 +7,38 @@ import {
   useReader,
 } from '@jp/reader'
 import type { InlineNode, TokenNode } from '@jp/reader'
+import type { WorkViewProps } from './catalog'
+import { InlineText } from './components/InlineText'
+import { PrevNextNav } from './components/PrevNextNav'
+import { SearchInput } from './components/SearchInput'
+import { SegmentedControl } from './components/SegmentedControl'
+import type { SegmentedOption } from './components/SegmentedControl'
+import { SidebarLayout } from './components/SidebarLayout'
 import { contentData } from './content/mh2ndg'
 import type { VocabItem } from './content/mh2ndg/types'
-import { useSearchShortcut } from './useSearchShortcut'
 
 type Mh2ndgMode = 'chapters' | 'vocab'
 
+const ALL_LEVEL_KEY = 'ALL'
+
+const LEVEL_LABELS: Readonly<Record<string, string>> = {
+  [ALL_LEVEL_KEY]: 'すべて',
+  'Game Term': 'ゲーム用語',
+  'Idiom / N1': 'N1 慣用句',
+  'Idiom / N2': 'N2 慣用句',
+  'N1 Grammar': 'N1 文法',
+  'N2 Grammar': 'N2 文法',
+  'N3 Grammar': 'N3 文法',
+}
+
+function formatLevelLabel(level: string): string {
+  return LEVEL_LABELS[level] ?? level
+}
+
 function VocabExample({ example }: { example: string }) {
-  const nodes = React.useMemo(() => parseInline(example), [example])
   return (
     <p className="mt-3 rounded-lg bg-stone-50 p-2.5 text-xs leading-relaxed text-stone-700 dark:bg-stone-950/70 dark:text-stone-300">
-      <InlineRenderer nodes={nodes} />
+      <InlineText text={example} />
     </p>
   )
 }
@@ -39,14 +60,14 @@ function DictionaryPopoverCard({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dictionary popover"
+            aria-label="辞書ポップアップを閉じる"
             className="flex h-8 w-8 items-center justify-center rounded-md text-xs text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
           >
             ✕
           </button>
         </div>
         <p className="text-xs text-stone-500 dark:text-stone-400">
-          Grammar or expression note in context.
+          文脈に応じた文法・表現の注釈です。
         </p>
       </div>
     )
@@ -57,7 +78,7 @@ function DictionaryPopoverCard({
       <div className="flex items-start justify-between gap-2">
         <div>
           <span className="inline-block rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300">
-            {item.level}
+            {formatLevelLabel(item.level)}
           </span>
           <h3 className="mt-1.5 text-lg font-bold text-stone-950 dark:text-stone-50">
             {item.kanji}
@@ -69,7 +90,7 @@ function DictionaryPopoverCard({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close dictionary popover"
+          aria-label="辞書ポップアップを閉じる"
           className="flex h-8 w-8 items-center justify-center rounded-md text-xs text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
         >
           ✕
@@ -83,15 +104,18 @@ function DictionaryPopoverCard({
   )
 }
 
-export function Mh2ndgView() {
+export function Mh2ndgView({ onRecallAvailabilityChange }: WorkViewProps) {
   const {
     preferences: { fontSize },
   } = useReader()
   const [mode, setMode] = React.useState<Mh2ndgMode>('chapters')
   const [chapterId, setChapterId] = React.useState<string>(contentData.chapters[0]!.id)
   const [query, setQuery] = React.useState('')
-  const [levelFilter, setLevelFilter] = React.useState<string>('ALL')
-  const searchInputRef = React.useRef<HTMLInputElement | null>(null)
+  const [levelFilter, setLevelFilter] = React.useState<string>(ALL_LEVEL_KEY)
+
+  React.useEffect(() => {
+    onRecallAvailabilityChange(true)
+  }, [onRecallAvailabilityChange])
 
   const chapters = contentData.chapters
   const activeIndex = Math.max(
@@ -100,19 +124,16 @@ export function Mh2ndgView() {
   )
   const activeChapter = chapters[activeIndex] ?? chapters[0]!
 
-  const vocabItems = React.useMemo(
-    () => Object.values(contentData.vocabDict),
-    [],
-  )
+  const vocabItems = React.useMemo(() => Object.values(contentData.vocabDict), [])
   const levels = React.useMemo(
-    () => ['ALL', ...Array.from(new Set(vocabItems.map((item) => item.level)))],
+    () => [ALL_LEVEL_KEY, ...Array.from(new Set(vocabItems.map((item) => item.level)))],
     [vocabItems],
   )
 
   const filteredVocab = React.useMemo(() => {
     const trimmed = query.trim().toLowerCase()
     return vocabItems.filter((item) => {
-      if (levelFilter !== 'ALL' && item.level !== levelFilter) {
+      if (levelFilter !== ALL_LEVEL_KEY && item.level !== levelFilter) {
         return false
       }
       if (!trimmed) {
@@ -174,196 +195,201 @@ export function Mh2ndgView() {
     window.scrollTo({ top: 0 })
   }, [])
 
-  useSearchShortcut(searchInputRef, {
-    enabled: mode === 'vocab',
-    onEscape: () => setQuery(''),
-  })
+  const selectMode = React.useCallback((nextMode: Mh2ndgMode) => {
+    setMode(nextMode)
+    window.scrollTo({ top: 0 })
+  }, [])
+
+  const modeOptions = React.useMemo<readonly SegmentedOption<Mh2ndgMode>[]>(
+    () => [
+      { value: 'chapters', label: `本文 (${chapters.length}章)` },
+      { value: 'vocab', label: `語彙 (${vocabItems.length})` },
+    ],
+    [chapters.length, vocabItems.length],
+  )
 
   const prevChapter = activeIndex > 0 ? chapters[activeIndex - 1] : undefined
   const nextChapter = activeIndex < chapters.length - 1 ? chapters[activeIndex + 1] : undefined
 
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4 dark:border-stone-800">
-        <div>
-          <span className="text-xs font-semibold tracking-wider text-stone-500 uppercase dark:text-stone-400">
-            MHP2G · Game Reading Guide
+  const sidebarHeader = (
+    <div className="space-y-3">
+      <div className="rounded-xl border border-stone-200 bg-white p-3.5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+        <div className="flex items-center justify-between gap-2">
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+            ゲーム読解ガイド
           </span>
-          <h1 className="mt-0.5 text-xl font-bold text-stone-950 dark:text-stone-50">
-            モンスターハンターポータブル 2nd G
-          </h1>
+          <span className="text-[11px] text-stone-500 dark:text-stone-400">
+            語彙 {vocabItems.length} 語
+          </span>
         </div>
-
-        <div
-          role="tablist"
-          aria-label="MH2ndG view mode"
-          className="inline-flex rounded-lg border border-stone-200 bg-white p-1 text-xs dark:border-stone-800 dark:bg-stone-900"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'chapters'}
-            onClick={() => {
-              setMode('chapters')
-              window.scrollTo({ top: 0 })
-            }}
-            className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
-              mode === 'chapters'
-                ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800'
-            }`}
-          >
-            本文 ({chapters.length}章)
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'vocab'}
-            onClick={() => {
-              setMode('vocab')
-              window.scrollTo({ top: 0 })
-            }}
-            className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
-              mode === 'vocab'
-                ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800'
-            }`}
-          >
-            語彙 ({vocabItems.length})
-          </button>
-        </div>
+        <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+          下線付きの語をタップすると辞書が表示されます。
+        </p>
+        <SegmentedControl
+          value={mode}
+          options={modeOptions}
+          onChange={selectMode}
+          ariaLabel="表示モード切替"
+          variant="panel"
+          className="mt-3"
+        />
       </div>
 
-      {mode === 'chapters' ? (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
-          <aside className="space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
-            <nav aria-label="MH2ndG chapters" className="space-y-1 border-l border-stone-200 pl-3 text-sm dark:border-stone-800">
-              {chapters.map((chapter) => (
-                <button
-                  key={chapter.id}
-                  type="button"
-                  onClick={() => selectChapter(chapter.id)}
-                  className={`block w-full truncate rounded px-2 py-1 text-left transition-colors ${
-                    chapter.id === activeChapter.id
-                      ? 'bg-stone-200 font-semibold text-stone-950 dark:bg-stone-800 dark:text-stone-50'
-                      : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
-                  }`}
-                >
-                  {chapter.title}
-                </button>
-              ))}
-            </nav>
-          </aside>
-
-          <main className={`min-w-0 max-w-3xl space-y-6 ${READER_FONT_SIZE_CLASSES[fontSize]}`}>
-            <header className="border-b border-stone-200 pb-4 dark:border-stone-800">
-              <h2 className="text-2xl font-bold text-stone-950 dark:text-stone-50">
-                {activeChapter.title}
-              </h2>
-              <p className="mt-1 text-sm font-medium text-stone-500 dark:text-stone-400">
-                {activeChapter.englishTitle}
-              </p>
-              <p className="mt-3 rounded-lg border-l-3 border-amber-500/70 bg-amber-50/50 py-2 pr-3 pl-3.5 text-sm leading-relaxed text-stone-700 dark:border-amber-400/60 dark:bg-amber-950/20 dark:text-stone-300">
-                {activeChapter.contextSummary}
-              </p>
-            </header>
-
-            <div className="space-y-5 text-stone-800 dark:text-stone-200">
-              {parsedParagraphs.map((paragraph) => (
-                <p key={paragraph.id}>
-                  <InlineRenderer
-                    nodes={paragraph.nodes}
-                    resolveTokenDisplay={resolveTokenDisplay}
-                    renderTokenPopover={renderTokenPopover}
-                  />
-                </p>
-              ))}
-            </div>
-
-            <footer className="flex items-center justify-between border-t border-stone-200 pt-5 text-sm dark:border-stone-800">
-              {prevChapter ? (
-                <button
-                  type="button"
-                  onClick={() => selectChapter(prevChapter.id)}
-                  className="rounded-md border border-stone-300 px-3 py-1.5 font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-900"
-                >
-                  ← {prevChapter.title}
-                </button>
-              ) : (
-                <span />
-              )}
-              {nextChapter && (
-                <button
-                  type="button"
-                  onClick={() => selectChapter(nextChapter.id)}
-                  className="rounded-md border border-stone-300 px-3 py-1.5 font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-900"
-                >
-                  {nextChapter.title} →
-                </button>
-              )}
-            </footer>
-          </main>
-        </div>
-      ) : (
-        <section className="space-y-5">
-          <div className="flex flex-wrap items-center gap-3">
-            <input
-              ref={searchInputRef}
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search MH2ndG vocab... (/)"
-              aria-label="Search MH2ndG vocabulary"
-              className="w-full max-w-sm rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-500 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
-            />
-            <div className="flex flex-wrap gap-1.5">
-              {levels.map((level) => (
-                <button
-                  key={level}
-                  type="button"
-                  onClick={() => setLevelFilter(level)}
-                  className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                    levelFilter === level
-                      ? 'border-stone-900 bg-stone-900 text-stone-50 dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
-                      : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800'
-                  }`}
-                >
-                  {level}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredVocab.map((item) => (
-              <article
-                key={item.id}
-                className="flex flex-col justify-between rounded-xl border border-stone-200/90 bg-white p-4 shadow-xs dark:border-stone-800 dark:bg-stone-900/90"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-base font-bold text-stone-950 dark:text-stone-50">
-                        {item.kanji}
-                      </h3>
-                      {item.kana !== item.kanji && (
-                        <p className="text-xs text-stone-500 dark:text-stone-400">{item.kana}</p>
-                      )}
-                    </div>
-                    <span className="shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300">
-                      {item.level}
-                    </span>
-                  </div>
-                  <p className="mt-2.5 text-sm text-stone-800 dark:text-stone-200">
-                    <RecallText>{item.meaning}</RecallText>
-                  </p>
-                </div>
-                <VocabExample example={item.example} />
-              </article>
-            ))}
-          </div>
-        </section>
+      {mode === 'vocab' && (
+        <SearchInput
+          value={query}
+          onChange={setQuery}
+          placeholder="語彙・読み・意味・例文を検索 (/)"
+          ariaLabel="語彙を検索"
+        />
       )}
     </div>
+  )
+
+  const sidebarNav =
+    mode === 'chapters' ? (
+      <nav
+        aria-label="章一覧"
+        className="space-y-1 border-l border-stone-200 pl-3 text-sm dark:border-stone-800"
+      >
+        {chapters.map((chapter) => {
+          const isActive = chapter.id === activeChapter.id
+          return (
+            <button
+              key={chapter.id}
+              type="button"
+              onClick={() => selectChapter(chapter.id)}
+              aria-current={isActive ? 'page' : undefined}
+              className={`block w-full truncate rounded-md px-2 py-1 text-left transition-colors ${
+                isActive
+                  ? 'bg-amber-50 font-semibold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200'
+                  : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
+              }`}
+            >
+              {chapter.title}
+            </button>
+          )
+        })}
+      </nav>
+    ) : (
+      <div className="space-y-1.5">
+        <span className="block text-[11px] font-semibold tracking-wider text-stone-500 dark:text-stone-400">
+          レベル別
+        </span>
+        {levels.map((level) => {
+          const isActive = levelFilter === level
+          return (
+            <button
+              key={level}
+              type="button"
+              onClick={() => setLevelFilter(level)}
+              aria-current={isActive ? 'page' : undefined}
+              className={`block w-full truncate rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+                isActive
+                  ? 'bg-amber-50 font-semibold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200'
+                  : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
+              }`}
+            >
+              {formatLevelLabel(level)}
+            </button>
+          )
+        })}
+      </div>
+    )
+
+  return (
+    <SidebarLayout
+      sidebarHeader={sidebarHeader}
+      sidebarNav={sidebarNav}
+      mobileNavLabel={mode === 'chapters' ? '章を選ぶ' : 'レベルで絞り込む'}
+    >
+      {mode === 'chapters' ? (
+        <main className={`min-w-0 max-w-3xl space-y-6 ${READER_FONT_SIZE_CLASSES[fontSize]}`}>
+          <header className="border-b border-stone-200 pb-4 dark:border-stone-800">
+            <h1 className="text-2xl font-bold text-stone-950 dark:text-stone-50">
+              {activeChapter.title}
+            </h1>
+            <p className="mt-1 text-sm font-medium text-stone-500 dark:text-stone-400">
+              {activeChapter.englishTitle}
+            </p>
+            <p className="mt-3 rounded-r-lg border-l-3 border-amber-500/70 bg-amber-50/50 py-2 pr-3 pl-3.5 text-sm leading-relaxed text-stone-700 dark:border-amber-400/60 dark:bg-amber-950/20 dark:text-stone-300">
+              {activeChapter.contextSummary}
+            </p>
+          </header>
+
+          <div className="space-y-5 text-stone-800 dark:text-stone-200">
+            {parsedParagraphs.map((paragraph) => (
+              <p key={paragraph.id}>
+                <InlineRenderer
+                  nodes={paragraph.nodes}
+                  resolveTokenDisplay={resolveTokenDisplay}
+                  renderTokenPopover={renderTokenPopover}
+                />
+              </p>
+            ))}
+          </div>
+
+          <PrevNextNav
+            {...(prevChapter
+              ? { prev: { label: prevChapter.title, onClick: () => selectChapter(prevChapter.id) } }
+              : {})}
+            {...(nextChapter
+              ? { next: { label: nextChapter.title, onClick: () => selectChapter(nextChapter.id) } }
+              : {})}
+          />
+        </main>
+      ) : (
+        <main className="space-y-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-200 pb-4 dark:border-stone-800">
+            <div>
+              <h1 className="text-xl font-bold text-stone-950 dark:text-stone-50">
+                収録語彙・用語一覧
+              </h1>
+              <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                上部の「意味：隠す」を使うと英語訳を伏せて確認できます。
+              </p>
+            </div>
+            <span className="text-xs font-medium text-stone-500 dark:text-stone-400">
+              {filteredVocab.length} / {vocabItems.length} 語
+            </span>
+          </div>
+
+          {filteredVocab.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-stone-300 p-8 text-center text-sm text-stone-500 dark:border-stone-700 dark:text-stone-400">
+              検索条件に一致する語彙がありません。
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {filteredVocab.map((item) => (
+                <article
+                  key={item.id}
+                  className="flex flex-col justify-between rounded-xl border border-stone-200/90 bg-white p-4 shadow-xs dark:border-stone-800 dark:bg-stone-900/90"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="text-base font-bold text-stone-950 dark:text-stone-50">
+                          {item.kanji}
+                        </h2>
+                        {item.kana !== item.kanji && (
+                          <p className="text-xs text-stone-500 dark:text-stone-400">{item.kana}</p>
+                        )}
+                      </div>
+                      <span className="shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300">
+                        {formatLevelLabel(item.level)}
+                      </span>
+                    </div>
+                    <p className="mt-2.5 text-sm text-stone-800 dark:text-stone-200">
+                      <RecallText>{item.meaning}</RecallText>
+                    </p>
+                  </div>
+                  <VocabExample example={item.example} />
+                </article>
+              ))}
+            </div>
+          )}
+        </main>
+      )}
+    </SidebarLayout>
   )
 }

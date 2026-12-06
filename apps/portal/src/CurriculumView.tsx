@@ -1,38 +1,69 @@
 import * as React from 'react'
-import {
-  InlineRenderer,
-  READER_FONT_SIZE_CLASSES,
-  RecallText,
-  parseInline,
-  useReader,
-} from '@jp/reader'
+import { READER_FONT_SIZE_CLASSES, RecallText, useReader } from '@jp/reader'
+import type { WorkViewProps } from './catalog'
+import { InlineText } from './components/InlineText'
+import { PrevNextNav } from './components/PrevNextNav'
+import { SearchInput } from './components/SearchInput'
+import { SegmentedControl } from './components/SegmentedControl'
+import type { SegmentedOption } from './components/SegmentedControl'
+import { SidebarLayout } from './components/SidebarLayout'
 import { CURRICULUM_UNITS, SYNONYM_MATRICES } from './curriculum'
 import type { CurriculumLesson, QuizQuestion, SynonymMatrix } from './curriculum'
-import { useSearchShortcut } from './useSearchShortcut'
 
-function RubyTextLine({
-  text,
-  disableRubyFocus = false,
-}: {
-  text: string
-  disableRubyFocus?: boolean
-}) {
-  const nodes = React.useMemo(() => parseInline(text), [text])
-  return <InlineRenderer nodes={nodes} disableRubyFocus={disableRubyFocus} />
+const QUESTION_TYPE_LABELS: Readonly<Record<string, string>> = {
+  fill_blank: '空欄補充',
+  attachment_trap: '接続の注意点',
+  nuance_choice: 'ニュアンス選択',
+  star_order: '語順整序',
+  context_match: '文脈判断',
 }
 
-function LessonQuiz({ questions }: { questions: readonly QuizQuestion[] }) {
+function formatQuestionType(type: string): string {
+  return QUESTION_TYPE_LABELS[type] ?? '確認問題'
+}
+
+function LessonQuiz({
+  lessonId,
+  questions,
+}: {
+  lessonId: string
+  questions: readonly QuizQuestion[]
+}) {
   const [selected, setSelected] = React.useState<Record<string, number>>({})
+
+  React.useEffect(() => {
+    setSelected({})
+  }, [lessonId])
 
   if (questions.length === 0) {
     return null
   }
 
+  const answeredCount = questions.filter((q) => selected[q.question_id] !== undefined).length
+  const correctCount = questions.filter(
+    (q) => selected[q.question_id] === q.correct_index,
+  ).length
+
   return (
     <section className="mt-8 space-y-4 border-t border-stone-200 pt-6 dark:border-stone-800">
-      <h4 className="text-base font-semibold text-stone-900 dark:text-stone-100">
-        確認クイズ
-      </h4>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">確認クイズ</h2>
+        {answeredCount > 0 && (
+          <div className="flex items-center gap-3 text-xs">
+            <span className="font-medium text-stone-600 dark:text-stone-400">
+              {correctCount} / {answeredCount} 正解
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelected({})}
+              className="rounded border border-stone-200 px-2 py-0.5 text-stone-600 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+            >
+              やり直す
+            </button>
+          </div>
+        )}
+      </div>
+
       {questions.map((question, qIndex) => {
         const picked = selected[question.question_id]
         const answered = picked !== undefined
@@ -41,20 +72,28 @@ function LessonQuiz({ questions }: { questions: readonly QuizQuestion[] }) {
         return (
           <div
             key={question.question_id}
-            className="rounded-lg border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900"
+            className="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900"
           >
             <div className="mb-1 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
-              <span>Q{qIndex + 1} · {question.question_type}</span>
+              <span>
+                問{qIndex + 1}・{formatQuestionType(question.question_type)}
+              </span>
               {answered && (
-                <span className={isCorrect ? 'font-semibold text-emerald-600 dark:text-emerald-400' : 'font-semibold text-rose-600 dark:text-rose-400'}>
+                <span
+                  className={
+                    isCorrect
+                      ? 'font-semibold text-emerald-600 dark:text-emerald-400'
+                      : 'font-semibold text-rose-600 dark:text-rose-400'
+                  }
+                >
                   {isCorrect ? '正解' : '不正解'}
                 </span>
               )}
             </div>
             <p className="font-medium text-stone-950 dark:text-stone-50">
-              <RubyTextLine text={question.prompt_ja_ruby} />
+              <InlineText text={question.prompt_ja_ruby} />
             </p>
-            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+            <p className="mt-1 text-[0.8em] text-stone-500 dark:text-stone-400">
               <RecallText>{question.context_en}</RecallText>
             </p>
 
@@ -79,17 +118,17 @@ function LessonQuiz({ questions }: { questions: readonly QuizQuestion[] }) {
                     onClick={() =>
                       setSelected((prev) => ({ ...prev, [question.question_id]: cIndex }))
                     }
-                    className={`rounded-md border px-3 py-2 text-left text-sm transition-colors ${buttonClass}`}
+                    className={`rounded-md border px-3 py-2 text-left text-[0.9em] transition-colors ${buttonClass}`}
                   >
-                    <RubyTextLine text={choice} disableRubyFocus />
+                    <InlineText text={choice} disableRubyFocus />
                   </button>
                 )
               })}
             </div>
 
             {answered && (
-              <p className="mt-3 rounded-md bg-stone-50 p-3 text-xs leading-relaxed text-stone-700 dark:bg-stone-950 dark:text-stone-300">
-                <RubyTextLine text={question.explanation} />
+              <p className="mt-3 rounded-md bg-stone-50 p-3 text-[0.82em] leading-relaxed text-stone-700 dark:bg-stone-950 dark:text-stone-300">
+                <InlineText text={question.explanation} />
               </p>
             )}
           </div>
@@ -101,67 +140,79 @@ function LessonQuiz({ questions }: { questions: readonly QuizQuestion[] }) {
 
 function LessonView({
   lesson,
+  prevLabel,
+  nextLabel,
   onPrev,
   onNext,
 }: {
   lesson: CurriculumLesson
+  prevLabel?: string
+  nextLabel?: string
   onPrev?: () => void
   onNext?: () => void
 }) {
   return (
     <div className="space-y-6">
       <div className="border-b border-stone-200 pb-4 dark:border-stone-800">
-        <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-          Lesson {lesson.lesson_number} · {lesson.lesson_id}
+        <span className="text-xs font-semibold tracking-wider text-stone-500 dark:text-stone-400">
+          第{lesson.lesson_number}課・{lesson.lesson_id}
         </span>
-        <h2 className="mt-1 text-2xl font-bold text-stone-950 dark:text-stone-50">
+        <h1 className="mt-1 text-2xl font-bold text-stone-950 dark:text-stone-50">
           {lesson.renshuu_title}
-        </h2>
+        </h1>
         <p className="mt-2 text-stone-700 dark:text-stone-300">
-          <RubyTextLine text={lesson.summary} />
+          <InlineText text={lesson.summary} />
         </p>
         {lesson.study_tip && (
-          <blockquote className="mt-3 border-l-2 border-stone-300 pl-3 text-sm text-stone-600 dark:border-stone-700 dark:text-stone-400">
-            <RubyTextLine text={lesson.study_tip} />
+          <blockquote className="mt-3 rounded-r-lg border-l-3 border-amber-500/70 bg-amber-50/50 py-2 pr-3 pl-3.5 text-[0.9em] text-stone-700 dark:border-amber-500/50 dark:bg-amber-950/20 dark:text-stone-300">
+            <InlineText text={lesson.study_tip} />
           </blockquote>
         )}
       </div>
 
-      <div className="space-y-8">
+      <div className="space-y-6">
         {lesson.grammar_points.map((gp) => (
           <section
             key={gp.id}
-            className="rounded-lg border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+            className="rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-xl font-bold text-stone-950 dark:text-stone-50">
-                <RubyTextLine text={gp.pattern_ruby} />
-              </h3>
-              <span className="rounded bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300">
+              <h2 className="text-xl font-bold text-stone-950 dark:text-stone-50">
+                <InlineText text={gp.pattern_ruby} />
+              </h2>
+              <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300">
                 {gp.register}
               </span>
             </div>
-            <p className="mt-1 text-sm font-medium text-stone-700 dark:text-stone-300">
+            <p className="mt-1 text-[0.92em] font-medium text-stone-700 dark:text-stone-300">
               <RecallText>{gp.meaning_en}</RecallText>
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
-              <RubyTextLine text={gp.mental_model} />
+            <p className="mt-3 text-[0.9em] leading-relaxed text-stone-700 dark:text-stone-300">
+              <InlineText text={gp.mental_model} />
             </p>
 
             {gp.formation.length > 0 && (
-              <div className="mt-4 overflow-x-auto rounded border border-stone-200 dark:border-stone-800">
-                <table className="w-full border-collapse text-left text-xs">
+              <div className="mt-4 overflow-x-auto rounded-lg border border-stone-200 dark:border-stone-800">
+                <table className="w-full border-collapse text-left text-[0.82em]">
                   <thead className="bg-stone-100 text-stone-900 dark:bg-stone-800 dark:text-stone-100">
                     <tr>
-                      <th scope="col" className="px-3 py-2 font-semibold">接続</th>
-                      <th scope="col" className="px-3 py-2 font-semibold">形</th>
+                      <th scope="col" className="px-3 py-2 font-semibold">
+                        接続
+                      </th>
+                      <th scope="col" className="px-3 py-2 font-semibold">
+                        形
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {gp.formation.map((rule, idx) => (
                       <tr key={idx} className="border-t border-stone-100 dark:border-stone-800">
-                        <td className="px-3 py-2 font-medium text-stone-700 dark:text-stone-300">{rule.pos}</td>
-                        <td className="px-3 py-2"><RubyTextLine text={rule.rule} /></td>
+                        <td className="px-3 py-2 font-medium text-stone-700 dark:text-stone-300">
+                          {rule.pos}
+                        </td>
+                        <td className="px-3 py-2">
+                          <InlineText text={rule.rule} />
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -172,11 +223,11 @@ function LessonView({
             {gp.examples.length > 0 && (
               <ul className="mt-4 space-y-2.5">
                 {gp.examples.map((ex, idx) => (
-                  <li key={idx} className="rounded-md bg-stone-50 p-3 dark:bg-stone-950">
+                  <li key={idx} className="rounded-lg bg-stone-50 p-3 dark:bg-stone-950">
                     <p className="font-medium text-stone-950 dark:text-stone-50">
-                      <RubyTextLine text={ex.ja_ruby} />
+                      <InlineText text={ex.ja_ruby} />
                     </p>
-                    <p className="mt-0.5 text-xs text-stone-600 dark:text-stone-400">
+                    <p className="mt-0.5 text-[0.82em] text-stone-600 dark:text-stone-400">
                       <RecallText>{ex.en}</RecallText>
                     </p>
                   </li>
@@ -185,10 +236,10 @@ function LessonView({
             )}
 
             {gp.pitfalls.length > 0 && (
-              <ul className="mt-4 list-disc space-y-1 pl-5 text-xs text-stone-600 dark:text-stone-400">
+              <ul className="mt-4 list-disc space-y-1 pl-5 text-[0.82em] text-stone-600 dark:text-stone-400">
                 {gp.pitfalls.map((pitfall, idx) => (
                   <li key={idx}>
-                    <RubyTextLine text={pitfall} />
+                    <InlineText text={pitfall} />
                   </li>
                 ))}
               </ul>
@@ -197,32 +248,12 @@ function LessonView({
         ))}
       </div>
 
-      <LessonQuiz questions={lesson.practice_quiz ?? []} />
+      <LessonQuiz lessonId={lesson.lesson_id} questions={lesson.practice_quiz ?? []} />
 
-      {(onPrev || onNext) && (
-        <div className="flex items-center justify-between border-t border-stone-200 pt-5 text-sm dark:border-stone-800">
-          {onPrev ? (
-            <button
-              type="button"
-              onClick={onPrev}
-              className="rounded-lg border border-stone-300 px-3.5 py-2 font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
-            >
-              ← 前のレッスン
-            </button>
-          ) : (
-            <span />
-          )}
-          {onNext && (
-            <button
-              type="button"
-              onClick={onNext}
-              className="rounded-lg border border-stone-300 px-3.5 py-2 font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
-            >
-              次のレッスン →
-            </button>
-          )}
-        </div>
-      )}
+      <PrevNextNav
+        {...(onPrev ? { prev: { label: prevLabel ?? '前のレッスン', onClick: onPrev } } : {})}
+        {...(onNext ? { next: { label: nextLabel ?? '次のレッスン', onClick: onNext } } : {})}
+      />
     </div>
   )
 }
@@ -231,23 +262,27 @@ function MatrixView({ matrix }: { matrix: SynonymMatrix }) {
   return (
     <div className="space-y-6">
       <div className="border-b border-stone-200 pb-4 dark:border-stone-800">
-        <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-          {matrix.matrix_id} · {matrix.theme}
+        <span className="text-xs font-semibold tracking-wider text-stone-500 dark:text-stone-400">
+          {matrix.matrix_id}・{matrix.theme}
         </span>
-        <h2 className="mt-1 text-2xl font-bold text-stone-950 dark:text-stone-50">
+        <h1 className="mt-1 text-2xl font-bold text-stone-950 dark:text-stone-50">
           {matrix.title}
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
-          <RubyTextLine text={matrix.decision_heuristic} />
+        </h1>
+        <p className="mt-2 text-[0.9em] leading-relaxed text-stone-700 dark:text-stone-300">
+          <InlineText text={matrix.decision_heuristic} />
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-stone-200 dark:border-stone-800">
-        <table className="w-full border-collapse text-left text-sm">
+      <div className="overflow-x-auto rounded-xl border border-stone-200 dark:border-stone-800">
+        <table className="w-full border-collapse text-left text-[0.88em]">
           <thead className="bg-stone-100 text-stone-900 dark:bg-stone-900 dark:text-stone-100">
             <tr>
               {matrix.columns.map((col, idx) => (
-                <th key={idx} scope="col" className="border-b border-stone-200 px-3 py-2 font-semibold dark:border-stone-800">
+                <th
+                  key={idx}
+                  scope="col"
+                  className="border-b border-stone-200 px-3 py-2 font-semibold dark:border-stone-800"
+                >
                   {col}
                 </th>
               ))}
@@ -255,10 +290,13 @@ function MatrixView({ matrix }: { matrix: SynonymMatrix }) {
           </thead>
           <tbody>
             {matrix.rows.map((row, rIdx) => (
-              <tr key={rIdx} className="border-b border-stone-100 last:border-b-0 dark:border-stone-800/70">
+              <tr
+                key={rIdx}
+                className="border-b border-stone-100 last:border-b-0 dark:border-stone-800/70"
+              >
                 {row.map((cell, cIdx) => (
                   <td key={cIdx} className="px-3 py-2 align-top">
-                    <RubyTextLine text={cell} />
+                    <InlineText text={cell} />
                   </td>
                 ))}
               </tr>
@@ -269,20 +307,23 @@ function MatrixView({ matrix }: { matrix: SynonymMatrix }) {
 
       {matrix.minimal_pair_test.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+          <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
             最小対テスト
-          </h3>
+          </h2>
           {matrix.minimal_pair_test.map((pair, idx) => (
-            <div key={idx} className="rounded-lg border border-stone-200 bg-white p-4 text-sm dark:border-stone-800 dark:bg-stone-900">
+            <div
+              key={idx}
+              className="rounded-xl border border-stone-200 bg-white p-4 text-[0.9em] dark:border-stone-800 dark:bg-stone-900"
+            >
               <p className="font-semibold text-stone-900 dark:text-stone-100">{pair.pair_title}</p>
               <p className="mt-2 text-emerald-700 dark:text-emerald-300">
-                ○ <RubyTextLine text={pair.sentence_valid} />
+                ○ <InlineText text={pair.sentence_valid} />
               </p>
               <p className="mt-1 text-rose-700 dark:text-rose-300">
-                <RubyTextLine text={pair.sentence_contrast} />
+                <InlineText text={pair.sentence_contrast} />
               </p>
-              <p className="mt-2 text-xs text-stone-600 dark:text-stone-400">
-                <RubyTextLine text={pair.explanation} />
+              <p className="mt-2 text-[0.85em] text-stone-600 dark:text-stone-400">
+                <InlineText text={pair.explanation} />
               </p>
             </div>
           ))}
@@ -292,28 +333,29 @@ function MatrixView({ matrix }: { matrix: SynonymMatrix }) {
   )
 }
 
-export function CurriculumView() {
+export function CurriculumView({ onRecallAvailabilityChange }: WorkViewProps) {
   const {
     preferences: { fontSize },
   } = useReader()
   const [mode, setMode] = React.useState<'units' | 'matrices'>('units')
-  const [unitNumber, setUnitNumber] = React.useState<number>(CURRICULUM_UNITS[0]?.unit_number ?? 1)
+  const [unitNumber, setUnitNumber] = React.useState<number>(
+    CURRICULUM_UNITS[0]?.unit_number ?? 1,
+  )
   const [lessonId, setLessonId] = React.useState<string>(
     CURRICULUM_UNITS[0]?.lessons[0]?.lesson_id ?? 'L01',
   )
   const [matrixId, setMatrixId] = React.useState<string>(SYNONYM_MATRICES[0]?.matrix_id ?? 'M01')
   const [searchQuery, setSearchQuery] = React.useState('')
-  const searchInputRef = React.useRef<HTMLInputElement>(null)
+
+  React.useEffect(() => {
+    onRecallAvailabilityChange(mode === 'units')
+  }, [mode, onRecallAvailabilityChange])
 
   const selectLesson = React.useCallback((nextUnitNumber: number, nextLessonId: string) => {
     setUnitNumber(nextUnitNumber)
     setLessonId(nextLessonId)
     window.scrollTo({ top: 0 })
   }, [])
-
-  useSearchShortcut(searchInputRef, {
-    onEscape: () => setSearchQuery(''),
-  })
 
   const allLessons = React.useMemo(
     () =>
@@ -330,13 +372,13 @@ export function CurriculumView() {
   const activeMatrix =
     SYNONYM_MATRICES.find((m) => m.matrix_id === matrixId) ?? SYNONYM_MATRICES[0]!
 
-  const activeFlatIndex = allLessons.findIndex(
+  const activeGlobalIndex = allLessons.findIndex(
     (entry) => entry.lesson.lesson_id === activeLesson.lesson_id,
   )
-  const prevEntry = activeFlatIndex > 0 ? allLessons[activeFlatIndex - 1] : undefined
+  const prevEntry = activeGlobalIndex > 0 ? allLessons[activeGlobalIndex - 1] : undefined
   const nextEntry =
-    activeFlatIndex >= 0 && activeFlatIndex < allLessons.length - 1
-      ? allLessons[activeFlatIndex + 1]
+    activeGlobalIndex >= 0 && activeGlobalIndex < allLessons.length - 1
+      ? allLessons[activeGlobalIndex + 1]
       : undefined
 
   const normalizedQuery = searchQuery.trim().toLowerCase()
@@ -373,151 +415,176 @@ export function CurriculumView() {
     )
   }, [normalizedQuery])
 
-  return (
-    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-8 lg:grid-cols-[270px_minmax(0,1fr)]">
-      <aside className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-2">
-        <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-3.5 dark:border-amber-900/50 dark:bg-amber-950/25">
-          <p className="text-xs font-semibold text-amber-950 dark:text-amber-200">
-            Renshuu N3 完全版 (Subpage)
-          </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-amber-900/80 dark:text-amber-200/75">
-            ★習熟度トラッキング・相互リンク・キーボード検索を備えた元のフルアプリ。
-          </p>
-          <a
-            href="./renshuu-n3/"
-            className="mt-2.5 inline-flex items-center gap-1 rounded-md bg-amber-900 px-2.5 py-1 text-xs font-medium text-amber-50 transition-colors hover:bg-amber-800 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
-          >
-            完全版を開く →
-          </a>
-        </div>
+  const modeOptions = React.useMemo<readonly SegmentedOption<'units' | 'matrices'>[]>(
+    () => [
+      { value: 'units', label: `単元 (${CURRICULUM_UNITS.length})` },
+      { value: 'matrices', label: `類義表現 (${SYNONYM_MATRICES.length})` },
+    ],
+    [],
+  )
 
-        <div className="flex gap-1 rounded-lg border border-stone-200 bg-stone-100 p-1 text-xs dark:border-stone-800 dark:bg-stone-900">
-          <button
-            type="button"
-            onClick={() => setMode('units')}
-            className={`flex-1 rounded-md px-2 py-1.5 font-medium transition-colors ${
-              mode === 'units'
-                ? 'bg-white text-stone-950 shadow-xs dark:bg-stone-800 dark:text-stone-50'
-                : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200'
-            }`}
-          >
-            単元 ({CURRICULUM_UNITS.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('matrices')}
-            className={`flex-1 rounded-md px-2 py-1.5 font-medium transition-colors ${
-              mode === 'matrices'
-                ? 'bg-white text-stone-950 shadow-xs dark:bg-stone-800 dark:text-stone-50'
-                : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200'
-            }`}
-          >
-            類義表現 ({SYNONYM_MATRICES.length})
-          </button>
+  const sidebarHeader = (
+    <div className="space-y-3">
+      <div className="rounded-xl border border-stone-200 bg-white p-3.5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+        <div className="flex items-center justify-between gap-2">
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+            JLPT N3
+          </span>
+          <span className="text-[11px] text-stone-500 dark:text-stone-400">
+            全 {allLessons.length} 課
+          </span>
         </div>
-
-        <input
-          ref={searchInputRef}
-          type="search"
-          value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
-          placeholder="文法・意味・マトリクスを検索 (/)"
-          aria-label="Search N3 curriculum"
-          className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-900 placeholder:text-stone-400 focus:border-amber-500 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500"
+        <SegmentedControl
+          value={mode}
+          options={modeOptions}
+          onChange={(nextMode) => {
+            setMode(nextMode)
+            window.scrollTo({ top: 0 })
+          }}
+          ariaLabel="カリキュラム表示切替"
+          variant="panel"
+          className="mt-3"
         />
+      </div>
 
-        {mode === 'units' ? (
-          <div className="space-y-4">
-            {!normalizedQuery && (
-              <label className="block">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                  Unit
-                </span>
-                <select
-                  aria-label="Select unit"
-                  value={activeUnit.unit_number}
-                  onChange={(e) => {
-                    const nextNum = Number(e.target.value)
-                    const nextUnit = CURRICULUM_UNITS.find((u) => u.unit_number === nextNum)
-                    setUnitNumber(nextNum)
-                    if (nextUnit?.lessons[0]) {
-                      setLessonId(nextUnit.lessons[0].lesson_id)
-                    }
-                  }}
-                  className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
-                >
-                  {CURRICULUM_UNITS.map((unit) => (
-                    <option key={unit.unit_number} value={unit.unit_number}>
-                      Unit {unit.unit_number} ({unit.lessons.length} lessons)
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
+      <SearchInput
+        value={searchQuery}
+        onChange={setSearchQuery}
+        placeholder="文法・意味・マトリクスを検索 (/)"
+        ariaLabel="N3文法カリキュラムを検索"
+      />
+    </div>
+  )
 
-            <nav aria-label="Unit lessons" className="space-y-1 border-l border-stone-200 pl-3 text-sm dark:border-stone-800">
-              {matchingLessons.length === 0 ? (
-                <p className="py-2 text-xs text-stone-500 dark:text-stone-400">
-                  該当するレッスンがありません
-                </p>
-              ) : (
-                matchingLessons.map(({ unitNumber: uNum, lesson }) => (
-                  <button
-                    key={lesson.lesson_id}
-                    type="button"
-                    onClick={() => selectLesson(uNum, lesson.lesson_id)}
-                    className={`block w-full truncate rounded-md px-2 py-1 text-left transition-colors ${
-                      lesson.lesson_id === activeLesson.lesson_id
-                        ? 'bg-amber-50 font-semibold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200'
-                        : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
-                    }`}
-                  >
-                    {lesson.lesson_id}: {lesson.renshuu_title}
-                  </button>
-                ))
-              )}
-            </nav>
-          </div>
-        ) : (
-          <nav aria-label="Synonym matrices" className="space-y-1 border-l border-stone-200 pl-3 text-sm dark:border-stone-800">
-            {matchingMatrices.length === 0 ? (
-              <p className="py-2 text-xs text-stone-500 dark:text-stone-400">
-                該当するマトリクスがありません
-              </p>
-            ) : (
-              matchingMatrices.map((matrix) => (
+  const sidebarNav =
+    mode === 'units' ? (
+      <div className="space-y-4">
+        {!normalizedQuery && (
+          <label className="block">
+            <span className="text-[11px] font-semibold tracking-wider text-stone-500 dark:text-stone-400">
+              単元
+            </span>
+            <select
+              aria-label="単元を選択"
+              value={activeUnit.unit_number}
+              onChange={(e) => {
+                const nextNum = Number(e.target.value)
+                const nextUnit = CURRICULUM_UNITS.find((u) => u.unit_number === nextNum)
+                setUnitNumber(nextNum)
+                if (nextUnit?.lessons[0]) {
+                  setLessonId(nextUnit.lessons[0].lesson_id)
+                }
+              }}
+              className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+            >
+              {CURRICULUM_UNITS.map((unit) => (
+                <option key={unit.unit_number} value={unit.unit_number}>
+                  第{unit.unit_number}単元（全{unit.lessons.length}課）
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        <nav
+          aria-label="レッスン一覧"
+          className="space-y-1 border-l border-stone-200 pl-3 text-sm dark:border-stone-800"
+        >
+          {matchingLessons.length === 0 ? (
+            <p className="py-2 text-xs text-stone-500 dark:text-stone-400">
+              該当するレッスンがありません
+            </p>
+          ) : (
+            matchingLessons.map(({ unitNumber: uNum, lesson }) => {
+              const isActive = lesson.lesson_id === activeLesson.lesson_id
+              return (
                 <button
-                  key={matrix.matrix_id}
+                  key={lesson.lesson_id}
                   type="button"
-                  onClick={() => {
-                    setMatrixId(matrix.matrix_id)
-                    window.scrollTo({ top: 0 })
-                  }}
+                  onClick={() => selectLesson(uNum, lesson.lesson_id)}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`block w-full truncate rounded-md px-2 py-1 text-left transition-colors ${
-                    matrix.matrix_id === activeMatrix.matrix_id
+                    isActive
                       ? 'bg-amber-50 font-semibold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200'
                       : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
                   }`}
                 >
-                  {matrix.matrix_id}: {matrix.theme}
+                  {lesson.lesson_id}: {lesson.renshuu_title}
                 </button>
-              ))
-            )}
-          </nav>
+              )
+            })
+          )}
+        </nav>
+      </div>
+    ) : (
+      <nav
+        aria-label="類義表現一覧"
+        className="space-y-1 border-l border-stone-200 pl-3 text-sm dark:border-stone-800"
+      >
+        {matchingMatrices.length === 0 ? (
+          <p className="py-2 text-xs text-stone-500 dark:text-stone-400">
+            該当するマトリクスがありません
+          </p>
+        ) : (
+          matchingMatrices.map((matrix) => {
+            const isActive = matrix.matrix_id === activeMatrix.matrix_id
+            return (
+              <button
+                key={matrix.matrix_id}
+                type="button"
+                onClick={() => {
+                  setMatrixId(matrix.matrix_id)
+                  window.scrollTo({ top: 0 })
+                }}
+                aria-current={isActive ? 'page' : undefined}
+                className={`block w-full truncate rounded-md px-2 py-1 text-left transition-colors ${
+                  isActive
+                    ? 'bg-amber-50 font-semibold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200'
+                    : 'text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-900'
+                }`}
+              >
+                {matrix.matrix_id}: {matrix.theme}
+              </button>
+            )
+          })
         )}
-      </aside>
+      </nav>
+    )
 
+  const sidebarFooter = (
+    <div className="border-t border-stone-200 pt-3 dark:border-stone-800">
+      <a
+        href="./renshuu-n3/"
+        className="inline-flex items-center gap-1 text-xs font-medium text-stone-600 transition-colors hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100"
+      >
+        旧Renshuu N3版を開く ↗
+      </a>
+      <p className="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400">
+        習熟度記録・相互リンク対応の保存版
+      </p>
+    </div>
+  )
+
+  return (
+    <SidebarLayout
+      sidebarHeader={sidebarHeader}
+      sidebarNav={sidebarNav}
+      sidebarFooter={sidebarFooter}
+      mobileNavLabel={mode === 'units' ? '単元・レッスンを選ぶ' : '類義表現を選ぶ'}
+    >
       <main className={`min-w-0 max-w-3xl ${READER_FONT_SIZE_CLASSES[fontSize]}`}>
         {mode === 'units' ? (
           <LessonView
             lesson={activeLesson}
             {...(prevEntry
               ? {
+                  prevLabel: `${prevEntry.lesson.lesson_id}: ${prevEntry.lesson.renshuu_title}`,
                   onPrev: () => selectLesson(prevEntry.unitNumber, prevEntry.lesson.lesson_id),
                 }
               : {})}
             {...(nextEntry
               ? {
+                  nextLabel: `${nextEntry.lesson.lesson_id}: ${nextEntry.lesson.renshuu_title}`,
                   onNext: () => selectLesson(nextEntry.unitNumber, nextEntry.lesson.lesson_id),
                 }
               : {})}
@@ -526,6 +593,6 @@ export function CurriculumView() {
           <MatrixView matrix={activeMatrix} />
         )}
       </main>
-    </div>
+    </SidebarLayout>
   )
 }
