@@ -4,6 +4,12 @@ export function useSearchShortcut(
   inputRef: React.RefObject<HTMLInputElement | null>,
   { enabled = true, onEscape }: { enabled?: boolean; onEscape?: () => void } = {},
 ): void {
+  const onEscapeRef = React.useRef(onEscape)
+
+  React.useEffect(() => {
+    onEscapeRef.current = onEscape
+  }, [onEscape])
+
   React.useEffect(() => {
     if (!enabled) {
       return
@@ -19,11 +25,11 @@ export function useSearchShortcut(
         event.preventDefault()
         inputRef.current?.focus()
       } else if (event.key === 'Escape' && document.activeElement === inputRef.current) {
-        onEscape?.()
+        onEscapeRef.current?.()
         inputRef.current?.blur()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [enabled, inputRef, onEscape])
+  }, [enabled, inputRef])
 }
