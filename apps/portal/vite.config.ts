@@ -17,7 +17,7 @@ const MIME_TYPES: Record<string, string> = {
 }
 
 function serveRenshuuN3(): Plugin {
-  const siteRoot = path.resolve(__dirname, '../../renshuu-n3-companion/dist/site')
+  const siteRoot = path.resolve(import.meta.dirname, '../../renshuu-n3-companion/dist/site')
 
   return {
     name: 'serve-renshuu-n3',
@@ -48,7 +48,7 @@ function serveRenshuuN3(): Plugin {
       if (!fs.existsSync(siteRoot)) {
         return
       }
-      const outDir = options.dir ?? path.resolve(__dirname, 'dist')
+      const outDir = options.dir ?? path.resolve(import.meta.dirname, 'dist')
       fs.cpSync(siteRoot, path.join(outDir, 'renshuu-n3'), { recursive: true })
     },
   }
@@ -59,7 +59,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), serveRenshuuN3()],
   server: {
     fs: {
-      allow: [path.resolve(__dirname, '../..')],
+      allow: [path.resolve(import.meta.dirname, '../..')],
     },
   },
 })

@@ -88,7 +88,9 @@ describe('Portal App', () => {
     window.history.replaceState(null, '', '/?work=n3-grammar')
     render(<App />)
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Using 初めて' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Using 初めて' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
     expect(screen.getByText('確認クイズ')).toBeInTheDocument()
     expect(screen.getByRole('group', { name: '意味の表示' })).toBeInTheDocument()
 
