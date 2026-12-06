@@ -34,7 +34,7 @@ export function SearchInput({
 				onChange={(event) => onChange(event.target.value)}
 				placeholder={placeholder}
 				aria-label={ariaLabel}
-				className="w-full rounded-lg border border-stone-200 bg-white py-2 pr-8 pl-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-500 focus:outline-none dark:border-stone-800 dark:bg-stone-900 dark:text-stone-100 dark:focus:border-amber-400"
+				className="w-full rounded-lg border border-stone-200 bg-white py-2 pr-8 pl-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-500 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none dark:border-stone-800 dark:bg-stone-900 dark:text-stone-100 dark:focus:border-amber-400"
 			/>
 			{value && (
 				<button

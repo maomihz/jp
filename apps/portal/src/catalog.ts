@@ -89,14 +89,19 @@ function loadChapterWork(
 	const promise = Promise.all([
 		import("./ChapterWorkView"),
 		definition.loadContent(),
-	]).then(([{ ChapterWorkView }, content]) => {
-		const resolved: ResolvedChapterWork = {
-			View: ChapterWorkView,
-			work: { manifest: definition.manifest, ...content },
-		};
-		resolvedChapterWorkCache.set(definition.id, resolved);
-		return resolved;
-	});
+	])
+		.then(([{ ChapterWorkView }, content]) => {
+			const resolved: ResolvedChapterWork = {
+				View: ChapterWorkView,
+				work: { manifest: definition.manifest, ...content },
+			};
+			resolvedChapterWorkCache.set(definition.id, resolved);
+			return resolved;
+		})
+		.catch((error: unknown) => {
+			pendingChapterWorkCache.delete(definition.id);
+			throw error;
+		});
 	pendingChapterWorkCache.set(definition.id, promise);
 	return promise;
 }
@@ -109,25 +114,66 @@ function LoadedChapterWorkView({
 	const [resolved, setResolved] = React.useState<
 		ResolvedChapterWork | undefined
 	>(() => resolvedChapterWorkCache.get(definition.id));
+	const [loadFailed, setLoadFailed] = React.useState(false);
+	const requestIdRef = React.useRef(0);
 
-	React.useEffect(() => {
+	const activeResolved =
+		resolved?.work.manifest.id === definition.id ? resolved : undefined;
+
+	const startLoad = React.useCallback(() => {
 		const cached = resolvedChapterWorkCache.get(definition.id);
 		if (cached) {
 			setResolved(cached);
+			setLoadFailed(false);
 			return;
 		}
-		let cancelled = false;
-		void loadChapterWork(definition).then((loaded) => {
-			if (!cancelled) {
-				setResolved(loaded);
-			}
-		});
-		return () => {
-			cancelled = true;
-		};
+		requestIdRef.current += 1;
+		const requestId = requestIdRef.current;
+		setResolved(undefined);
+		setLoadFailed(false);
+		loadChapterWork(definition).then(
+			(loaded) => {
+				if (requestIdRef.current === requestId) {
+					setResolved(loaded);
+				}
+			},
+			() => {
+				if (requestIdRef.current === requestId) {
+					setLoadFailed(true);
+				}
+			},
+		);
 	}, [definition]);
 
-	if (!resolved) {
+	React.useEffect(() => {
+		startLoad();
+		return () => {
+			requestIdRef.current += 1;
+		};
+	}, [startLoad]);
+
+	if (loadFailed) {
+		return React.createElement(
+			"div",
+			{
+				className:
+					"mx-auto max-w-4xl space-y-3 px-4 py-16 text-center text-sm text-stone-600 dark:text-stone-400",
+			},
+			React.createElement("p", null, "作品の読み込みに失敗しました。"),
+			React.createElement(
+				"button",
+				{
+					type: "button",
+					onClick: startLoad,
+					className:
+						"rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800",
+				},
+				"再試行",
+			),
+		);
+	}
+
+	if (!activeResolved) {
 		return React.createElement(
 			"div",
 			{
@@ -138,7 +184,9 @@ function LoadedChapterWorkView({
 		);
 	}
 
-	return React.createElement(resolved.View, { work: resolved.work });
+	return React.createElement(activeResolved.View, {
+		work: activeResolved.work,
+	});
 }
 
 export function WorkView({ work }: { work: WorkDefinition }) {

@@ -82,7 +82,7 @@ function BlurRecallButton({
 			aria-pressed={revealed}
 			title={revealed ? "クリックで隠す" : "クリックまたはホバーで表示"}
 			onClick={() => setRevealed((prev) => !prev)}
-			className={`inline-block cursor-pointer border-0 bg-transparent p-0 text-left font-inherit text-inherit rounded-sm transition-[filter,opacity] duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/60 ${
+			className={`inline-block cursor-pointer border-0 bg-transparent p-0 text-left text-inherit rounded-sm transition-[filter,opacity] duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/60 ${
 				revealed ? "blur-0" : "blur-[5px] select-none hover:blur-0 focus:blur-0"
 			} ${className}`}
 		>

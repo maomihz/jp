@@ -21,7 +21,7 @@ export function SidebarLayout({
 	const hasCollapsibleContent = Boolean(sidebarNav || sidebarFooter);
 
 	React.useEffect(() => {
-		if (!mobileNavOpen) {
+		if (!mobileNavOpen || !hasCollapsibleContent) {
 			return;
 		}
 		const container = navContainerRef.current;
@@ -38,7 +38,7 @@ export function SidebarLayout({
 		};
 		container.addEventListener("click", handleNavActivate);
 		return () => container.removeEventListener("click", handleNavActivate);
-	}, [mobileNavOpen]);
+	}, [mobileNavOpen, hasCollapsibleContent]);
 
 	return (
 		<div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-8 lg:py-8">
