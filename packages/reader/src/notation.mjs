@@ -1,9 +1,7 @@
-export const PAIRED_READING_SOURCE =
-  '(?:《([^《》\\n]+)》|【([^【】\\n]+)】|\\{([^|{}\\n]+)\\})'
-export const PIPE_RUBY_SOURCE = `｜([^｜\\n【】{}《》\\[\\]]+)${PAIRED_READING_SOURCE}`
-export const KANJI_RUBY_SOURCE = `([\\u4E00-\\u9FFF\\u3400-\\u4DBF々ヶヵ]+)${PAIRED_READING_SOURCE}`
+export const PIPE_RUBY_SOURCE = '｜([^｜\\n{}《》\\[\\]]+)《([^《》\\n]+)》'
+export const KANJI_RUBY_SOURCE = '([\\u4E00-\\u9FFF\\u3400-\\u4DBF々ヶヵ]+)《([^《》\\n]+)》'
 export const BRACE_PIPE_RUBY_SOURCE = '\\{([^|\\n{}]+)\\|([^}\\n]+)\\}'
-export const TOKEN_SOURCE = '\\[\\[(?:(v|g):)?([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]'
+export const TOKEN_SOURCE = '\\[\\[([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]'
 
 export const RUBY_PATTERN = new RegExp(
   `${PIPE_RUBY_SOURCE}|${KANJI_RUBY_SOURCE}|${BRACE_PIPE_RUBY_SOURCE}`,
@@ -18,7 +16,7 @@ export const TOKEN_PATTERN = new RegExp(TOKEN_SOURCE, 'g')
 export function stripRubyOnly(text) {
   return text.replace(
     RUBY_PATTERN,
-    (_match, pipeBase, _p1, _p2, _p3, kanjiBase, _k1, _k2, _k3, braceBase) =>
+    (_match, pipeBase, _pipeReading, kanjiBase, _kanjiReading, braceBase) =>
       pipeBase ?? kanjiBase ?? braceBase ?? '',
   )
 }
@@ -35,16 +33,11 @@ export function stripInlineAnnotations(line, options) {
         (
           _match,
           pipeBase,
-          _p1,
-          _p2,
-          _p3,
+          _pipeReading,
           kanjiBase,
-          _k1,
-          _k2,
-          _k3,
+          _kanjiReading,
           braceBase,
           _braceReading,
-          _tokenPrefix,
           tokenId,
           tokenSurface,
         ) => {

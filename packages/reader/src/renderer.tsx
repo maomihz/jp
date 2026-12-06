@@ -116,6 +116,7 @@ function TokenChip({
   onTokenSelect,
   renderTokenPopover,
   resolveTokenDisplay,
+  resolveTokenKind,
 }: {
   node: TokenNode
 } & ReaderActions) {
@@ -129,8 +130,9 @@ function TokenChip({
     }
   }, [popoverActions, tokenKey])
 
+  const tokenKind = resolveTokenKind?.(node) ?? 'vocab'
   const colorClass =
-    node.kind === 'grammar'
+    tokenKind === 'grammar'
       ? 'text-violet-700 dark:text-violet-300 decoration-violet-300 dark:decoration-violet-700'
       : 'text-sky-700 dark:text-sky-300 decoration-sky-300 dark:decoration-sky-700'
 
@@ -148,7 +150,7 @@ function TokenChip({
 
   const isActive = activeTokenKey === tokenKey
   const activeClass = isActive
-    ? node.kind === 'grammar'
+    ? tokenKind === 'grammar'
       ? 'decoration-solid bg-violet-50/70 dark:bg-violet-950/30'
       : 'decoration-solid bg-sky-50/70 dark:bg-sky-950/30'
     : 'decoration-dotted'
@@ -187,12 +189,14 @@ export function InlineRenderer({
   onTokenSelect,
   renderTokenPopover,
   resolveTokenDisplay,
+  resolveTokenKind,
   disableRubyFocus = false,
 }: InlineRendererProps) {
   const actionProps: ReaderActions = {
     ...(onTokenSelect ? { onTokenSelect } : {}),
     ...(renderTokenPopover ? { renderTokenPopover } : {}),
     ...(resolveTokenDisplay ? { resolveTokenDisplay } : {}),
+    ...(resolveTokenKind ? { resolveTokenKind } : {}),
   }
 
   return (
@@ -260,6 +264,7 @@ function ListRenderer({
   onTokenSelect,
   renderTokenPopover,
   resolveTokenDisplay,
+  resolveTokenKind,
 }: {
   list: ListNode
 } & ReaderActions) {
@@ -269,6 +274,7 @@ function ListRenderer({
     ...(onTokenSelect ? { onTokenSelect } : {}),
     ...(renderTokenPopover ? { renderTokenPopover } : {}),
     ...(resolveTokenDisplay ? { resolveTokenDisplay } : {}),
+    ...(resolveTokenKind ? { resolveTokenKind } : {}),
   }
   return (
     <Tag className={`space-y-1.5 pl-6 ${listStyle}`}>
@@ -342,6 +348,7 @@ export function DocumentRenderer({
   onTokenSelect,
   renderTokenPopover,
   resolveTokenDisplay,
+  resolveTokenKind,
 }: DocumentRendererProps) {
   const {
     preferences: { fontSize },
@@ -350,6 +357,7 @@ export function DocumentRenderer({
     ...(onTokenSelect ? { onTokenSelect } : {}),
     ...(renderTokenPopover ? { renderTokenPopover } : {}),
     ...(resolveTokenDisplay ? { resolveTokenDisplay } : {}),
+    ...(resolveTokenKind ? { resolveTokenKind } : {}),
   }
 
   return (

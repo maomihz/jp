@@ -225,7 +225,7 @@ export function validateChapterMarkdown({ markdown, fileLabel, dictionary }) {
       let match = tokenRegex.exec(segment)
       while (match !== null) {
         tokenCount += 1
-        const [, , rawId, surface] = match
+        const [, rawId, surface] = match
         const id = rawId.trim()
         if (!id || id !== rawId) {
           errors.push(`${fileLabel}:${lineNumber}: malformed token id "${rawId}"`)
@@ -249,16 +249,11 @@ export function validateChapterMarkdown({ markdown, fileLabel, dictionary }) {
         (
           _m,
           pipeBase,
-          _p1,
-          _p2,
-          _p3,
+          _pipeReading,
           kanjiBase,
-          _k1,
-          _k2,
-          _k3,
+          _kanjiReading,
           braceBase,
           _braceReading,
-          _tokenPrefix,
           tokenId,
           tokenSurface,
         ) => {

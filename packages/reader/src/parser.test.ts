@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { extractPlainText, parseInline, parseMarkdownDocument, stripAnnotations } from './parser'
 
 describe('parseInline', () => {
-  it('attaches Aozora, brace, and {base|reading} furigana cleanly', () => {
-    const nodes = parseInline('ナミヤ雑貨店【ざっかてん】の奇蹟{きせき}と{一人暮|ひとりぐ}らしを得《え》る')
+  it('attaches Aozora and legacy curriculum {base|reading} furigana cleanly', () => {
+    const nodes = parseInline('ナミヤ雑貨店《ざっかてん》の奇蹟《きせき》と{一人暮|ひとりぐ}らしを得《え》る')
     expect(nodes).toEqual([
       { type: 'text', content: 'ナミヤ' },
       { type: 'ruby', base: '雑貨店', reading: 'ざっかてん' },
@@ -19,7 +19,7 @@ describe('parseInline', () => {
   })
 
   it('supports explicit pipe ruby delimiters, line breaks, nested emphasis, and tokens with ruby', () => {
-    const nodes = parseInline('**｜丸光園【まるこうえん】 *注記***<br/>`code`[[g:te_shimau|仕舞【しま】う]]')
+    const nodes = parseInline('**｜丸光園《まるこうえん》 *注記***<br/>`code`[[〜てしまう|仕舞《しま》う]]')
     expect(nodes).toEqual([
       {
         type: 'emphasis',
@@ -38,8 +38,7 @@ describe('parseInline', () => {
       },
       {
         type: 'token',
-        id: 'te_shimau',
-        kind: 'grammar',
+        id: '〜てしまう',
         hasExplicitDisplay: true,
         children: [
           { type: 'ruby', base: '仕舞', reading: 'しま' },
@@ -48,18 +47,18 @@ describe('parseInline', () => {
       },
     ])
   })
-  it('requires paired ruby delimiters and preserves kanji before {base|reading}', () => {
-    const nodes = parseInline('私{一人暮|ひとりぐ}らしと漢字《かんじ}と｜[[id]]《よみ》')
+
+  it('preserves Japanese lenticular brackets 【…】, kanji before {base|reading}, and rejects broken token+ruby nesting', () => {
+    const nodes = parseInline('重要【注記】と私{一人暮|ひとりぐ}らしと漢字《かんじ}と｜[[語]]《よみ》')
     expect(nodes).toEqual([
-      { type: 'text', content: '私' },
+      { type: 'text', content: '重要【注記】と私' },
       { type: 'ruby', base: '一人暮', reading: 'ひとりぐ' },
       { type: 'text', content: 'らしと漢字《かんじ}と｜' },
       {
         type: 'token',
-        id: 'id',
-        kind: 'vocab',
+        id: '語',
         hasExplicitDisplay: false,
-        children: [{ type: 'text', content: 'id' }],
+        children: [{ type: 'text', content: '語' }],
       },
       { type: 'text', content: '《よみ》' },
     ])
@@ -69,7 +68,7 @@ describe('parseInline', () => {
 describe('parseMarkdownDocument', () => {
   it('parses headings up to h6, nested lists, aligned tables, and fenced code blocks', () => {
     const md = [
-      '##### 小見出し：郵便口【ゆうびんぐち】',
+      '##### 小見出し：郵便口《ゆうびんぐち》',
       '',
       '1. 親項目',
       '   - 子項目A',
@@ -78,7 +77,7 @@ describe('parseMarkdownDocument', () => {
       '',
       '| 語彙 | 読み |',
       '| :--- | ---: |',
-      '| 奇蹟【きせき】 | きせき |',
+      '| 奇蹟《きせき》 | きせき |',
       '',
       '````md',
       '```nested```',
@@ -112,7 +111,7 @@ describe('parseMarkdownDocument', () => {
     const md = [
       '| 表現 | 例 |',
       '| --- | --- |',
-      '| [[id|得《え》る]] | {一人暮|ひとりぐ}らし `a | b` |',
+      '| [[得る|得《え》る]] | {一人暮|ひとりぐ}らし `a | b` |',
     ].join('\n')
     const doc = parseMarkdownDocument(md)
     const tableBlock = doc.blocks[0]
@@ -132,39 +131,39 @@ describe('parseMarkdownDocument', () => {
 })
 
 describe('stripAnnotations', () => {
-  it('strips ruby and token annotations while preserving raw Markdown, code, and CRLF', () => {
+  it('strips ruby and token annotations while preserving raw Markdown, 【…】 brackets, code, and CRLF', () => {
     const annotated = [
-      '# **ナミヤ雑貨店【ざっかてん】**の奇蹟《きせき》',
+      '# **ナミヤ雑貨店《ざっかてん》**の奇蹟《きせき》【重要】',
       '',
-      '> [[あずかりじょ]]から[[ざるをえない|ざるを得《え》ません]]。{一人暮|ひとりぐ}らしと｜丸光園《まるこうえん》。',
+      '> [[預かり所]]から[[〜ざるを得ない|ざるを得《え》ません]]。{一人暮|ひとりぐ}らしと｜丸光園《まるこうえん》。',
       '',
       'インライン`漢字《かんじ》[[raw]]`はそのまま。',
       '',
       '```txt',
-      'コード内の奇蹟【きせき】と[[id]]は維持',
+      'コード内の奇蹟《きせき》と[[語]]は維持',
       '```',
     ].join('\r\n')
 
     const expected = [
-      '# **ナミヤ雑貨店**の奇蹟',
+      '# **ナミヤ雑貨店**の奇蹟【重要】',
       '',
       '> 預かり所からざるを得ません。一人暮らしと丸光園。',
       '',
       'インライン`漢字《かんじ》[[raw]]`はそのまま。',
       '',
       '```txt',
-      'コード内の奇蹟【きせき】と[[id]]は維持',
+      'コード内の奇蹟《きせき》と[[語]]は維持',
       '```',
     ].join('\r\n')
 
     expect(
       stripAnnotations(annotated, {
-        resolveTokenSurface: (id) => (id === 'あずかりじょ' ? '預かり所' : undefined),
+        resolveTokenSurface: (id) => (id === '預かり所' ? '預かり所' : undefined),
       }),
     ).toBe(expected)
 
     expect(stripAnnotations('私{一人暮|ひとりぐ}らし')).toBe('私一人暮らし')
-    expect(stripAnnotations('[[id|漢字]]《かんじ》')).toBe('漢字《かんじ》')
+    expect(stripAnnotations('[[漢字|漢字]]《かんじ》')).toBe('漢字《かんじ》')
     expect(stripAnnotations('漢字《かんじ}')).toBe('漢字《かんじ}')
   })
 })

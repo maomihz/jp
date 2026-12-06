@@ -2,7 +2,6 @@ export interface StripAnnotationsOptions {
   readonly resolveTokenSurface?: (id: string) => string | undefined
 }
 
-export declare const PAIRED_READING_SOURCE: string
 export declare const PIPE_RUBY_SOURCE: string
 export declare const KANJI_RUBY_SOURCE: string
 export declare const BRACE_PIPE_RUBY_SOURCE: string

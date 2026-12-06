@@ -15,14 +15,13 @@ import type {
   ListNode,
   ParsedDocument,
   TableAlignment,
-  TokenKind,
 } from './schema'
 
 export { stripAnnotations }
 export type { StripAnnotationsOptions }
 
-// Matches optional explicit Aozora delimiter ｜base《reading》 or a kanji run before paired 【reading】 / {reading} / 《reading》,
-// curriculum {base|reading}, inline tokens [[id|display]], <br/> breaks, inline code, bold, and italic.
+// Matches Aozora ruby (｜base《reading》 or kanji《reading》), legacy curriculum {base|reading},
+// inline tokens [[id]] / [[id|surface]], <br/> breaks, inline code, bold, and italic.
 const INLINE_PATTERN = new RegExp(
   `${PIPE_RUBY_SOURCE}|${KANJI_RUBY_SOURCE}|${BRACE_PIPE_RUBY_SOURCE}|${TOKEN_SOURCE}|<br\\s*\\/?>|\`([^\`\\n]+)\`|\\*\\*(.+?)\\*\\*(?!\\*)|\\*([^*\\n]+)\\*`,
   'g',
@@ -54,25 +53,17 @@ export function parseInline(input: string): InlineNode[] {
     const [
       fullMatch,
       pipeBase,
-      pipeReadingAozora,
-      pipeReadingLenticular,
-      pipeReadingBrace,
+      pipeReading,
       kanjiBase,
-      kanjiReadingAozora,
-      kanjiReadingLenticular,
-      kanjiReadingBrace,
+      kanjiReading,
       bracePipeBase,
       bracePipeReading,
-      tokenPrefix,
       tokenId,
       tokenDisplay,
       codeText,
       boldText,
       italicText,
     ] = match
-
-    const pipeReading = pipeReadingAozora ?? pipeReadingLenticular ?? pipeReadingBrace
-    const kanjiReading = kanjiReadingAozora ?? kanjiReadingLenticular ?? kanjiReadingBrace
 
     if (pipeBase !== undefined && pipeReading !== undefined) {
       nodes.push({ type: 'ruby', base: pipeBase, reading: pipeReading })
@@ -81,11 +72,9 @@ export function parseInline(input: string): InlineNode[] {
     } else if (bracePipeBase !== undefined && bracePipeReading !== undefined) {
       nodes.push({ type: 'ruby', base: bracePipeBase, reading: bracePipeReading })
     } else if (tokenId !== undefined) {
-      const kind: TokenKind = tokenPrefix === 'g' ? 'grammar' : 'vocab'
       nodes.push({
         type: 'token',
         id: tokenId,
-        kind,
         hasExplicitDisplay: tokenDisplay !== undefined,
         children: parseInline(tokenDisplay ?? tokenId),
       })

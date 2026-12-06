@@ -279,7 +279,7 @@ export function ChapterWorkView({
       }
       const kanji = entry.kanji.replace(/^〜/, '')
       const kana = entry.kana.replace(/^〜/, '')
-      if (/[《【{]/.test(kanji)) {
+      if (kanji.includes('《')) {
         return parseInline(kanji)
       }
       if (kanji !== kana && kana) {
@@ -287,6 +287,11 @@ export function ChapterWorkView({
       }
       return [{ type: 'text', content: kanji }]
     },
+    [dictionary],
+  )
+
+  const resolveTokenKind = React.useCallback(
+    (node: TokenNode): TokenKind | undefined => dictionary[node.id]?.kind,
     [dictionary],
   )
 
@@ -461,7 +466,7 @@ export function ChapterWorkView({
               <DocumentRenderer
                 blocks={parsedChapter.blocks}
                 {...(hasDictionary
-                  ? { resolveTokenDisplay, renderTokenPopover }
+                  ? { resolveTokenDisplay, resolveTokenKind, renderTokenPopover }
                   : {})}
               />
 

@@ -14,8 +14,8 @@ function FuriganaToggleProbe() {
 }
 
 describe('DocumentRenderer & ReaderProvider', () => {
-  it('renders ruby annotations and hides readings when furigana is toggled off', () => {
-    const doc = parseMarkdownDocument('# 郵便口【ゆうびんぐち】\n\n奇蹟【きせき】が起きた。')
+  it('renders Aozora ruby annotations and hides readings when furigana is toggled off', () => {
+    const doc = parseMarkdownDocument('# 郵便口《ゆうびんぐち》\n\n奇蹟《きせき》が起きた。')
 
     render(
       <ReaderProvider initialPreferences={{ showFurigana: true }}>
@@ -34,8 +34,8 @@ describe('DocumentRenderer & ReaderProvider', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('郵便口')
   })
 
-  it('renders tokens as buttons only when onTokenSelect is provided', () => {
-    const doc = parseMarkdownDocument('これは[[g:te_shimau|てしまう]]の例です。')
+  it('renders tokens as buttons when onTokenSelect is provided and styles grammar via resolveTokenKind', () => {
+    const doc = parseMarkdownDocument('これは[[〜てしまう|てしまう]]の例です。')
     const handleSelect = vi.fn()
 
     const { rerender } = render(
@@ -47,22 +47,27 @@ describe('DocumentRenderer & ReaderProvider', () => {
 
     rerender(
       <ReaderProvider>
-        <DocumentRenderer blocks={doc.blocks} onTokenSelect={handleSelect} />
+        <DocumentRenderer
+          blocks={doc.blocks}
+          onTokenSelect={handleSelect}
+          resolveTokenKind={(node) => (node.id.startsWith('〜') ? 'grammar' : 'vocab')}
+        />
       </ReaderProvider>,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'てしまう' }))
+    const tokenButton = screen.getByRole('button', { name: 'てしまう' })
+    expect(tokenButton.className).toContain('text-violet-700')
+    fireEvent.click(tokenButton)
     expect(handleSelect).toHaveBeenCalledWith({
       type: 'token',
-      id: 'te_shimau',
-      kind: 'grammar',
+      id: '〜てしまう',
       hasExplicitDisplay: true,
       children: [{ type: 'text', content: 'てしまう' }],
     })
   })
 
   it('supports peek furigana mode and interactive recall blur mode', () => {
-    const doc = parseMarkdownDocument('奇蹟【きせき】')
+    const doc = parseMarkdownDocument('奇蹟《きせき》')
 
     render(
       <ReaderProvider initialPreferences={{ furiganaMode: 'peek', recallMode: 'blur' }}>
@@ -81,7 +86,7 @@ describe('DocumentRenderer & ReaderProvider', () => {
   })
 
   it('renders a desktop popover and mobile bottom-sheet dialog when renderTokenPopover is provided', () => {
-    const doc = parseMarkdownDocument('[[あずかりじょ]]')
+    const doc = parseMarkdownDocument('[[預かり所]]')
     const originalMatchMedia = window.matchMedia
 
     try {
@@ -109,10 +114,10 @@ describe('DocumentRenderer & ReaderProvider', () => {
         </ReaderProvider>,
       )
 
-      fireEvent.click(screen.getByRole('button', { name: 'あずかりじょ' }))
-      expect(screen.getByText('Desktop Def: あずかりじょ')).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: '預かり所' }))
+      expect(screen.getByText('Desktop Def: 預かり所')).toBeInTheDocument()
       fireEvent.click(screen.getByRole('button', { name: 'Close' }))
-      expect(screen.queryByText('Desktop Def: あずかりじょ')).not.toBeInTheDocument()
+      expect(screen.queryByText('Desktop Def: 預かり所')).not.toBeInTheDocument()
       unmount()
 
       // Mobile viewport (< 640px)
@@ -132,15 +137,15 @@ describe('DocumentRenderer & ReaderProvider', () => {
         </ReaderProvider>,
       )
 
-      fireEvent.click(screen.getByRole('button', { name: 'あずかりじょ' }))
-      expect(screen.getByRole('dialog')).toHaveTextContent('Mobile Sheet: あずかりじょ')
+      fireEvent.click(screen.getByRole('button', { name: '預かり所' }))
+      expect(screen.getByRole('dialog')).toHaveTextContent('Mobile Sheet: 預かり所')
     } finally {
       window.matchMedia = originalMatchMedia
     }
   })
 
   it('replaces the active popover/sheet immediately when clicking a second token consecutively', () => {
-    const doc = parseMarkdownDocument('[[term_a|語A]]と[[term_b|語B]]')
+    const doc = parseMarkdownDocument('[[語A|語A]]と[[語B|語B]]')
     const originalMatchMedia = window.matchMedia
 
     try {
@@ -162,16 +167,16 @@ describe('DocumentRenderer & ReaderProvider', () => {
         )
 
         fireEvent.click(screen.getByRole('button', { name: '語A' }))
-        expect(screen.getByText('Active: term_a')).toBeInTheDocument()
+        expect(screen.getByText('Active: 語A')).toBeInTheDocument()
 
         // Single click on second token immediately replaces the first without dismissing first
         fireEvent.click(screen.getByRole('button', { name: '語B' }))
-        expect(screen.queryByText('Active: term_a')).not.toBeInTheDocument()
-        expect(screen.getByText('Active: term_b')).toBeInTheDocument()
+        expect(screen.queryByText('Active: 語A')).not.toBeInTheDocument()
+        expect(screen.getByText('Active: 語B')).toBeInTheDocument()
 
         // Clicking the active token again toggles it closed
         fireEvent.click(screen.getByRole('button', { name: '語B' }))
-        expect(screen.queryByText('Active: term_b')).not.toBeInTheDocument()
+        expect(screen.queryByText('Active: 語B')).not.toBeInTheDocument()
 
         unmount()
       }
@@ -181,7 +186,7 @@ describe('DocumentRenderer & ReaderProvider', () => {
   })
 
   it('closes the active popover when its trigger token unmounts', () => {
-    const doc = parseMarkdownDocument('[[term_a|語A]]')
+    const doc = parseMarkdownDocument('[[語A|語A]]')
     const { rerender } = render(
       <ReaderProvider>
         <DocumentRenderer
@@ -192,13 +197,13 @@ describe('DocumentRenderer & ReaderProvider', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: '語A' }))
-    expect(screen.getByText('Active: term_a')).toBeInTheDocument()
+    expect(screen.getByText('Active: 語A')).toBeInTheDocument()
 
     rerender(
       <ReaderProvider>
         <DocumentRenderer blocks={[]} />
       </ReaderProvider>,
     )
-    expect(screen.queryByText('Active: term_a')).not.toBeInTheDocument()
+    expect(screen.queryByText('Active: 語A')).not.toBeInTheDocument()
   })
 })
