@@ -2,25 +2,18 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  RUBY_OR_TOKEN_PATTERN,
+  TOKEN_PATTERN,
+  stripAnnotations,
+  stripInlineAnnotations,
+  stripRubyOnly,
+} from '../packages/reader/src/notation.mjs'
+
+export { stripAnnotations }
 
 const VALID_CATEGORIES = new Set(['book', 'game', 'curriculum'])
 const CHAPTER_FILE_PATTERN = /^chapters\/[^/\\]+\.md$/
-
-const PAIRED_READING_SOURCE = '(?:《([^《》\\n]+)》|【([^【】\\n]+)】|\\{([^|{}\\n]+)\\})'
-const PIPE_RUBY_SOURCE = `｜([^｜\\n【】{}《》\\[\\]]+)${PAIRED_READING_SOURCE}`
-const KANJI_RUBY_SOURCE = `([\\u4E00-\\u9FFF\\u3400-\\u4DBF々ヶヵ]+)${PAIRED_READING_SOURCE}`
-const BRACE_PIPE_RUBY_SOURCE = '\\{([^|\\n{}]+)\\|([^}\\n]+)\\}'
-const TOKEN_SOURCE = '\\[\\[(?:(v|g):)?([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]'
-
-const RUBY_PATTERN = new RegExp(
-  `${PIPE_RUBY_SOURCE}|${KANJI_RUBY_SOURCE}|${BRACE_PIPE_RUBY_SOURCE}`,
-  'g',
-)
-const RUBY_OR_TOKEN_PATTERN = new RegExp(
-  `${PIPE_RUBY_SOURCE}|${KANJI_RUBY_SOURCE}|${BRACE_PIPE_RUBY_SOURCE}|${TOKEN_SOURCE}`,
-  'g',
-)
-const TOKEN_PATTERN = new RegExp(TOKEN_SOURCE, 'g')
 
 function isPlainObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -28,76 +21,6 @@ function isPlainObject(value) {
 
 function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim().length > 0
-}
-
-function stripRubyOnly(text) {
-  return text.replace(
-    RUBY_PATTERN,
-    (_match, pipeBase, _p1, _p2, _p3, kanjiBase, _k1, _k2, _k3, braceBase) =>
-      pipeBase ?? kanjiBase ?? braceBase ?? '',
-  )
-}
-
-function stripInlineAnnotations(line, resolveTokenSurface) {
-  return line
-    .split(/(`[^`\n]+`)/)
-    .map((segment, index) => {
-      if (index % 2 === 1) {
-        return segment
-      }
-      return segment.replace(
-        RUBY_OR_TOKEN_PATTERN,
-        (
-          _match,
-          pipeBase,
-          _p1,
-          _p2,
-          _p3,
-          kanjiBase,
-          _k1,
-          _k2,
-          _k3,
-          braceBase,
-          _braceReading,
-          _tokenPrefix,
-          tokenId,
-          tokenSurface,
-        ) => {
-          if (tokenId !== undefined) {
-            return stripRubyOnly(tokenSurface ?? resolveTokenSurface?.(tokenId) ?? tokenId)
-          }
-          return pipeBase ?? kanjiBase ?? braceBase ?? ''
-        },
-      )
-    })
-    .join('')
-}
-
-export function stripAnnotations(markdown, resolveTokenSurface) {
-  const parts = markdown.split(/(\r?\n)/)
-  let fenceClosePattern = null
-
-  for (let index = 0; index < parts.length; index += 2) {
-    const line = parts[index] ?? ''
-    const trimmed = line.trim()
-
-    if (fenceClosePattern) {
-      if (fenceClosePattern.test(trimmed)) {
-        fenceClosePattern = null
-      }
-      continue
-    }
-
-    const fenceMatch = /^(`{3,})/.exec(trimmed)
-    if (fenceMatch) {
-      fenceClosePattern = new RegExp(`^\`{${fenceMatch[1].length},}\\s*$`)
-      continue
-    }
-
-    parts[index] = stripInlineAnnotations(line, resolveTokenSurface)
-  }
-
-  return parts.join('')
 }
 
 function createSurfaceResolver(dictionary) {
@@ -348,14 +271,12 @@ export function checkImmutability({
   baseDictionary,
   fileLabel,
 }) {
-  const normalizedCurrent = stripAnnotations(
-    currentMarkdown.replace(/\r\n/g, '\n'),
-    createSurfaceResolver(currentDictionary),
-  )
-  const normalizedBase = stripAnnotations(
-    baseMarkdown.replace(/\r\n/g, '\n'),
-    createSurfaceResolver(baseDictionary),
-  )
+  const normalizedCurrent = stripAnnotations(currentMarkdown.replace(/\r\n/g, '\n'), {
+    resolveTokenSurface: createSurfaceResolver(currentDictionary),
+  })
+  const normalizedBase = stripAnnotations(baseMarkdown.replace(/\r\n/g, '\n'), {
+    resolveTokenSurface: createSurfaceResolver(baseDictionary),
+  })
 
   if (normalizedCurrent === normalizedBase) {
     return null

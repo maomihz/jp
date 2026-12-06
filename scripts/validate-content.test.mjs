@@ -110,9 +110,9 @@ describe('checkImmutability and stripAnnotations', () => {
       'ポッケ[[nojo]]では｜採掘《さいくつ》ができる。\n役立つ[[nichigainai]]。'
 
     assert.equal(
-      stripAnnotations(annotatedMarkdown, (id) =>
-        SAMPLE_DICTIONARY[id]?.kanji.replace(/^〜/, ''),
-      ),
+      stripAnnotations(annotatedMarkdown, {
+        resolveTokenSurface: (id) => SAMPLE_DICTIONARY[id]?.kanji.replace(/^〜/, ''),
+      }),
       baseMarkdown,
     )
 

@@ -1,3 +1,11 @@
+import {
+  BRACE_PIPE_RUBY_SOURCE,
+  KANJI_RUBY_SOURCE,
+  PIPE_RUBY_SOURCE,
+  TOKEN_SOURCE,
+  stripAnnotations,
+} from './notation.mjs'
+import type { StripAnnotationsOptions } from './notation.mjs'
 import type {
   BlockNode,
   DocumentTocEntry,
@@ -10,20 +18,8 @@ import type {
   TokenKind,
 } from './schema'
 
-const PAIRED_READING_SOURCE = '(?:《([^《》\\n]+)》|【([^【】\\n]+)】|\\{([^|{}\\n]+)\\})'
-const PIPE_RUBY_SOURCE = `｜([^｜\\n【】{}《》\\[\\]]+)${PAIRED_READING_SOURCE}`
-const KANJI_RUBY_SOURCE = `([\\u4E00-\\u9FFF\\u3400-\\u4DBF々ヶヵ]+)${PAIRED_READING_SOURCE}`
-const BRACE_PIPE_RUBY_SOURCE = '\\{([^|\\n{}]+)\\|([^}\\n]+)\\}'
-const TOKEN_SOURCE = '\\[\\[(?:(v|g):)?([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]'
-
-const RUBY_PATTERN = new RegExp(
-  `${PIPE_RUBY_SOURCE}|${KANJI_RUBY_SOURCE}|${BRACE_PIPE_RUBY_SOURCE}`,
-  'g',
-)
-const RUBY_OR_TOKEN_PATTERN = new RegExp(
-  `${PIPE_RUBY_SOURCE}|${KANJI_RUBY_SOURCE}|${BRACE_PIPE_RUBY_SOURCE}|${TOKEN_SOURCE}`,
-  'g',
-)
+export { stripAnnotations }
+export type { StripAnnotationsOptions }
 
 // Matches optional explicit Aozora delimiter ｜base《reading》 or a kanji run before paired 【reading】 / {reading} / 《reading》,
 // curriculum {base|reading}, inline tokens [[id|display]], <br/> breaks, inline code, bold, and italic.
@@ -124,90 +120,6 @@ export function parseInline(input: string): InlineNode[] {
   }
 
   return nodes
-}
-
-export interface StripAnnotationsOptions {
-  readonly resolveTokenSurface?: (id: string) => string | undefined
-}
-
-function stripRubyOnly(text: string): string {
-  return text.replace(
-    RUBY_PATTERN,
-    (
-      _match,
-      pipeBase: string | undefined,
-      _p1: string | undefined,
-      _p2: string | undefined,
-      _p3: string | undefined,
-      kanjiBase: string | undefined,
-      _k1: string | undefined,
-      _k2: string | undefined,
-      _k3: string | undefined,
-      braceBase: string | undefined,
-    ) => pipeBase ?? kanjiBase ?? braceBase ?? '',
-  )
-}
-
-function stripInlineAnnotations(line: string, options?: StripAnnotationsOptions): string {
-  return line
-    .split(/(`[^`\n]+`)/)
-    .map((segment, index) => {
-      if (index % 2 === 1) {
-        return segment
-      }
-      return segment.replace(
-        RUBY_OR_TOKEN_PATTERN,
-        (
-          _match,
-          pipeBase: string | undefined,
-          _p1: string | undefined,
-          _p2: string | undefined,
-          _p3: string | undefined,
-          kanjiBase: string | undefined,
-          _k1: string | undefined,
-          _k2: string | undefined,
-          _k3: string | undefined,
-          braceBase: string | undefined,
-          _braceReading: string | undefined,
-          _tokenPrefix: string | undefined,
-          tokenId: string | undefined,
-          tokenSurface: string | undefined,
-        ) => {
-          if (tokenId !== undefined) {
-            return stripRubyOnly(tokenSurface ?? options?.resolveTokenSurface?.(tokenId) ?? tokenId)
-          }
-          return pipeBase ?? kanjiBase ?? braceBase ?? ''
-        },
-      )
-    })
-    .join('')
-}
-
-export function stripAnnotations(markdown: string, options?: StripAnnotationsOptions): string {
-  const parts = markdown.split(/(\r?\n)/)
-  let fenceClosePattern: RegExp | null = null
-
-  for (let index = 0; index < parts.length; index += 2) {
-    const line = parts[index] ?? ''
-    const trimmed = line.trim()
-
-    if (fenceClosePattern) {
-      if (fenceClosePattern.test(trimmed)) {
-        fenceClosePattern = null
-      }
-      continue
-    }
-
-    const fenceMatch = /^(`{3,})/.exec(trimmed)
-    if (fenceMatch) {
-      fenceClosePattern = new RegExp(`^\`{${fenceMatch[1]!.length},}\\s*$`)
-      continue
-    }
-
-    parts[index] = stripInlineAnnotations(line, options)
-  }
-
-  return parts.join('')
 }
 
 export function extractPlainText(nodes: readonly InlineNode[]): string {
