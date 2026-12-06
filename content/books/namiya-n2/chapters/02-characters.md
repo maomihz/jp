@@ -157,26 +157,26 @@
 
 ```mermaid
 flowchart TD
-    subgraph 運命の源流
+    subgraph origin["運命の源流"]
         Yuji["浪矢 雄治（ナミヤ店主）<br/>【1980年死去・悩み相談創始】"]
         Akiko["皆月 暁子（丸光園 創設者）<br/>【生涯独身・天上から見守る】"]
         Yuji <-.->|"若き日の駆け落ち<br/>生涯の思慕"| Akiko
     end
 
-    subgraph ナミヤの血族
+    subgraph namiya["ナミヤの血族"]
         Takayuki["次男：浪矢 貴之<br/>【父を支え遺言を託す】"]
         Shungo["曾孫：浪矢 駿吾<br/>【2012年 復活サイトを開設】"]
         Yuji --> Takayuki --> Shungo
     end
 
-    subgraph 児童養護施設「丸光園」
+    subgraph marukoen["児童養護施設「丸光園」"]
         MarukoEn[("児童養護施設 丸光園")]
         Akiko --> MarukoEn
         Brother["弟（前園長）"] --> MarukoEn
         Kariya["悪徳副館長：苅谷<br/>【補助金不正・デマ流布】"] -.-> MarukoEn
     end
 
-    subgraph 過去の相談者たち
+    subgraph clients["過去の相談者たち"]
         Shizuko["第1章：月のウサギ（北沢静子）<br/>【五輪代表と恋人の看病】"]
         Katsuro["第2章：魚屋ミュージシャン（松岡克郎）<br/>【音楽か家業か ＝ 名曲『再生』】"]
         Midori["第3章：グリーンリバー（川辺ミドリ）<br/>【不倫の子を産む覚悟】"]
@@ -184,7 +184,7 @@ flowchart TD
         Harumi["第5章：迷える子犬（武藤晴美）<br/>【ホステス・バブルとITで巨富】"]
     end
 
-    subgraph 現代（2012年9月）
+    subgraph modern["現代（2012年9月）"]
         Trio["若者三人組<br/>敦也・翔太・幸平"]
     end
 

@@ -1,4 +1,9 @@
-import type { InlineNode, TokenKind, TokenNode } from "@jp/reader";
+import type {
+	CodeBlockNode,
+	InlineNode,
+	TokenKind,
+	TokenNode,
+} from "@jp/reader";
 import {
 	DocumentRenderer,
 	parseInline,
@@ -12,6 +17,7 @@ import * as React from "react";
 import type { WorkCategory } from "./catalog";
 import { WORK_CATEGORY_LABELS } from "./catalog";
 import { InlineText } from "./components/InlineText";
+import { MermaidDiagram } from "./components/MermaidDiagram";
 import { PrevNextNav } from "./components/PrevNextNav";
 import { SearchInput } from "./components/SearchInput";
 import type { SegmentedOption } from "./components/SegmentedControl";
@@ -326,6 +332,13 @@ export function ChapterWorkView({ work }: ChapterWorkViewProps) {
 		[dictionary],
 	);
 
+	const renderCodeBlock = React.useCallback((block: CodeBlockNode) => {
+		if (block.language === "mermaid") {
+			return <MermaidDiagram source={block.content} />;
+		}
+		return undefined;
+	}, []);
+
 	const selectChapter = React.useCallback((nextId: string) => {
 		setChapterId(nextId);
 		syncChapterParam(nextId);
@@ -491,6 +504,7 @@ export function ChapterWorkView({ work }: ChapterWorkViewProps) {
 
 							<DocumentRenderer
 								blocks={parsedChapter.blocks}
+								renderCodeBlock={renderCodeBlock}
 								{...(hasDictionary
 									? {
 											resolveTokenDisplay,
