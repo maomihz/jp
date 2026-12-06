@@ -85,26 +85,30 @@ describe('validateChapterMarkdown', () => {
 })
 
 describe('validateDictionaryData', () => {
-  it('flags mismatched entry ids, invalid kind, and missing required fields', () => {
+  it('flags mismatched entry ids, invalid kind, missing required fields, and invalid inline syntax', () => {
     const result = validateDictionaryData(
       {
         農場: SAMPLE_DICTIONARY['農場'],
         語彙: {
           id: '別ID',
           kind: 'invalid',
-          kanji: '語彙',
+          kanji: '語彙《ごい',
           kana: '',
-          meaning: 'Vocabulary',
+          meaning: '{一人暮|ひとりぐ}らし',
           level: 'N2',
+          example: '[[農場]]へ行く。',
         },
       },
       'dictionary.json',
     )
 
-    assert.equal(result.errors.length, 3)
+    assert.equal(result.errors.length, 6)
     assert.match(result.errors[0], /mismatched id "別ID"/)
     assert.match(result.errors[1], /invalid kind "invalid"/)
     assert.match(result.errors[2], /missing non-empty "kana"/)
+    assert.match(result.errors[3], /\.kanji: malformed or unclosed Aozora ruby/)
+    assert.match(result.errors[4], /\.meaning: legacy "\{base\|reading\}" ruby is disallowed/)
+    assert.match(result.errors[5], /\.example: wikilink tokens are not allowed/)
   })
 })
 

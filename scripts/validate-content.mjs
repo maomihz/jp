@@ -39,6 +39,28 @@ function createSurfaceResolver(dictionary) {
   }
 }
 
+function validateInlineTextField(value, locationLabel, errors) {
+  const segments = value.split(/(`[^`\n]+`)/)
+  for (let segIndex = 0; segIndex < segments.length; segIndex += 2) {
+    const segment = segments[segIndex]
+    if (segment.includes('[[') || segment.includes(']]')) {
+      errors.push(`${locationLabel}: wikilink tokens are not allowed in dictionary fields`)
+    }
+    if (LEGACY_BRACE_PIPE_RUBY_PATTERN.test(segment)) {
+      errors.push(
+        `${locationLabel}: legacy "{base|reading}" ruby is disallowed in content/; use Aozora "漢字《かんじ》" or "｜熟語《じゅくご》"`,
+      )
+    }
+    const stripped = stripRubyOnly(segment)
+    if (stripped.includes('《') || stripped.includes('》')) {
+      errors.push(`${locationLabel}: malformed or unclosed Aozora ruby annotation`)
+    }
+    if (stripped.includes('｜')) {
+      errors.push(`${locationLabel}: stray ruby base delimiter "｜"`)
+    }
+  }
+}
+
 export function validateDictionaryData(data, fileLabel) {
   const errors = []
   if (!isPlainObject(data)) {
@@ -47,6 +69,7 @@ export function validateDictionaryData(data, fileLabel) {
 
   const requiredFields = ['id', 'kanji', 'kana', 'meaning', 'level']
   const optionalStringFields = ['pos', 'note', 'example']
+  const inlineTextFields = ['kanji', 'meaning', 'note', 'example']
   for (const [key, entry] of Object.entries(data)) {
     if (!isPlainObject(entry)) {
       errors.push(`${fileLabel}: entry "${key}" must be an object`)
@@ -68,6 +91,11 @@ export function validateDictionaryData(data, fileLabel) {
     for (const field of optionalStringFields) {
       if (entry[field] !== undefined && !isNonEmptyString(entry[field])) {
         errors.push(`${fileLabel}: entry "${key}" optional "${field}" must be a non-empty string`)
+      }
+    }
+    for (const field of inlineTextFields) {
+      if (isNonEmptyString(entry[field])) {
+        validateInlineTextField(entry[field], `${fileLabel}: entry "${key}".${field}`, errors)
       }
     }
   }
