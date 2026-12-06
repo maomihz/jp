@@ -1,6 +1,7 @@
 import * as React from "react";
 import type {
 	BlockNode,
+	CodeBlockNode,
 	InlineNode,
 	ListNode,
 	ReaderActions,
@@ -378,6 +379,7 @@ function renderHeading(
 export interface DocumentRendererProps extends ReaderActions {
 	blocks: readonly BlockNode[];
 	className?: string;
+	renderCodeBlock?: (block: CodeBlockNode) => React.ReactNode;
 }
 
 export function DocumentRenderer({
@@ -387,6 +389,7 @@ export function DocumentRenderer({
 	renderTokenPopover,
 	resolveTokenDisplay,
 	resolveTokenKind,
+	renderCodeBlock,
 }: DocumentRendererProps) {
 	const {
 		preferences: { fontSize },
@@ -427,7 +430,11 @@ export function DocumentRenderer({
 						);
 					case "list":
 						return <ListRenderer key={index} list={block} {...actionProps} />;
-					case "code":
+					case "code": {
+						const customBlock = renderCodeBlock?.(block);
+						if (customBlock !== undefined && customBlock !== null) {
+							return <React.Fragment key={index}>{customBlock}</React.Fragment>;
+						}
 						return (
 							<div
 								key={index}
@@ -445,6 +452,7 @@ export function DocumentRenderer({
 								</pre>
 							</div>
 						);
+					}
 					case "table":
 						return (
 							<div

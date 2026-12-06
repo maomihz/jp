@@ -223,4 +223,25 @@ describe("DocumentRenderer & ReaderProvider", () => {
 		);
 		expect(screen.queryByText("Active: 語A")).not.toBeInTheDocument();
 	});
+
+	it("delegates matching code blocks to renderCodeBlock and falls back to default code card", () => {
+		const doc = parseMarkdownDocument(
+			"```mermaid\nflowchart TD\nA --> B\n```\n\n```txt\nplain code\n```",
+		);
+		render(
+			<ReaderProvider>
+				<DocumentRenderer
+					blocks={doc.blocks}
+					renderCodeBlock={(block) =>
+						block.language === "mermaid" ? (
+							<div data-testid="custom-mermaid">{block.content}</div>
+						) : undefined
+					}
+				/>
+			</ReaderProvider>,
+		);
+
+		expect(screen.getByTestId("custom-mermaid")).toHaveTextContent("A --> B");
+		expect(screen.getByText("plain code")).toBeInTheDocument();
+	});
 });
