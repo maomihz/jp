@@ -31,6 +31,6 @@ Never blend roles in a single authoring pass:
 - **Curriculum rules:** Edits under `renshuu-n3-companion/` also obey `renshuu-n3-companion/AGENTS.md`.
 
 ## Verification Gate
-- After workspace or content changes: `npm run validate:content`, `npm test`, and `npm run build` must pass with zero regressions.
+- After workspace or content changes: `npm run lint`, `npm run validate:content`, `npm test`, and `npm run build` must pass with zero regressions.
 - After Teacher Pass 2 annotation commits: run `npm run validate:content -- --check-immutability <pass-1-ref>`.
 - After `renshuu-n3-companion/` changes: run its `ruff`, `unittest`, `node --test`, and `validate`/`build`/`verify` gate.
