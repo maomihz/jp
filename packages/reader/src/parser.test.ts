@@ -48,6 +48,22 @@ describe('parseInline', () => {
       },
     ])
   })
+  it('requires paired ruby delimiters and preserves kanji before {base|reading}', () => {
+    const nodes = parseInline('私{一人暮|ひとりぐ}らしと漢字《かんじ}と｜[[id]]《よみ》')
+    expect(nodes).toEqual([
+      { type: 'text', content: '私' },
+      { type: 'ruby', base: '一人暮', reading: 'ひとりぐ' },
+      { type: 'text', content: 'らしと漢字《かんじ}と｜' },
+      {
+        type: 'token',
+        id: 'id',
+        kind: 'vocab',
+        hasExplicitDisplay: false,
+        children: [{ type: 'text', content: 'id' }],
+      },
+      { type: 'text', content: '《よみ》' },
+    ])
+  })
 })
 
 describe('parseMarkdownDocument', () => {
@@ -92,6 +108,23 @@ describe('parseMarkdownDocument', () => {
     }
   })
 
+  it('preserves pipe delimiters inside tokens, brace ruby, and inline code within tables', () => {
+    const md = [
+      '| 表現 | 例 |',
+      '| --- | --- |',
+      '| [[id|得《え》る]] | {一人暮|ひとりぐ}らし `a | b` |',
+    ].join('\n')
+    const doc = parseMarkdownDocument(md)
+    const tableBlock = doc.blocks[0]
+    expect(tableBlock?.type).toBe('table')
+    if (tableBlock?.type === 'table') {
+      expect(tableBlock.rows).toHaveLength(1)
+      expect(tableBlock.rows[0]).toHaveLength(2)
+      expect(extractPlainText(tableBlock.rows[0]![0]!)).toBe('得る')
+      expect(extractPlainText(tableBlock.rows[0]![1]!)).toBe('一人暮らし a | b')
+    }
+  })
+
   it('handles whitespace-only list markers without hanging', () => {
     const doc = parseMarkdownDocument('- \n1. \n本文')
     expect(doc.blocks.map((block) => block.type)).toEqual(['list', 'list', 'paragraph'])
@@ -129,5 +162,9 @@ describe('stripAnnotations', () => {
         resolveTokenSurface: (id) => (id === 'あずかりじょ' ? '預かり所' : undefined),
       }),
     ).toBe(expected)
+
+    expect(stripAnnotations('私{一人暮|ひとりぐ}らし')).toBe('私一人暮らし')
+    expect(stripAnnotations('[[id|漢字]]《かんじ》')).toBe('漢字《かんじ》')
+    expect(stripAnnotations('漢字《かんじ}')).toBe('漢字《かんじ}')
   })
 })

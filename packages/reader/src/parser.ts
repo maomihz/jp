@@ -10,8 +10,9 @@ import type {
   TokenKind,
 } from './schema'
 
-const PIPE_RUBY_SOURCE = '｜([^｜\\n【】{}《》]+)[【{《]([^】}》\\n]+)[】}》]'
-const KANJI_RUBY_SOURCE = '([\\u4E00-\\u9FFF\\u3400-\\u4DBF々ヶヵ]+)[【{《]([^】}》\\n]+)[】}》]'
+const PAIRED_READING_SOURCE = '(?:《([^《》\\n]+)》|【([^【】\\n]+)】|\\{([^|{}\\n]+)\\})'
+const PIPE_RUBY_SOURCE = `｜([^｜\\n【】{}《》\\[\\]]+)${PAIRED_READING_SOURCE}`
+const KANJI_RUBY_SOURCE = `([\\u4E00-\\u9FFF\\u3400-\\u4DBF々ヶヵ]+)${PAIRED_READING_SOURCE}`
 const BRACE_PIPE_RUBY_SOURCE = '\\{([^|\\n{}]+)\\|([^}\\n]+)\\}'
 const TOKEN_SOURCE = '\\[\\[(?:(v|g):)?([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]'
 
@@ -19,9 +20,12 @@ const RUBY_PATTERN = new RegExp(
   `${PIPE_RUBY_SOURCE}|${KANJI_RUBY_SOURCE}|${BRACE_PIPE_RUBY_SOURCE}`,
   'g',
 )
-const TOKEN_PATTERN = new RegExp(TOKEN_SOURCE, 'g')
+const RUBY_OR_TOKEN_PATTERN = new RegExp(
+  `${PIPE_RUBY_SOURCE}|${KANJI_RUBY_SOURCE}|${BRACE_PIPE_RUBY_SOURCE}|${TOKEN_SOURCE}`,
+  'g',
+)
 
-// Matches optional explicit Aozora delimiter ｜base《reading》 or a kanji run before 【reading】 / {reading} / 《reading》,
+// Matches optional explicit Aozora delimiter ｜base《reading》 or a kanji run before paired 【reading】 / {reading} / 《reading》,
 // curriculum {base|reading}, inline tokens [[id|display]], <br/> breaks, inline code, bold, and italic.
 const INLINE_PATTERN = new RegExp(
   `${PIPE_RUBY_SOURCE}|${KANJI_RUBY_SOURCE}|${BRACE_PIPE_RUBY_SOURCE}|${TOKEN_SOURCE}|<br\\s*\\/?>|\`([^\`\\n]+)\`|\\*\\*(.+?)\\*\\*(?!\\*)|\\*([^*\\n]+)\\*`,
@@ -54,9 +58,13 @@ export function parseInline(input: string): InlineNode[] {
     const [
       fullMatch,
       pipeBase,
-      pipeReading,
+      pipeReadingAozora,
+      pipeReadingLenticular,
+      pipeReadingBrace,
       kanjiBase,
-      kanjiReading,
+      kanjiReadingAozora,
+      kanjiReadingLenticular,
+      kanjiReadingBrace,
       bracePipeBase,
       bracePipeReading,
       tokenPrefix,
@@ -66,6 +74,9 @@ export function parseInline(input: string): InlineNode[] {
       boldText,
       italicText,
     ] = match
+
+    const pipeReading = pipeReadingAozora ?? pipeReadingLenticular ?? pipeReadingBrace
+    const kanjiReading = kanjiReadingAozora ?? kanjiReadingLenticular ?? kanjiReadingBrace
 
     if (pipeBase !== undefined && pipeReading !== undefined) {
       nodes.push({ type: 'ruby', base: pipeBase, reading: pipeReading })
@@ -119,6 +130,24 @@ export interface StripAnnotationsOptions {
   readonly resolveTokenSurface?: (id: string) => string | undefined
 }
 
+function stripRubyOnly(text: string): string {
+  return text.replace(
+    RUBY_PATTERN,
+    (
+      _match,
+      pipeBase: string | undefined,
+      _p1: string | undefined,
+      _p2: string | undefined,
+      _p3: string | undefined,
+      kanjiBase: string | undefined,
+      _k1: string | undefined,
+      _k2: string | undefined,
+      _k3: string | undefined,
+      braceBase: string | undefined,
+    ) => pipeBase ?? kanjiBase ?? braceBase ?? '',
+  )
+}
+
 function stripInlineAnnotations(line: string, options?: StripAnnotationsOptions): string {
   return line
     .split(/(`[^`\n]+`)/)
@@ -126,21 +155,29 @@ function stripInlineAnnotations(line: string, options?: StripAnnotationsOptions)
       if (index % 2 === 1) {
         return segment
       }
-      const withoutTokens = segment.replace(
-        TOKEN_PATTERN,
-        (_match, _prefix: string | undefined, id: string, surface: string | undefined) =>
-          surface ?? options?.resolveTokenSurface?.(id) ?? id,
-      )
-      return withoutTokens.replace(
-        RUBY_PATTERN,
+      return segment.replace(
+        RUBY_OR_TOKEN_PATTERN,
         (
           _match,
           pipeBase: string | undefined,
-          _pipeReading: string | undefined,
+          _p1: string | undefined,
+          _p2: string | undefined,
+          _p3: string | undefined,
           kanjiBase: string | undefined,
-          _kanjiReading: string | undefined,
+          _k1: string | undefined,
+          _k2: string | undefined,
+          _k3: string | undefined,
           braceBase: string | undefined,
-        ) => pipeBase ?? kanjiBase ?? braceBase ?? '',
+          _braceReading: string | undefined,
+          _tokenPrefix: string | undefined,
+          tokenId: string | undefined,
+          tokenSurface: string | undefined,
+        ) => {
+          if (tokenId !== undefined) {
+            return stripRubyOnly(tokenSurface ?? options?.resolveTokenSurface?.(tokenId) ?? tokenId)
+          }
+          return pipeBase ?? kanjiBase ?? braceBase ?? ''
+        },
       )
     })
     .join('')
@@ -196,18 +233,51 @@ function splitTableRow(line: string): string[] {
   const cells: string[] = []
   let current = ''
   let escaped = false
-  for (const ch of trimmed) {
+  let inToken = false
+  let braceDepth = 0
+  let inCode = false
+
+  for (let index = 0; index < trimmed.length; index += 1) {
+    const ch = trimmed[index]!
     if (escaped) {
       current += ch
       escaped = false
-    } else if (ch === '\\') {
-      escaped = true
-    } else if (ch === '|') {
-      cells.push(current.trim())
-      current = ''
-    } else {
-      current += ch
+      continue
     }
+    if (ch === '\\') {
+      escaped = true
+      continue
+    }
+    if (ch === '`') {
+      inCode = !inCode
+      current += ch
+      continue
+    }
+    if (!inCode) {
+      if (!inToken && ch === '[' && trimmed[index + 1] === '[') {
+        inToken = true
+        current += '[['
+        index += 1
+        continue
+      }
+      if (inToken && ch === ']' && trimmed[index + 1] === ']') {
+        inToken = false
+        current += ']]'
+        index += 1
+        continue
+      }
+      if (ch === '{') {
+        braceDepth += 1
+      } else if (ch === '}' && braceDepth > 0) {
+        braceDepth -= 1
+      }
+      if (ch === '|' && !inToken && braceDepth === 0) {
+        cells.push(current.trim())
+        current = ''
+        continue
+      }
+    }
+    current += ch
   }
   cells.push(current.trim())
   return cells
