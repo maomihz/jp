@@ -5,6 +5,7 @@ import {
   RecallText,
   parseInline,
   parseMarkdownDocument,
+  stripAnnotations,
   useReader,
 } from '@jp/reader'
 import type { InlineNode, TokenNode } from '@jp/reader'
@@ -202,23 +203,38 @@ export function ChapterWorkView({
     [vocabItems],
   )
 
+  const searchableVocab = React.useMemo(
+    () =>
+      vocabItems.map((item) => ({
+        item,
+        searchText: [
+          item.kanji,
+          stripAnnotations(item.kanji),
+          item.kana,
+          item.meaning,
+          item.example,
+          stripAnnotations(item.example),
+        ]
+          .join('\n')
+          .toLowerCase(),
+      })),
+    [vocabItems],
+  )
+
   const filteredVocab = React.useMemo(() => {
     const trimmed = query.trim().toLowerCase()
-    return vocabItems.filter((item) => {
-      if (levelFilter !== ALL_LEVEL_KEY && item.level !== levelFilter) {
-        return false
-      }
-      if (!trimmed) {
-        return true
-      }
-      return (
-        item.kanji.toLowerCase().includes(trimmed) ||
-        item.kana.toLowerCase().includes(trimmed) ||
-        item.meaning.toLowerCase().includes(trimmed) ||
-        item.example.toLowerCase().includes(trimmed)
-      )
-    })
-  }, [vocabItems, levelFilter, query])
+    return searchableVocab
+      .filter(({ item, searchText }) => {
+        if (levelFilter !== ALL_LEVEL_KEY && item.level !== levelFilter) {
+          return false
+        }
+        if (!trimmed) {
+          return true
+        }
+        return searchText.includes(trimmed)
+      })
+      .map(({ item }) => item)
+  }, [searchableVocab, levelFilter, query])
 
   const resolveTokenDisplay = React.useCallback(
     (node: TokenNode): readonly InlineNode[] | undefined => {

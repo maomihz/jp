@@ -1,4 +1,5 @@
 import * as React from 'react'
+import mh2ndgManifest from '../../../content/games/mh2ndg/manifest.json'
 import type { DictionaryEntry, LoadedChapterWork, WorkManifest } from './ChapterWorkView'
 
 export type WorkCategory = 'book' | 'game' | 'curriculum'
@@ -64,6 +65,34 @@ export function createLazyChapterWork(
   })
 }
 
+export interface ChapterWorkRegistration {
+  readonly manifest: WorkManifest
+  readonly meta?: string
+  readonly defaultRecallAvailable: boolean
+  readonly loadContent: () => Promise<Omit<LoadedChapterWork, 'manifest'>>
+}
+
+export function defineChapterWork({
+  manifest,
+  meta,
+  defaultRecallAvailable,
+  loadContent,
+}: ChapterWorkRegistration): WorkDefinition {
+  return {
+    id: manifest.id,
+    category: manifest.category,
+    title: manifest.title,
+    subtitle: manifest.subtitle,
+    level: manifest.level,
+    meta: meta ?? `全${manifest.chapters.length}章`,
+    defaultRecallAvailable,
+    component: createLazyChapterWork(async () => ({
+      manifest,
+      ...(await loadContent()),
+    })),
+  }
+}
+
 const mh2ndgChapterLoaders = import.meta.glob<string>(
   '../../../content/games/mh2ndg/chapters/*.md',
   { query: '?raw', import: 'default' },
@@ -106,27 +135,21 @@ export const WORKS: readonly WorkDefinition[] = [
       () => import('../../../library/namiya_n2_reading_guide.md?raw'),
     ),
   },
-  {
-    id: 'mh2ndg',
-    category: 'game',
-    title: 'モンスターハンターポータブル 2nd G',
-    subtitle: 'ポッケ村・狩猟システム読解ガイド＆語彙辞書',
-    level: 'N3–N1',
-    meta: '全10章・ポップアップ辞書',
+  defineChapterWork({
+    manifest: mh2ndgManifest as WorkManifest,
+    meta: `全${mh2ndgManifest.chapters.length}章・ポップアップ辞書`,
     defaultRecallAvailable: true,
-    component: createLazyChapterWork(async () => {
-      const [manifestMod, dictMod, chaptersByFile] = await Promise.all([
-        import('../../../content/games/mh2ndg/manifest.json'),
+    loadContent: async () => {
+      const [dictMod, chaptersByFile] = await Promise.all([
         import('../../../content/games/mh2ndg/dictionary.json'),
         loadChapterMap(mh2ndgChapterLoaders),
       ])
       return {
-        manifest: manifestMod.default as WorkManifest,
         dictionary: dictMod.default as Record<string, DictionaryEntry>,
         chaptersByFile,
       }
-    }),
-  },
+    },
+  }),
   {
     id: 'n3-grammar',
     category: 'curriculum',

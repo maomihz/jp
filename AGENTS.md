@@ -25,7 +25,7 @@ Never blend roles in a single authoring pass:
   - `manifest.json`: `{ id, category: "book"|"game"|"curriculum", title, subtitle, level, badge?, chapters: [{ id, title, subtitle?, summary?, file }] }`
   - `chapters/*.md`: one Markdown file per entry in `manifest.json` (no unreferenced `.md` files).
   - `dictionary.json` (optional; required when chapters contain `[[...]]` tokens): object keyed by `id` with `{ id, kanji, kana, meaning, level, example }`.
-- **Portal registration:** Register works explicitly in `apps/portal/src/catalog.ts` via `createLazyChapterWork(...)` (multi-chapter works under `content/`) or `createLazyGuideWork(...)` (single-file reading guides under `library/`). No implicit filesystem globbing — registration stays compile-time checked and code-split.
+- **Portal registration:** Register works explicitly in `apps/portal/src/catalog.ts` via `defineChapterWork(...)` (importing `manifest.json` directly while lazy-loading `chapters/*.md` and `dictionary.json`) or `createLazyGuideWork(...)` (single-file reading guides under `library/`). No implicit filesystem globbing — registration stays compile-time checked and code-split.
 - **Local media isolation:** Downloaded audio, binary `.epub` files, and extracted book dumps stay in gitignored `data/` directories and must never be bundled into `apps/portal/dist/`.
 - **Curriculum rules:** Edits under `renshuu-n3-companion/` also obey `renshuu-n3-companion/AGENTS.md`.
 

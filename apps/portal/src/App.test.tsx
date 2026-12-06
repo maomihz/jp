@@ -1,6 +1,9 @@
+import { ReaderProvider } from '@jp/reader'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { App } from './App'
+import { ChapterWorkView } from './ChapterWorkView'
+import type { LoadedChapterWork } from './ChapterWorkView'
 
 describe('Portal App', () => {
   it('renders the Library shelf on / without reader controls and opens works cleanly', async () => {
@@ -115,5 +118,44 @@ describe('Portal App', () => {
     render(<App />)
 
     expect(await screen.findByText(/第6課・L06/)).toBeInTheDocument()
+  })
+
+  it('matches plain Japanese queries against inline-ruby dictionary entries in ChapterWorkView', () => {
+    const sampleWork: LoadedChapterWork = {
+      manifest: {
+        id: 'sample-book',
+        category: 'book',
+        title: 'テスト書籍',
+        subtitle: '検索テスト',
+        level: 'N2',
+        chapters: [{ id: 'c01', title: '第一章', file: 'chapters/01.md' }],
+      },
+      chaptersByFile: { 'chapters/01.md': '本文テスト。' },
+      dictionary: {
+        zaru: {
+          id: 'zaru',
+          kanji: '〜ざるを得《え》ない',
+          kana: '〜ざるをえない',
+          meaning: 'Cannot help but.',
+          level: 'N2 Grammar',
+          example: '過酷《かこく》な狩猟《しゅりょう》を生き抜かざるを得《え》ない。',
+        },
+      },
+    }
+
+    render(
+      <ReaderProvider>
+        <ChapterWorkView work={sampleWork} onRecallAvailabilityChange={() => {}} />
+      </ReaderProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /語彙 \(/ }))
+    const searchInput = screen.getByRole('searchbox', { name: '語彙を検索' })
+
+    fireEvent.change(searchInput, { target: { value: 'ざるを得ない' } })
+    expect(screen.getByText('Cannot help but.')).toBeInTheDocument()
+
+    fireEvent.change(searchInput, { target: { value: '過酷な狩猟' } })
+    expect(screen.getByText('Cannot help but.')).toBeInTheDocument()
   })
 })
