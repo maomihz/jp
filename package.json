@@ -10,6 +10,11 @@
     "dev": "npm --workspace=apps/portal run dev",
     "build": "npm --workspace=packages/reader run typecheck && npm --workspace=apps/portal run build",
     "test": "npm --workspace=packages/reader run test && npm --workspace=apps/portal run test && node --test scripts/validate-content.test.mjs",
+    "lint": "biome check .",
+    "format": "biome check --write .",
     "validate:content": "node scripts/validate-content.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9"
   }
 }

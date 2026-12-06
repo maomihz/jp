@@ -82,6 +82,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint and format check with Biome
+        run: npm run lint
+
       - name: Validate structured content
         run: npm run validate:content
 

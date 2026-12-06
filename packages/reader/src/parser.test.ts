@@ -118,9 +118,10 @@ describe('parseMarkdownDocument', () => {
     expect(tableBlock?.type).toBe('table')
     if (tableBlock?.type === 'table') {
       expect(tableBlock.rows).toHaveLength(1)
-      expect(tableBlock.rows[0]).toHaveLength(2)
-      expect(extractPlainText(tableBlock.rows[0]![0]!)).toBe('得る')
-      expect(extractPlainText(tableBlock.rows[0]![1]!)).toBe('一人暮らし a | b')
+      const [firstRow] = tableBlock.rows
+      expect(firstRow).toHaveLength(2)
+      expect(extractPlainText(firstRow?.[0] ?? [])).toBe('得る')
+      expect(extractPlainText(firstRow?.[1] ?? [])).toBe('一人暮らし a | b')
     }
   })
 

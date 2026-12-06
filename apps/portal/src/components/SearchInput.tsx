@@ -29,8 +29,7 @@ export function SearchInput({
     <div className={`relative ${className}`}>
       <input
         ref={inputRef}
-        type="text"
-        role="searchbox"
+        type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}

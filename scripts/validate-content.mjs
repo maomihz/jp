@@ -257,7 +257,7 @@ export function validateChapterMarkdown({ markdown, fileLabel, dictionary }) {
         const id = rawId.trim()
         if (!id || id !== rawId) {
           errors.push(`${fileLabel}:${lineNumber}: malformed token id "${rawId}"`)
-        } else if (!dictionary || !Object.prototype.hasOwnProperty.call(dictionary, id)) {
+        } else if (!dictionary || !Object.hasOwn(dictionary, id)) {
           errors.push(`${fileLabel}:${lineNumber}: unknown dictionary token id "${id}"`)
         }
         if (surface !== undefined && surface.trim().length === 0) {

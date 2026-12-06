@@ -67,6 +67,32 @@ export function RubyText({
   )
 }
 
+function BlurRecallButton({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
+  const [revealed, setRevealed] = React.useState(false)
+
+  return (
+    <button
+      type="button"
+      aria-pressed={revealed}
+      title={revealed ? 'クリックで隠す' : 'クリックまたはホバーで表示'}
+      onClick={() => setRevealed((prev) => !prev)}
+      className={`inline-block cursor-pointer border-0 bg-transparent p-0 text-left font-inherit text-inherit rounded-sm transition-[filter,opacity] duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/60 ${
+        revealed
+          ? 'blur-0'
+          : 'blur-[5px] select-none hover:blur-0 focus:blur-0'
+      } ${className}`}
+    >
+      {children}
+    </button>
+  )
+}
+
 export function RecallText({
   children,
   className = '',
@@ -77,38 +103,12 @@ export function RecallText({
   const {
     preferences: { recallMode },
   } = useReader()
-  const [revealed, setRevealed] = React.useState(false)
-
-  React.useEffect(() => {
-    setRevealed(false)
-  }, [recallMode])
 
   if (recallMode === 'show') {
     return <span className={className}>{children}</span>
   }
 
-  return (
-    <span
-      role="button"
-      tabIndex={0}
-      aria-pressed={revealed}
-      title={revealed ? 'クリックで隠す' : 'クリックまたはホバーで表示'}
-      onClick={() => setRevealed((prev) => !prev)}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          setRevealed((prev) => !prev)
-        }
-      }}
-      className={`inline-block cursor-pointer rounded-sm transition-[filter,opacity] duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/60 ${
-        revealed
-          ? 'blur-0'
-          : 'blur-[5px] select-none hover:blur-0 focus:blur-0'
-      } ${className}`}
-    >
-      {children}
-    </span>
-  )
+  return <BlurRecallButton className={className}>{children}</BlurRecallButton>
 }
 
 function TokenChip({
@@ -252,6 +252,10 @@ export function InlineRenderer({
                 />
               </em>
             )
+          }
+          default: {
+            const exhaustive: never = node
+            return exhaustive
           }
         }
       })}
@@ -441,6 +445,10 @@ export function DocumentRenderer({
             )
           case 'divider':
             return <hr key={index} className="my-6 border-stone-200 dark:border-stone-800" />
+          default: {
+            const exhaustive: never = block
+            return exhaustive
+          }
         }
       })}
     </article>

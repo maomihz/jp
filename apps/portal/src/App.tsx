@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { ReaderProvider, useReader } from '@jp/reader'
 import type { FuriganaMode, ReaderFontSize, RecallMode } from '@jp/reader'
-import { resolveWorkFromSearch } from './catalog'
+import { resolveWorkFromSearch, WorkView } from './catalog'
 import type { WorkDefinition } from './catalog'
 import { SegmentedControl } from './components/SegmentedControl'
 import type { SegmentedOption } from './components/SegmentedControl'
@@ -85,8 +85,6 @@ function PortalShell() {
   React.useEffect(() => {
     document.title = activeWork ? `${activeWork.title} — 日本語書棚` : '日本語書棚'
   }, [activeWork])
-
-  const ActiveWorkComponent = activeWork?.component
 
   return (
     <div className="min-h-screen bg-[#faf8f5] text-stone-900 dark:bg-stone-950 dark:text-stone-100">
@@ -175,9 +173,9 @@ function PortalShell() {
         </div>
       </header>
 
-      {ActiveWorkComponent && activeWork ? (
+      {activeWork ? (
         <React.Suspense fallback={<WorkLoadingFallback />}>
-          <ActiveWorkComponent key={activeWork.id} />
+          <WorkView key={activeWork.id} work={activeWork} />
         </React.Suspense>
       ) : (
         <LibraryShelfView onSelectWork={(workId) => navigateToWork(workId)} />

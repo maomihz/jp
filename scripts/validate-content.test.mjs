@@ -88,7 +88,7 @@ describe('validateDictionaryData', () => {
   it('flags mismatched entry ids, invalid kind, missing required fields, and invalid inline syntax', () => {
     const result = validateDictionaryData(
       {
-        農場: SAMPLE_DICTIONARY['農場'],
+        農場: SAMPLE_DICTIONARY.農場,
         語彙: {
           id: '別ID',
           kind: 'invalid',

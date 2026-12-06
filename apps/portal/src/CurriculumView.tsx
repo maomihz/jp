@@ -22,17 +22,11 @@ function formatQuestionType(type: string): string {
 }
 
 function LessonQuiz({
-  lessonId,
   questions,
 }: {
-  lessonId: string
   questions: readonly QuizQuestion[]
 }) {
   const [selected, setSelected] = React.useState<Record<string, number>>({})
-
-  React.useEffect(() => {
-    setSelected({})
-  }, [lessonId])
 
   if (questions.length === 0) {
     return null
@@ -112,7 +106,7 @@ function LessonQuiz({
 
                 return (
                   <button
-                    key={cIndex}
+                    key={`${question.question_id}-${choice}`}
                     type="button"
                     onClick={() =>
                       setSelected((prev) => ({ ...prev, [question.question_id]: cIndex }))
@@ -204,8 +198,11 @@ function LessonView({
                     </tr>
                   </thead>
                   <tbody>
-                    {gp.formation.map((rule, idx) => (
-                      <tr key={idx} className="border-t border-stone-100 dark:border-stone-800">
+                    {gp.formation.map((rule) => (
+                      <tr
+                        key={`${rule.pos}-${rule.rule}`}
+                        className="border-t border-stone-100 dark:border-stone-800"
+                      >
                         <td className="px-3 py-2 font-medium text-stone-700 dark:text-stone-300">
                           {rule.pos}
                         </td>
@@ -221,8 +218,8 @@ function LessonView({
 
             {gp.examples.length > 0 && (
               <ul className="mt-4 space-y-2.5">
-                {gp.examples.map((ex, idx) => (
-                  <li key={idx} className="rounded-lg bg-stone-50 p-3 dark:bg-stone-950">
+                {gp.examples.map((ex) => (
+                  <li key={ex.ja_ruby} className="rounded-lg bg-stone-50 p-3 dark:bg-stone-950">
                     <p className="font-medium text-stone-950 dark:text-stone-50">
                       <InlineText text={ex.ja_ruby} />
                     </p>
@@ -236,8 +233,8 @@ function LessonView({
 
             {gp.pitfalls.length > 0 && (
               <ul className="mt-4 list-disc space-y-1 pl-5 text-[0.82em] text-stone-600 dark:text-stone-400">
-                {gp.pitfalls.map((pitfall, idx) => (
-                  <li key={idx}>
+                {gp.pitfalls.map((pitfall) => (
+                  <li key={pitfall}>
                     <InlineText text={pitfall} />
                   </li>
                 ))}
@@ -247,7 +244,7 @@ function LessonView({
         ))}
       </div>
 
-      <LessonQuiz lessonId={lesson.lesson_id} questions={lesson.practice_quiz ?? []} />
+      <LessonQuiz key={lesson.lesson_id} questions={lesson.practice_quiz ?? []} />
 
       <PrevNextNav
         {...(onPrev ? { prev: { label: prevLabel ?? '前のレッスン', onClick: onPrev } } : {})}
@@ -276,9 +273,9 @@ function MatrixView({ matrix }: { matrix: SynonymMatrix }) {
         <table className="w-full border-collapse text-left text-[0.88em]">
           <thead className="bg-stone-100 text-stone-900 dark:bg-stone-900 dark:text-stone-100">
             <tr>
-              {matrix.columns.map((col, idx) => (
+              {matrix.columns.map((col) => (
                 <th
-                  key={idx}
+                  key={col}
                   scope="col"
                   className="border-b border-stone-200 px-3 py-2 font-semibold dark:border-stone-800"
                 >
@@ -288,18 +285,24 @@ function MatrixView({ matrix }: { matrix: SynonymMatrix }) {
             </tr>
           </thead>
           <tbody>
-            {matrix.rows.map((row, rIdx) => (
-              <tr
-                key={rIdx}
-                className="border-b border-stone-100 last:border-b-0 dark:border-stone-800/70"
-              >
-                {row.map((cell, cIdx) => (
-                  <td key={cIdx} className="px-3 py-2 align-top">
-                    <InlineText text={cell} />
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {matrix.rows.map((row) => {
+              const rowKey = row.join('|')
+              return (
+                <tr
+                  key={rowKey}
+                  className="border-b border-stone-100 last:border-b-0 dark:border-stone-800/70"
+                >
+                  {row.map((cell, cIdx) => (
+                    <td
+                      key={`${rowKey}-${matrix.columns[cIdx] ?? cell}`}
+                      className="px-3 py-2 align-top"
+                    >
+                      <InlineText text={cell} />
+                    </td>
+                  ))}
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>
@@ -309,9 +312,9 @@ function MatrixView({ matrix }: { matrix: SynonymMatrix }) {
           <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
             最小対テスト
           </h2>
-          {matrix.minimal_pair_test.map((pair, idx) => (
+          {matrix.minimal_pair_test.map((pair) => (
             <div
-              key={idx}
+              key={pair.pair_title}
               className="rounded-xl border border-stone-200 bg-white p-4 text-[0.9em] dark:border-stone-800 dark:bg-stone-900"
             >
               <p className="font-semibold text-stone-900 dark:text-stone-100">{pair.pair_title}</p>
@@ -429,15 +432,15 @@ export function CurriculumView() {
   )
 
   const activeUnit =
-    CURRICULUM_UNITS.find((u) => u.unit_number === unitNumber) ?? CURRICULUM_UNITS[0]!
+    CURRICULUM_UNITS.find((u) => u.unit_number === unitNumber) ?? CURRICULUM_UNITS[0]
   const activeLesson =
-    activeUnit.lessons.find((l) => l.lesson_id === lessonId) ?? activeUnit.lessons[0]!
+    activeUnit?.lessons.find((l) => l.lesson_id === lessonId) ?? activeUnit?.lessons[0]
   const activeMatrix =
-    SYNONYM_MATRICES.find((m) => m.matrix_id === matrixId) ?? SYNONYM_MATRICES[0]!
+    SYNONYM_MATRICES.find((m) => m.matrix_id === matrixId) ?? SYNONYM_MATRICES[0]
 
-  const activeGlobalIndex = allLessons.findIndex(
-    (entry) => entry.lesson.lesson_id === activeLesson.lesson_id,
-  )
+  const activeGlobalIndex = activeLesson
+    ? allLessons.findIndex((entry) => entry.lesson.lesson_id === activeLesson.lesson_id)
+    : -1
   const prevEntry = activeGlobalIndex > 0 ? allLessons[activeGlobalIndex - 1] : undefined
   const nextEntry =
     activeGlobalIndex >= 0 && activeGlobalIndex < allLessons.length - 1
@@ -448,6 +451,9 @@ export function CurriculumView() {
 
   const matchingLessons = React.useMemo(() => {
     if (!normalizedQuery) {
+      if (!activeUnit) {
+        return []
+      }
       return activeUnit.lessons.map((lesson) => ({ unitNumber: activeUnit.unit_number, lesson }))
     }
     return allLessons.filter(({ lesson }) => {
@@ -485,6 +491,10 @@ export function CurriculumView() {
     ],
     [],
   )
+
+  if (!activeUnit || !activeLesson || !activeMatrix) {
+    return null
+  }
 
   const sidebarHeader = (
     <div className="space-y-3">

@@ -17,7 +17,25 @@ export function SidebarLayout({
 }: SidebarLayoutProps) {
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false)
   const navContainerId = React.useId()
+  const navContainerRef = React.useRef<HTMLDivElement | null>(null)
   const hasCollapsibleContent = Boolean(sidebarNav || sidebarFooter)
+
+  React.useEffect(() => {
+    if (!mobileNavOpen) {
+      return
+    }
+    const container = navContainerRef.current
+    if (!container) {
+      return
+    }
+    const handleNavActivate = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest('a, button')) {
+        setMobileNavOpen(false)
+      }
+    }
+    container.addEventListener('click', handleNavActivate)
+    return () => container.removeEventListener('click', handleNavActivate)
+  }, [mobileNavOpen])
 
   return (
     <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-8 lg:py-8">
@@ -38,15 +56,7 @@ export function SidebarLayout({
             </button>
             <div
               id={navContainerId}
-              onClick={(event) => {
-                if (
-                  mobileNavOpen &&
-                  event.target instanceof Element &&
-                  event.target.closest('a, button')
-                ) {
-                  setMobileNavOpen(false)
-                }
-              }}
+              ref={navContainerRef}
               className={mobileNavOpen ? 'space-y-4' : 'hidden space-y-4 lg:block'}
             >
               {sidebarNav}

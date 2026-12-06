@@ -23,10 +23,9 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   if (variant === 'panel') {
     return (
-      <div
-        role="group"
+      <fieldset
         aria-label={ariaLabel}
-        className={`grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-stone-100 p-1 text-xs dark:bg-stone-950 ${className}`}
+        className={`m-0 grid auto-cols-fr grid-flow-col gap-1 rounded-lg border-0 bg-stone-100 p-1 text-xs dark:bg-stone-950 ${className}`}
       >
         {options.map((option) => {
           const active = value === option.value
@@ -47,15 +46,14 @@ export function SegmentedControl<T extends string>({
             </button>
           )
         })}
-      </div>
+      </fieldset>
     )
   }
 
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label={ariaLabel}
-      className={`flex overflow-hidden rounded-md border border-stone-300 bg-white dark:border-stone-700 dark:bg-stone-900 ${className}`}
+      className={`m-0 flex overflow-hidden rounded-md border border-stone-300 bg-white p-0 dark:border-stone-700 dark:bg-stone-900 ${className}`}
     >
       {options.map((option) => {
         const active = value === option.value
@@ -76,6 +74,6 @@ export function SegmentedControl<T extends string>({
           </button>
         )
       })}
-    </div>
+    </fieldset>
   )
 }

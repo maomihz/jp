@@ -124,6 +124,10 @@ export function extractPlainText(nodes: readonly InlineNode[]): string {
         case 'token':
         case 'emphasis':
           return extractPlainText(node.children)
+        default: {
+          const exhaustive: never = node
+          return exhaustive
+        }
       }
     })
     .join('')
@@ -139,7 +143,10 @@ function splitTableRow(line: string): string[] {
   let inCode = false
 
   for (let index = 0; index < trimmed.length; index += 1) {
-    const ch = trimmed[index]!
+    const ch = trimmed[index]
+    if (ch === undefined) {
+      continue
+    }
     if (escaped) {
       current += ch
       escaped = false
@@ -224,7 +231,7 @@ function parseListBlock(
   baseIndent: number,
 ): { list: ListNode; nextIndex: number } {
   const firstMatch = LIST_ITEM_PATTERN.exec(lines[startIndex] ?? '')
-  const ordered = firstMatch ? /^\d+\.$/.test(firstMatch[2]!) : false
+  const ordered = /^\d+\.$/.test(firstMatch?.[2] ?? '')
   const items: ListItem[] = []
   let index = startIndex
 
@@ -234,8 +241,8 @@ function parseListBlock(
     if (!match) {
       break
     }
-    const indent = match[1]!.length
-    const isOrderedItem = /^\d+\.$/.test(match[2]!)
+    const indent = (match[1] ?? '').length
+    const isOrderedItem = /^\d+\.$/.test(match[2] ?? '')
     if (indent < baseIndent || (indent === baseIndent && isOrderedItem !== ordered)) {
       break
     }
@@ -249,7 +256,7 @@ function parseListBlock(
       continue
     }
 
-    const firstLine = match[3]!.trim()
+    const firstLine = (match[3] ?? '').trim()
     const itemLines = firstLine ? [firstLine] : []
     index += 1
     while (index < lines.length && firstLine !== '') {
@@ -283,8 +290,8 @@ export function parseMarkdownDocument(markdown: string): ParsedDocument {
     }
 
     const fenceMatch = /^(`{3,})([^\s`]*)/.exec(trimmed)
-    if (fenceMatch) {
-      const fence = fenceMatch[1]!
+    if (fenceMatch?.[1]) {
+      const fence = fenceMatch[1]
       const language = fenceMatch[2] || undefined
       const closePattern = new RegExp(`^\`{${fence.length},}\\s*$`)
       const codeLines: string[] = []
@@ -303,9 +310,9 @@ export function parseMarkdownDocument(markdown: string): ParsedDocument {
     }
 
     const headingMatch = /^(#{1,6})\s+(.+)$/.exec(trimmed)
-    if (headingMatch) {
-      const level = headingMatch[1]!.length as HeadingLevel
-      const children = parseInline(headingMatch[2]!.trim())
+    if (headingMatch?.[1] && headingMatch[2]) {
+      const level = headingMatch[1].length as HeadingLevel
+      const children = parseInline(headingMatch[2].trim())
       headingCounter += 1
       const id = `section-${headingCounter}`
       blocks.push({ type: 'heading', level, id, children })
@@ -350,7 +357,7 @@ export function parseMarkdownDocument(markdown: string): ParsedDocument {
 
     const listMatch = LIST_ITEM_PATTERN.exec(line)
     if (listMatch) {
-      const { list, nextIndex } = parseListBlock(lines, index, listMatch[1]!.length)
+      const { list, nextIndex } = parseListBlock(lines, index, (listMatch[1] ?? '').length)
       blocks.push(list)
       index = nextIndex
       continue

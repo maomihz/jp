@@ -13,15 +13,26 @@ export const WORK_CATEGORY_LABELS: Readonly<Record<WorkCategory, string>> = {
   curriculum: 'カリキュラム',
 }
 
-export interface WorkDefinition {
+interface WorkMetadata {
   readonly id: string
   readonly category: WorkCategory
   readonly title: string
   readonly subtitle: string
   readonly level: string
   readonly meta: string
-  readonly component: React.LazyExoticComponent<React.ComponentType>
 }
+
+export interface ChapterWorkDefinition extends WorkMetadata {
+  readonly kind: 'chapter'
+  readonly manifest: WorkManifest
+  readonly loadContent: () => Promise<Omit<LoadedChapterWork, 'manifest'>>
+}
+
+export interface CurriculumWorkDefinition extends WorkMetadata {
+  readonly kind: 'curriculum'
+}
+
+export type WorkDefinition = ChapterWorkDefinition | CurriculumWorkDefinition
 
 export interface ChapterWorkRegistration {
   readonly manifest: WorkManifest
@@ -33,27 +44,93 @@ export function defineChapterWork({
   manifest,
   meta,
   loadContent,
-}: ChapterWorkRegistration): WorkDefinition {
-  const component = React.lazy(async () => {
-    const [{ ChapterWorkView }, content] = await Promise.all([
-      import('./ChapterWorkView'),
-      loadContent(),
-    ])
-    const work: LoadedChapterWork = { manifest, ...content }
-    const BoundChapterWorkView: React.ComponentType = () =>
-      React.createElement(ChapterWorkView, { work })
-    return { default: BoundChapterWorkView }
-  })
-
+}: ChapterWorkRegistration): ChapterWorkDefinition {
   return {
+    kind: 'chapter',
     id: manifest.id,
     category: manifest.category,
     title: manifest.title,
     subtitle: manifest.subtitle,
     level: manifest.level,
     meta: meta ?? `全${manifest.chapters.length}章`,
-    component,
+    manifest,
+    loadContent,
   }
+}
+
+interface ResolvedChapterWork {
+  readonly View: React.ComponentType<{ readonly work: LoadedChapterWork }>
+  readonly work: LoadedChapterWork
+}
+
+const LazyCurriculumView = React.lazy(async () => {
+  const { CurriculumView } = await import('./CurriculumView')
+  return { default: CurriculumView }
+})
+
+const resolvedChapterWorkCache = new Map<string, ResolvedChapterWork>()
+const pendingChapterWorkCache = new Map<string, Promise<ResolvedChapterWork>>()
+
+function loadChapterWork(definition: ChapterWorkDefinition): Promise<ResolvedChapterWork> {
+  const pending = pendingChapterWorkCache.get(definition.id)
+  if (pending) {
+    return pending
+  }
+  const promise = Promise.all([import('./ChapterWorkView'), definition.loadContent()]).then(
+    ([{ ChapterWorkView }, content]) => {
+      const resolved: ResolvedChapterWork = {
+        View: ChapterWorkView,
+        work: { manifest: definition.manifest, ...content },
+      }
+      resolvedChapterWorkCache.set(definition.id, resolved)
+      return resolved
+    },
+  )
+  pendingChapterWorkCache.set(definition.id, promise)
+  return promise
+}
+
+function LoadedChapterWorkView({ definition }: { definition: ChapterWorkDefinition }) {
+  const [resolved, setResolved] = React.useState<ResolvedChapterWork | undefined>(() =>
+    resolvedChapterWorkCache.get(definition.id),
+  )
+
+  React.useEffect(() => {
+    const cached = resolvedChapterWorkCache.get(definition.id)
+    if (cached) {
+      setResolved(cached)
+      return
+    }
+    let cancelled = false
+    void loadChapterWork(definition).then((loaded) => {
+      if (!cancelled) {
+        setResolved(loaded)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [definition])
+
+  if (!resolved) {
+    return React.createElement(
+      'div',
+      {
+        className:
+          'mx-auto max-w-4xl px-4 py-16 text-center text-sm text-stone-500 dark:text-stone-400',
+      },
+      '読み込み中…',
+    )
+  }
+
+  return React.createElement(resolved.View, { work: resolved.work })
+}
+
+export function WorkView({ work }: { work: WorkDefinition }) {
+  if (work.kind === 'curriculum') {
+    return React.createElement(LazyCurriculumView)
+  }
+  return React.createElement(LoadedChapterWorkView, { definition: work })
 }
 
 const namiyaChapterLoaders = import.meta.glob<string>(
@@ -78,11 +155,6 @@ async function loadChapterMap(
   )
   return Object.fromEntries(entries)
 }
-
-const LazyCurriculumView = React.lazy(async () => {
-  const { CurriculumView } = await import('./CurriculumView')
-  return { default: CurriculumView }
-})
 
 export const WORKS: readonly WorkDefinition[] = [
   defineChapterWork({
@@ -114,13 +186,13 @@ export const WORKS: readonly WorkDefinition[] = [
     },
   }),
   {
+    kind: 'curriculum',
     id: 'n3-grammar',
     category: 'curriculum',
     title: 'JLPT N3 文法',
     subtitle: '単元別レッスン・確認クイズ・類義表現マトリクス',
     level: 'JLPT N3',
     meta: '全12単元・類義表現12表',
-    component: LazyCurriculumView,
   },
 ]
 
