@@ -135,7 +135,7 @@ function DictionaryPopoverCard({
             {formatLevelLabel(item.level)}
           </span>
           <h3 className="mt-1.5 text-lg font-bold text-stone-950 dark:text-stone-50">
-            {item.kanji}
+            <InlineText text={item.kanji} />
           </h3>
           {item.kana !== item.kanji && (
             <p className="text-xs text-stone-500 dark:text-stone-400">{item.kana}</p>
@@ -189,8 +189,8 @@ export function ChapterWorkView({
     0,
     chapters.findIndex((c) => c.id === chapterId),
   )
-  const activeChapter = chapters[activeIndex] ?? chapters[0]!
-  const activeMarkdown = chaptersByFile[activeChapter.file] ?? ''
+  const activeChapter = chapters[activeIndex] ?? chapters[0]
+  const activeMarkdown = activeChapter ? (chaptersByFile[activeChapter.file] ?? '') : ''
 
   const parsedChapter = React.useMemo(
     () => parseMarkdownDocument(activeMarkdown),
@@ -324,7 +324,7 @@ export function ChapterWorkView({
         className="space-y-1 border-l border-stone-200 pl-3 text-sm dark:border-stone-800"
       >
         {chapters.map((chapter) => {
-          const isActive = chapter.id === activeChapter.id
+          const isActive = chapter.id === activeChapter?.id
           return (
             <button
               key={chapter.id}
@@ -376,37 +376,45 @@ export function ChapterWorkView({
     >
       {mode === 'chapters' || !hasDictionary ? (
         <main className={`min-w-0 max-w-3xl space-y-6 ${READER_FONT_SIZE_CLASSES[fontSize]}`}>
-          <header className="border-b border-stone-200 pb-4 dark:border-stone-800">
-            <h1 className="text-2xl font-bold text-stone-950 dark:text-stone-50">
-              {activeChapter.title}
-            </h1>
-            {activeChapter.subtitle && (
-              <p className="mt-1 text-sm font-medium text-stone-500 dark:text-stone-400">
-                {activeChapter.subtitle}
-              </p>
-            )}
-            {activeChapter.summary && (
-              <p className="mt-3 rounded-r-lg border-l-3 border-amber-500/70 bg-amber-50/50 py-2 pr-3 pl-3.5 text-sm leading-relaxed text-stone-700 dark:border-amber-400/60 dark:bg-amber-950/20 dark:text-stone-300">
-                {activeChapter.summary}
-              </p>
-            )}
-          </header>
+          {activeChapter ? (
+            <>
+              <header className="border-b border-stone-200 pb-4 dark:border-stone-800">
+                <h1 className="text-2xl font-bold text-stone-950 dark:text-stone-50">
+                  {activeChapter.title}
+                </h1>
+                {activeChapter.subtitle && (
+                  <p className="mt-1 text-sm font-medium text-stone-500 dark:text-stone-400">
+                    {activeChapter.subtitle}
+                  </p>
+                )}
+                {activeChapter.summary && (
+                  <p className="mt-3 rounded-r-lg border-l-3 border-amber-500/70 bg-amber-50/50 py-2 pr-3 pl-3.5 text-sm leading-relaxed text-stone-700 dark:border-amber-400/60 dark:bg-amber-950/20 dark:text-stone-300">
+                    {activeChapter.summary}
+                  </p>
+                )}
+              </header>
 
-          <DocumentRenderer
-            blocks={parsedChapter.blocks}
-            {...(hasDictionary
-              ? { resolveTokenDisplay, renderTokenPopover }
-              : {})}
-          />
+              <DocumentRenderer
+                blocks={parsedChapter.blocks}
+                {...(hasDictionary
+                  ? { resolveTokenDisplay, renderTokenPopover }
+                  : {})}
+              />
 
-          <PrevNextNav
-            {...(prevChapter
-              ? { prev: { label: prevChapter.title, onClick: () => selectChapter(prevChapter.id) } }
-              : {})}
-            {...(nextChapter
-              ? { next: { label: nextChapter.title, onClick: () => selectChapter(nextChapter.id) } }
-              : {})}
-          />
+              <PrevNextNav
+                {...(prevChapter
+                  ? { prev: { label: prevChapter.title, onClick: () => selectChapter(prevChapter.id) } }
+                  : {})}
+                {...(nextChapter
+                  ? { next: { label: nextChapter.title, onClick: () => selectChapter(nextChapter.id) } }
+                  : {})}
+              />
+            </>
+          ) : (
+            <div className="rounded-xl border border-dashed border-stone-300 p-8 text-center text-sm text-stone-500 dark:border-stone-700 dark:text-stone-400">
+              この作品にはまだ章が登録されていません。
+            </div>
+          )}
         </main>
       ) : (
         <main className="space-y-5">
@@ -439,7 +447,7 @@ export function ChapterWorkView({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h2 className="text-base font-bold text-stone-950 dark:text-stone-50">
-                          {item.kanji}
+                          <InlineText text={item.kanji} />
                         </h2>
                         {item.kana !== item.kanji && (
                           <p className="text-xs text-stone-500 dark:text-stone-400">{item.kana}</p>
