@@ -1,4 +1,5 @@
 import * as React from 'react'
+import type { DictionaryEntry, LoadedChapterWork, WorkManifest } from './ChapterWorkView'
 
 export type WorkCategory = 'book' | 'game' | 'curriculum'
 
@@ -33,7 +34,7 @@ export interface WorkDefinition {
   readonly component: React.LazyExoticComponent<React.ComponentType<WorkViewProps>>
 }
 
-function createLazyGuideWork(
+export function createLazyGuideWork(
   meta: Omit<GuideEntry, 'markdown'>,
   loadMarkdown: () => Promise<{ default: string }>,
 ): React.LazyExoticComponent<React.ComponentType<WorkViewProps>> {
@@ -49,10 +50,37 @@ function createLazyGuideWork(
   })
 }
 
-const LazyMh2ndgView = React.lazy(async () => {
-  const { Mh2ndgView } = await import('./Mh2ndgView')
-  return { default: Mh2ndgView }
-})
+export function createLazyChapterWork(
+  loadWork: () => Promise<LoadedChapterWork>,
+): React.LazyExoticComponent<React.ComponentType<WorkViewProps>> {
+  return React.lazy(async () => {
+    const [{ ChapterWorkView }, work] = await Promise.all([
+      import('./ChapterWorkView'),
+      loadWork(),
+    ])
+    const BoundChapterWorkView: React.ComponentType<WorkViewProps> = (props) =>
+      React.createElement(ChapterWorkView, { work, ...props })
+    return { default: BoundChapterWorkView }
+  })
+}
+
+const mh2ndgChapterLoaders = import.meta.glob<string>(
+  '../../../content/games/mh2ndg/chapters/*.md',
+  { query: '?raw', import: 'default' },
+)
+
+async function loadChapterMap(
+  loaders: Record<string, () => Promise<string>>,
+): Promise<Record<string, string>> {
+  const entries = await Promise.all(
+    Object.entries(loaders).map(async ([rawPath, load]) => {
+      const markerIndex = rawPath.lastIndexOf('chapters/')
+      const key = markerIndex >= 0 ? rawPath.slice(markerIndex) : rawPath
+      return [key, await load()] as const
+    }),
+  )
+  return Object.fromEntries(entries)
+}
 
 const LazyCurriculumView = React.lazy(async () => {
   const { CurriculumView } = await import('./CurriculumView')
@@ -86,7 +114,18 @@ export const WORKS: readonly WorkDefinition[] = [
     level: 'N3–N1',
     meta: '全10章・ポップアップ辞書',
     defaultRecallAvailable: true,
-    component: LazyMh2ndgView,
+    component: createLazyChapterWork(async () => {
+      const [manifestMod, dictMod, chaptersByFile] = await Promise.all([
+        import('../../../content/games/mh2ndg/manifest.json'),
+        import('../../../content/games/mh2ndg/dictionary.json'),
+        loadChapterMap(mh2ndgChapterLoaders),
+      ])
+      return {
+        manifest: manifestMod.default as WorkManifest,
+        dictionary: dictMod.default as Record<string, DictionaryEntry>,
+        chaptersByFile,
+      }
+    }),
   },
   {
     id: 'n3-grammar',

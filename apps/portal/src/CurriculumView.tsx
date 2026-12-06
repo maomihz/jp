@@ -333,18 +333,79 @@ function MatrixView({ matrix }: { matrix: SynonymMatrix }) {
   )
 }
 
+function readInitialCurriculumState(): {
+  mode: 'units' | 'matrices'
+  unitNumber: number
+  lessonId: string
+  matrixId: string
+} {
+  const defaultUnit = CURRICULUM_UNITS[0]?.unit_number ?? 1
+  const defaultLesson = CURRICULUM_UNITS[0]?.lessons[0]?.lesson_id ?? 'L01'
+  const defaultMatrix = SYNONYM_MATRICES[0]?.matrix_id ?? 'M01'
+
+  if (typeof window === 'undefined') {
+    return {
+      mode: 'units',
+      unitNumber: defaultUnit,
+      lessonId: defaultLesson,
+      matrixId: defaultMatrix,
+    }
+  }
+  const params = new URLSearchParams(window.location.search)
+  const matrixParam = params.get('matrix')
+  if (matrixParam && SYNONYM_MATRICES.some((m) => m.matrix_id === matrixParam)) {
+    return {
+      mode: 'matrices',
+      unitNumber: defaultUnit,
+      lessonId: defaultLesson,
+      matrixId: matrixParam,
+    }
+  }
+  const lessonParam = params.get('lesson')
+  if (lessonParam) {
+    for (const unit of CURRICULUM_UNITS) {
+      if (unit.lessons.some((l) => l.lesson_id === lessonParam)) {
+        return {
+          mode: 'units',
+          unitNumber: unit.unit_number,
+          lessonId: lessonParam,
+          matrixId: defaultMatrix,
+        }
+      }
+    }
+  }
+  return {
+    mode: 'units',
+    unitNumber: defaultUnit,
+    lessonId: defaultLesson,
+    matrixId: defaultMatrix,
+  }
+}
+
+function syncCurriculumParam(paramsToSet: { lesson?: string; matrix?: string }): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+  const url = new URL(window.location.href)
+  url.searchParams.delete('lesson')
+  url.searchParams.delete('matrix')
+  if (paramsToSet.lesson) {
+    url.searchParams.set('lesson', paramsToSet.lesson)
+  } else if (paramsToSet.matrix) {
+    url.searchParams.set('matrix', paramsToSet.matrix)
+  }
+  window.history.replaceState(null, '', url)
+}
+
 export function CurriculumView({ onRecallAvailabilityChange }: WorkViewProps) {
   const {
     preferences: { fontSize },
   } = useReader()
-  const [mode, setMode] = React.useState<'units' | 'matrices'>('units')
-  const [unitNumber, setUnitNumber] = React.useState<number>(
-    CURRICULUM_UNITS[0]?.unit_number ?? 1,
-  )
-  const [lessonId, setLessonId] = React.useState<string>(
-    CURRICULUM_UNITS[0]?.lessons[0]?.lesson_id ?? 'L01',
-  )
-  const [matrixId, setMatrixId] = React.useState<string>(SYNONYM_MATRICES[0]?.matrix_id ?? 'M01')
+  const initialState = React.useMemo(readInitialCurriculumState, [])
+  const [mode, setMode] = React.useState<'units' | 'matrices'>(initialState.mode)
+  const [unitNumber, setUnitNumber] = React.useState<number>(initialState.unitNumber)
+  const [lessonId, setLessonId] = React.useState<string>(initialState.lessonId)
+  const [matrixId, setMatrixId] = React.useState<string>(initialState.matrixId)
   const [searchQuery, setSearchQuery] = React.useState('')
 
   React.useEffect(() => {
@@ -354,6 +415,13 @@ export function CurriculumView({ onRecallAvailabilityChange }: WorkViewProps) {
   const selectLesson = React.useCallback((nextUnitNumber: number, nextLessonId: string) => {
     setUnitNumber(nextUnitNumber)
     setLessonId(nextLessonId)
+    syncCurriculumParam({ lesson: nextLessonId })
+    window.scrollTo({ top: 0 })
+  }, [])
+
+  const selectMatrix = React.useCallback((nextMatrixId: string) => {
+    setMatrixId(nextMatrixId)
+    syncCurriculumParam({ matrix: nextMatrixId })
     window.scrollTo({ top: 0 })
   }, [])
 
@@ -439,6 +507,11 @@ export function CurriculumView({ onRecallAvailabilityChange }: WorkViewProps) {
           options={modeOptions}
           onChange={(nextMode) => {
             setMode(nextMode)
+            syncCurriculumParam(
+              nextMode === 'units'
+                ? { lesson: activeLesson.lesson_id }
+                : { matrix: activeMatrix.matrix_id },
+            )
             window.scrollTo({ top: 0 })
           }}
           ariaLabel="カリキュラム表示切替"
@@ -473,6 +546,7 @@ export function CurriculumView({ onRecallAvailabilityChange }: WorkViewProps) {
                 setUnitNumber(nextNum)
                 if (nextUnit?.lessons[0]) {
                   setLessonId(nextUnit.lessons[0].lesson_id)
+                  syncCurriculumParam({ lesson: nextUnit.lessons[0].lesson_id })
                 }
               }}
               className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
@@ -532,10 +606,7 @@ export function CurriculumView({ onRecallAvailabilityChange }: WorkViewProps) {
               <button
                 key={matrix.matrix_id}
                 type="button"
-                onClick={() => {
-                  setMatrixId(matrix.matrix_id)
-                  window.scrollTo({ top: 0 })
-                }}
+                onClick={() => selectMatrix(matrix.matrix_id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`block w-full truncate rounded-md px-2 py-1 text-left transition-colors ${
                   isActive

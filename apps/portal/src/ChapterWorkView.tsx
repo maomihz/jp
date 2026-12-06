@@ -1,23 +1,56 @@
 import * as React from 'react'
 import {
-  InlineRenderer,
+  DocumentRenderer,
   READER_FONT_SIZE_CLASSES,
   RecallText,
   parseInline,
+  parseMarkdownDocument,
   useReader,
 } from '@jp/reader'
 import type { InlineNode, TokenNode } from '@jp/reader'
-import type { WorkViewProps } from './catalog'
+import { WORK_CATEGORY_LABELS } from './catalog'
+import type { WorkCategory, WorkViewProps } from './catalog'
 import { InlineText } from './components/InlineText'
 import { PrevNextNav } from './components/PrevNextNav'
 import { SearchInput } from './components/SearchInput'
 import { SegmentedControl } from './components/SegmentedControl'
 import type { SegmentedOption } from './components/SegmentedControl'
 import { SidebarLayout } from './components/SidebarLayout'
-import { contentData } from './content/mh2ndg'
-import type { VocabItem } from './content/mh2ndg/types'
 
-type Mh2ndgMode = 'chapters' | 'vocab'
+export interface DictionaryEntry {
+  readonly id: string
+  readonly kanji: string
+  readonly kana: string
+  readonly meaning: string
+  readonly level: string
+  readonly example: string
+}
+
+export interface ChapterManifestEntry {
+  readonly id: string
+  readonly title: string
+  readonly subtitle?: string
+  readonly summary?: string
+  readonly file: string
+}
+
+export interface WorkManifest {
+  readonly id: string
+  readonly category: WorkCategory
+  readonly title: string
+  readonly subtitle: string
+  readonly badge?: string
+  readonly level: string
+  readonly chapters: readonly ChapterManifestEntry[]
+}
+
+export interface LoadedChapterWork {
+  readonly manifest: WorkManifest
+  readonly chaptersByFile: Readonly<Record<string, string>>
+  readonly dictionary: Readonly<Record<string, DictionaryEntry>>
+}
+
+type ChapterWorkMode = 'chapters' | 'vocab'
 
 const ALL_LEVEL_KEY = 'ALL'
 
@@ -35,6 +68,27 @@ function formatLevelLabel(level: string): string {
   return LEVEL_LABELS[level] ?? level
 }
 
+function readInitialChapterId(chapters: readonly ChapterManifestEntry[]): string {
+  const fallback = chapters[0]?.id ?? ''
+  if (typeof window === 'undefined') {
+    return fallback
+  }
+  const param = new URLSearchParams(window.location.search).get('chapter')
+  if (param && chapters.some((chapter) => chapter.id === param)) {
+    return param
+  }
+  return fallback
+}
+
+function syncChapterParam(chapterId: string): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+  const url = new URL(window.location.href)
+  url.searchParams.set('chapter', chapterId)
+  window.history.replaceState(null, '', url)
+}
+
 function VocabExample({ example }: { example: string }) {
   return (
     <p className="mt-3 rounded-lg bg-stone-50 p-2.5 text-xs leading-relaxed text-stone-700 dark:bg-stone-950/70 dark:text-stone-300">
@@ -48,7 +102,7 @@ function DictionaryPopoverCard({
   fallbackId,
   onClose,
 }: {
-  item: VocabItem | undefined
+  item: DictionaryEntry | undefined
   fallbackId: string
   onClose: () => void
 }) {
@@ -104,27 +158,45 @@ function DictionaryPopoverCard({
   )
 }
 
-export function Mh2ndgView({ onRecallAvailabilityChange }: WorkViewProps) {
+export interface ChapterWorkViewProps extends WorkViewProps {
+  readonly work: LoadedChapterWork
+}
+
+export function ChapterWorkView({
+  work,
+  onRecallAvailabilityChange,
+}: ChapterWorkViewProps) {
+  const { manifest, chaptersByFile, dictionary } = work
   const {
     preferences: { fontSize },
   } = useReader()
-  const [mode, setMode] = React.useState<Mh2ndgMode>('chapters')
-  const [chapterId, setChapterId] = React.useState<string>(contentData.chapters[0]!.id)
+  const [mode, setMode] = React.useState<ChapterWorkMode>('chapters')
+  const [chapterId, setChapterId] = React.useState<string>(() =>
+    readInitialChapterId(manifest.chapters),
+  )
   const [query, setQuery] = React.useState('')
   const [levelFilter, setLevelFilter] = React.useState<string>(ALL_LEVEL_KEY)
 
-  React.useEffect(() => {
-    onRecallAvailabilityChange(true)
-  }, [onRecallAvailabilityChange])
+  const vocabItems = React.useMemo(() => Object.values(dictionary), [dictionary])
+  const hasDictionary = vocabItems.length > 0
 
-  const chapters = contentData.chapters
+  React.useEffect(() => {
+    onRecallAvailabilityChange(hasDictionary)
+  }, [hasDictionary, onRecallAvailabilityChange])
+
+  const chapters = manifest.chapters
   const activeIndex = Math.max(
     0,
     chapters.findIndex((c) => c.id === chapterId),
   )
   const activeChapter = chapters[activeIndex] ?? chapters[0]!
+  const activeMarkdown = chaptersByFile[activeChapter.file] ?? ''
 
-  const vocabItems = React.useMemo(() => Object.values(contentData.vocabDict), [])
+  const parsedChapter = React.useMemo(
+    () => parseMarkdownDocument(activeMarkdown),
+    [activeMarkdown],
+  )
+
   const levels = React.useMemo(
     () => [ALL_LEVEL_KEY, ...Array.from(new Set(vocabItems.map((item) => item.level)))],
     [vocabItems],
@@ -148,26 +220,17 @@ export function Mh2ndgView({ onRecallAvailabilityChange }: WorkViewProps) {
     })
   }, [vocabItems, levelFilter, query])
 
-  const parsedParagraphs = React.useMemo(
-    () =>
-      activeChapter.paragraphs.map((p) => ({
-        id: p.id,
-        nodes: parseInline(p.text),
-      })),
-    [activeChapter],
-  )
-
   const resolveTokenDisplay = React.useCallback(
     (node: TokenNode): readonly InlineNode[] | undefined => {
       if (node.hasExplicitDisplay) {
         return undefined
       }
-      const vocab = contentData.vocabDict[node.id]
-      if (!vocab) {
+      const entry = dictionary[node.id]
+      if (!entry) {
         return undefined
       }
-      const kanji = vocab.kanji.replace(/^〜/, '')
-      const kana = vocab.kana.replace(/^〜/, '')
+      const kanji = entry.kanji.replace(/^〜/, '')
+      const kana = entry.kana.replace(/^〜/, '')
       if (/[《【{]/.test(kanji)) {
         return parseInline(kanji)
       }
@@ -176,31 +239,32 @@ export function Mh2ndgView({ onRecallAvailabilityChange }: WorkViewProps) {
       }
       return [{ type: 'text', content: kanji }]
     },
-    [],
+    [dictionary],
   )
 
   const renderTokenPopover = React.useCallback(
     (node: TokenNode, close: () => void) => (
       <DictionaryPopoverCard
-        item={contentData.vocabDict[node.id]}
+        item={dictionary[node.id]}
         fallbackId={node.id}
         onClose={close}
       />
     ),
-    [],
+    [dictionary],
   )
 
   const selectChapter = React.useCallback((nextId: string) => {
     setChapterId(nextId)
+    syncChapterParam(nextId)
     window.scrollTo({ top: 0 })
   }, [])
 
-  const selectMode = React.useCallback((nextMode: Mh2ndgMode) => {
+  const selectMode = React.useCallback((nextMode: ChapterWorkMode) => {
     setMode(nextMode)
     window.scrollTo({ top: 0 })
   }, [])
 
-  const modeOptions = React.useMemo<readonly SegmentedOption<Mh2ndgMode>[]>(
+  const modeOptions = React.useMemo<readonly SegmentedOption<ChapterWorkMode>[]>(
     () => [
       { value: 'chapters', label: `本文 (${chapters.length}章)` },
       { value: 'vocab', label: `語彙 (${vocabItems.length})` },
@@ -210,32 +274,39 @@ export function Mh2ndgView({ onRecallAvailabilityChange }: WorkViewProps) {
 
   const prevChapter = activeIndex > 0 ? chapters[activeIndex - 1] : undefined
   const nextChapter = activeIndex < chapters.length - 1 ? chapters[activeIndex + 1] : undefined
+  const badgeLabel = manifest.badge ?? WORK_CATEGORY_LABELS[manifest.category]
 
   const sidebarHeader = (
     <div className="space-y-3">
       <div className="rounded-xl border border-stone-200 bg-white p-3.5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-300">
-            ゲーム読解ガイド
+            {badgeLabel}
           </span>
-          <span className="text-[11px] text-stone-500 dark:text-stone-400">
-            語彙 {vocabItems.length} 語
-          </span>
+          {hasDictionary && (
+            <span className="text-[11px] text-stone-500 dark:text-stone-400">
+              語彙 {vocabItems.length} 語
+            </span>
+          )}
         </div>
         <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
-          下線付きの語をタップすると辞書が表示されます。
+          {hasDictionary
+            ? '下線付きの語をタップすると辞書が表示されます。'
+            : manifest.subtitle}
         </p>
-        <SegmentedControl
-          value={mode}
-          options={modeOptions}
-          onChange={selectMode}
-          ariaLabel="表示モード切替"
-          variant="panel"
-          className="mt-3"
-        />
+        {hasDictionary && (
+          <SegmentedControl
+            value={mode}
+            options={modeOptions}
+            onChange={selectMode}
+            ariaLabel="表示モード切替"
+            variant="panel"
+            className="mt-3"
+          />
+        )}
       </div>
 
-      {mode === 'vocab' && (
+      {mode === 'vocab' && hasDictionary && (
         <SearchInput
           value={query}
           onChange={setQuery}
@@ -247,7 +318,7 @@ export function Mh2ndgView({ onRecallAvailabilityChange }: WorkViewProps) {
   )
 
   const sidebarNav =
-    mode === 'chapters' ? (
+    mode === 'chapters' || !hasDictionary ? (
       <nav
         aria-label="章一覧"
         className="space-y-1 border-l border-stone-200 pl-3 text-sm dark:border-stone-800"
@@ -301,33 +372,32 @@ export function Mh2ndgView({ onRecallAvailabilityChange }: WorkViewProps) {
     <SidebarLayout
       sidebarHeader={sidebarHeader}
       sidebarNav={sidebarNav}
-      mobileNavLabel={mode === 'chapters' ? '章を選ぶ' : 'レベルで絞り込む'}
+      mobileNavLabel={mode === 'chapters' || !hasDictionary ? '章を選ぶ' : 'レベルで絞り込む'}
     >
-      {mode === 'chapters' ? (
+      {mode === 'chapters' || !hasDictionary ? (
         <main className={`min-w-0 max-w-3xl space-y-6 ${READER_FONT_SIZE_CLASSES[fontSize]}`}>
           <header className="border-b border-stone-200 pb-4 dark:border-stone-800">
             <h1 className="text-2xl font-bold text-stone-950 dark:text-stone-50">
               {activeChapter.title}
             </h1>
-            <p className="mt-1 text-sm font-medium text-stone-500 dark:text-stone-400">
-              {activeChapter.englishTitle}
-            </p>
-            <p className="mt-3 rounded-r-lg border-l-3 border-amber-500/70 bg-amber-50/50 py-2 pr-3 pl-3.5 text-sm leading-relaxed text-stone-700 dark:border-amber-400/60 dark:bg-amber-950/20 dark:text-stone-300">
-              {activeChapter.contextSummary}
-            </p>
+            {activeChapter.subtitle && (
+              <p className="mt-1 text-sm font-medium text-stone-500 dark:text-stone-400">
+                {activeChapter.subtitle}
+              </p>
+            )}
+            {activeChapter.summary && (
+              <p className="mt-3 rounded-r-lg border-l-3 border-amber-500/70 bg-amber-50/50 py-2 pr-3 pl-3.5 text-sm leading-relaxed text-stone-700 dark:border-amber-400/60 dark:bg-amber-950/20 dark:text-stone-300">
+                {activeChapter.summary}
+              </p>
+            )}
           </header>
 
-          <div className="space-y-5 text-stone-800 dark:text-stone-200">
-            {parsedParagraphs.map((paragraph) => (
-              <p key={paragraph.id}>
-                <InlineRenderer
-                  nodes={paragraph.nodes}
-                  resolveTokenDisplay={resolveTokenDisplay}
-                  renderTokenPopover={renderTokenPopover}
-                />
-              </p>
-            ))}
-          </div>
+          <DocumentRenderer
+            blocks={parsedChapter.blocks}
+            {...(hasDictionary
+              ? { resolveTokenDisplay, renderTokenPopover }
+              : {})}
+          />
 
           <PrevNextNav
             {...(prevChapter

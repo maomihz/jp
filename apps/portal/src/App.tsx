@@ -54,6 +54,9 @@ function PortalShell() {
   const navigateToWork = React.useCallback((workId: string | null) => {
     const url = new URL(window.location.href)
     url.searchParams.delete('view')
+    url.searchParams.delete('chapter')
+    url.searchParams.delete('lesson')
+    url.searchParams.delete('matrix')
     url.hash = ''
     if (workId) {
       url.searchParams.set('work', workId)

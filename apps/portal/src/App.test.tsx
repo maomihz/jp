@@ -36,8 +36,8 @@ describe('Portal App', () => {
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('ナミヤ雑貨店の奇蹟')
     expect(screen.queryByRole('group', { name: '意味の表示' })).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /N2 語彙/ }))
-    expect(screen.getByRole('heading', { level: 1, name: 'N2 重要語彙・慣用句カード' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /語彙 \(/ }))
+    expect(screen.getByRole('heading', { level: 1, name: 'JLPT N2 重要語彙・慣用句カード' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: '意味の表示' })).toBeInTheDocument()
 
     // Filter vocab cards by search
@@ -102,5 +102,18 @@ describe('Portal App', () => {
     fireEvent.click(screen.getByRole('button', { name: /類義表現/ }))
     expect(screen.getByText('最小対テスト')).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: '意味の表示' })).not.toBeInTheDocument()
+  })
+
+  it('restores chapter and lesson position from URL query params across reloads', async () => {
+    window.history.replaceState(null, '', '/?work=mh2ndg&chapter=c02')
+    const { unmount } = render(<App />)
+
+    expect(await screen.findByRole('heading', { level: 1, name: /第二章/ })).toBeInTheDocument()
+    unmount()
+
+    window.history.replaceState(null, '', '/?work=n3-grammar&lesson=L06')
+    render(<App />)
+
+    expect(await screen.findByText(/第6課・L06/)).toBeInTheDocument()
   })
 })

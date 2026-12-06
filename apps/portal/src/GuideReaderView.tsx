@@ -94,10 +94,6 @@ export function GuideReaderView({
   const [scrollProgress, setScrollProgress] = React.useState(0)
   const [showBackToTop, setShowBackToTop] = React.useState(false)
 
-  React.useEffect(() => {
-    onRecallAvailabilityChange(mode === 'vocab')
-  }, [mode, onRecallAvailabilityChange])
-
   const parsed = React.useMemo(() => parseMarkdownDocument(guide.markdown), [guide.markdown])
 
   const tocEntries = React.useMemo<readonly DocumentTocEntry[]>(
@@ -106,6 +102,11 @@ export function GuideReaderView({
   )
 
   const vocabEntries = React.useMemo(() => extractGuideVocab(parsed), [parsed])
+  const hasVocab = vocabEntries.length > 0
+
+  React.useEffect(() => {
+    onRecallAvailabilityChange(hasVocab && mode === 'vocab')
+  }, [hasVocab, mode, onRecallAvailabilityChange])
 
   const vocabCategories = React.useMemo(() => {
     const map = new Map<string, string>()
@@ -186,7 +187,7 @@ export function GuideReaderView({
   const modeOptions = React.useMemo<readonly SegmentedOption<GuideMode>[]>(
     () => [
       { value: 'reader', label: '本文ガイド' },
-      { value: 'vocab', label: `N2 語彙 (${vocabEntries.length})` },
+      { value: 'vocab', label: `語彙 (${vocabEntries.length})` },
     ],
     [vocabEntries.length],
   )
@@ -198,25 +199,29 @@ export function GuideReaderView({
           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-300">
             {guide.level}
           </span>
-          <span className="text-[11px] text-stone-500 dark:text-stone-400">
-            {vocabEntries.length} 語彙収録
-          </span>
+          {hasVocab && (
+            <span className="text-[11px] text-stone-500 dark:text-stone-400">
+              {vocabEntries.length} 語彙収録
+            </span>
+          )}
         </div>
         <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">{guide.subtitle}</p>
-        <SegmentedControl
-          value={mode}
-          options={modeOptions}
-          onChange={selectMode}
-          ariaLabel="表示モード切替"
-          variant="panel"
-          className="mt-3"
-        />
+        {hasVocab && (
+          <SegmentedControl
+            value={mode}
+            options={modeOptions}
+            onChange={selectMode}
+            ariaLabel="表示モード切替"
+            variant="panel"
+            className="mt-3"
+          />
+        )}
       </div>
 
       <SearchInput
         value={searchQuery}
         onChange={setSearchQuery}
-        placeholder={mode === 'reader' ? '目次を検索 (/)' : '語彙・意味・例文を検索 (/)'}
+        placeholder={mode === 'reader' || !hasVocab ? '目次を検索 (/)' : '語彙・意味・例文を検索 (/)'}
         ariaLabel="読書ガイド内を検索"
       />
     </div>
@@ -321,7 +326,7 @@ export function GuideReaderView({
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-200 pb-4 dark:border-stone-800">
                 <div>
                   <h1 className="text-xl font-bold text-stone-950 dark:text-stone-50">
-                    N2 重要語彙・慣用句カード
+                    {guide.level} 重要語彙・慣用句カード
                   </h1>
                   <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
                     上部の「ルビ：ホバー」や「意味：隠す」と組み合わせて読解前の予習に使えます。
