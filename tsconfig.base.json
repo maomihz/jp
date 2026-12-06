@@ -9,6 +9,7 @@
 		"noUncheckedIndexedAccess": true,
 		"exactOptionalPropertyTypes": true,
 		"noImplicitOverride": true,
+		"noEmit": true,
 		"isolatedModules": true,
 		"skipLibCheck": true
 	}
