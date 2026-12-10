@@ -1,12 +1,12 @@
 {
-	"預かり所": {
-		"id": "預かり所",
+	"アイテムボックス": {
+		"id": "アイテムボックス",
 		"kind": "vocab",
-		"kanji": "預かり所",
-		"kana": "あずかりじょ",
-		"level": "N3",
-		"meaning": "Storage / Item Box facility.",
-		"example": "アイテムボックスである預かり所に素材を預けざるを得ない。"
+		"kanji": "アイテムボックス",
+		"kana": "アイテムボックス",
+		"level": "ゲーム用語",
+		"meaning": "Item Box (storage for items and equipment).",
+		"example": "クエストに出る前に、アイテムボックスから必要な持ち物を取り出す。"
 	},
 	"持ち物": {
 		"id": "持ち物",
@@ -42,7 +42,7 @@
 		"kana": "アイルーキッチン",
 		"level": "ゲーム用語",
 		"meaning": "Felyne Kitchen.",
-		"example": "アイルーキッチンで食事をしたおかげで、体力が最大まで上がった。"
+		"example": "アイルーキッチンでは、食材の組み合わせ次第で体力や攻撃力などが強化される。"
 	},
 	"雇用": {
 		"id": "雇用",
@@ -71,14 +71,14 @@
 		"meaning": "Smithy.",
 		"example": "加工屋の腕にかかれば、強力な武器が作れるはずだ。"
 	},
-	"行商人": {
-		"id": "行商人",
+	"行商ばあちゃん": {
+		"id": "行商ばあちゃん",
 		"kind": "vocab",
-		"kanji": "行商人",
-		"kana": "ぎょうしょうにん",
-		"level": "N1",
-		"meaning": "Peddler.",
-		"example": "村を訪れる行商人を通じて、珍しいアイテムを入手する。"
+		"kanji": "行商ばあちゃん",
+		"kana": "ぎょうしょうばあちゃん",
+		"level": "ゲーム用語",
+		"meaning": "Peddling Granny.",
+		"example": "村を訪れる行商ばあちゃんから、普段は手に入りにくいアイテムを購入する。"
 	},
 	"トレニャー": {
 		"id": "トレニャー",
@@ -86,7 +86,7 @@
 		"kanji": "トレニャー",
 		"kana": "トレニャー",
 		"level": "ゲーム用語",
-		"meaning": "Trenya (Felyne Adventurer).",
+		"meaning": "Trenya (Felyne treasure hunter).",
 		"example": "ポッケポイントを支払い、トレニャーを冒険に派遣する。"
 	},
 	"ポッケポイント": {
@@ -104,17 +104,17 @@
 		"kanji": "ネコバァ",
 		"kana": "ねこばぁ",
 		"level": "ゲーム用語",
-		"meaning": "Felyne Lady / Granny Go-to.",
+		"meaning": "Felyne Granny.",
 		"example": "ネコバァから優秀なオトモアイルーを斡旋してもらう。"
 	},
-	"巨大な剣": {
-		"id": "巨大な剣",
+	"洞窟の大剣": {
+		"id": "洞窟の大剣",
 		"kind": "vocab",
-		"kanji": "巨大な剣",
-		"kana": "きょだいなけん",
+		"kanji": "洞窟の大剣",
+		"kana": "どうくつのたいけん",
 		"level": "ゲーム用語",
-		"meaning": "Giant Black Sword in Pokke Farm.",
-		"example": "ポッケ農場の洞窟に安置されている巨大な剣から、未知の欠片を採掘する。"
+		"meaning": "Great Sword in the Pokke Farm cave.",
+		"example": "ポッケ農場の洞窟の大剣から、古龍骨を使って黒いかけらや黒い塊を採掘する。"
 	},
 	"村長": {
 		"id": "村長",
@@ -141,7 +141,7 @@
 		"kana": "なつきど",
 		"level": "N1",
 		"meaning": "Affection Level.",
-		"example": "なつき度が高いほど、オトモは頻繁に回復をサポートしてくれる。"
+		"example": "なつき度が高いほど、オトモはハンターの役に立つ行動を取りやすくなる。"
 	},
 	"性格": {
 		"id": "性格",
@@ -156,10 +156,10 @@
 		"id": "遊撃手",
 		"kind": "vocab",
 		"kanji": "遊撃手",
-		"kana": "ゆうげきしゅぎ",
+		"kana": "ゆうげきしゅ",
 		"level": "ゲーム用語",
-		"meaning": "Guerilla Tactic (Otomo behavior).",
-		"example": "遊撃手のオトモは、ヒットアンドアウェイを好む。"
+		"meaning": "Weapon-only Otomo personality prioritizing medium/large monsters.",
+		"example": "遊撃手のオトモは、武器のみで中型・大型モンスターを優先して狙う。"
 	},
 	"平和主義": {
 		"id": "平和主義",
@@ -167,8 +167,8 @@
 		"kanji": "平和主義",
 		"kana": "へいわしゅぎ",
 		"level": "N1",
-		"meaning": "Pacifist (Otomo behavior).",
-		"example": "平和主義のオトモは決して攻撃を行わず、採取に専念する。"
+		"meaning": "Pacifist (Otomo personality; never attacks monsters).",
+		"example": "平和主義のオトモは攻撃を行わず、採取や回避に徹する。"
 	},
 	"武器のみ": {
 		"id": "武器のみ",
@@ -195,7 +195,7 @@
 		"kana": "オトモスキル",
 		"level": "ゲーム用語",
 		"meaning": "Comrade Skill.",
-		"example": "修行を通じて、オトモに新たなオトモスキルを習得させる。"
+		"example": "オトモポイントを消費して、オトモに新たなオトモスキルを習得させる。"
 	},
 	"集会所": {
 		"id": "集会所",
@@ -213,13 +213,13 @@
 		"kana": "ハンターランク",
 		"level": "ゲーム用語",
 		"meaning": "Hunter Rank (HR).",
-		"example": "一定のキークエストをクリアするに伴い、ハンターランクが上昇する。"
+		"example": "キークエストと緊急クエストをクリアすることで、ハンターランクが上昇する。"
 	},
 	"G級": {
 		"id": "G級",
 		"kind": "vocab",
 		"kanji": "G級",
-		"kana": "G級",
+		"kana": "じーきゅう",
 		"level": "ゲーム用語",
 		"meaning": "G-Rank.",
 		"example": "G級クエストは、上位とは比べ物にならないほどの難易度を誇る。"
@@ -309,7 +309,7 @@
 		"id": "雪山",
 		"kind": "vocab",
 		"kanji": "雪山",
-		"kana": "せつさん",
+		"kana": "ゆきやま",
 		"level": "N3",
 		"meaning": "Snowy Mountains.",
 		"example": "雪山の山頂付近は、ホットドリンクなしではいられないほどの極寒だ。"
@@ -663,7 +663,7 @@
 		"kana": "つめ",
 		"level": "N2",
 		"meaning": "Talon / Claw.",
-		"example": "護符と老山龍の爪を調合することで、さらに強力なアイテムが生み出される。"
+		"example": "力の護符や守りの護符と老山龍の大爪を調合すると、力の爪・守りの爪を作れる。"
 	},
 	"ペイントボール": {
 		"id": "ペイントボール",
@@ -728,14 +728,14 @@
 		"meaning": "Large Barrel Bomb.",
 		"example": "睡眠中のモンスターに対して、大タル爆弾Gで大ダメージを与える。"
 	},
-	"消散剤": {
-		"id": "消散剤",
+	"解氷剤": {
+		"id": "解氷剤",
 		"kind": "vocab",
-		"kanji": "消散剤",
-		"kana": "しょうさんざい",
+		"kanji": "解氷剤",
+		"kana": "かいひょうざい",
 		"level": "ゲーム用語",
-		"meaning": "Cleanser.",
-		"example": "雪だるま状態を解除するために、急いで消散剤を使用する。"
+		"meaning": "Cleanser (removes snowman status).",
+		"example": "雪だるま状態を解除するために、急いで解氷剤を使用する。"
 	},
 	"頭": {
 		"id": "頭",
@@ -833,7 +833,7 @@
 		"kanji": "斬れ味レベル+1",
 		"kana": "きれあじれべるぷらすいち",
 		"level": "ゲーム用語",
-		"meaning": "Sharpness +1 / Handicraft.",
+		"meaning": "Sharpness +1.",
 		"example": "剣士にとって、斬れ味レベル+1は喉から手が出るほど欲しいスキルだ。"
 	},
 	"業物": {
@@ -842,7 +842,7 @@
 		"kanji": "業物",
 		"kana": "わざもの",
 		"level": "N1",
-		"meaning": "Razor Sharp / Fine sword.",
+		"meaning": "Sharp Sword / Fine sword.",
 		"example": "業物のスキルがあれば、砥石を使う頻度を格段に減らせる。"
 	},
 	"抜刀術": {
@@ -851,7 +851,7 @@
 		"kanji": "抜刀術",
 		"kana": "ばっとうじゅつ",
 		"level": "ゲーム用語",
-		"meaning": "Critical Draw / Unsheathing technique.",
+		"meaning": "Art of Unsheathing.",
 		"example": "抜刀術は、一撃離脱を基本とする大剣の戦術に不可欠である。"
 	},
 	"回避性能": {

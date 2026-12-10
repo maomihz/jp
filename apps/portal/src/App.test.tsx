@@ -102,15 +102,15 @@ describe("Portal App", () => {
 		).toBeInTheDocument();
 
 		// Clicking a vocab token opens its dictionary popover and closes cleanly
-		fireEvent.click(screen.getByRole("button", { name: /預かり所/ }));
+		fireEvent.click(screen.getByRole("button", { name: /アイテムボックス/ }));
 		expect(
-			screen.getByRole("heading", { level: 3, name: "預かり所" }),
+			screen.getByRole("heading", { level: 3, name: "アイテムボックス" }),
 		).toBeInTheDocument();
 		fireEvent.click(
 			screen.getByRole("button", { name: "辞書ポップアップを閉じる" }),
 		);
 		expect(
-			screen.queryByRole("heading", { level: 3, name: "預かり所" }),
+			screen.queryByRole("heading", { level: 3, name: "アイテムボックス" }),
 		).not.toBeInTheDocument();
 
 		// Switch to MH2ndG vocab deck and test empty state
