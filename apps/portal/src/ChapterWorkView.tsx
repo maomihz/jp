@@ -51,6 +51,7 @@ export interface WorkManifest {
 	readonly subtitle: string;
 	readonly badge?: string;
 	readonly level: string;
+	readonly dictionaryMode?: "inline" | "deck";
 	readonly chapters: readonly ChapterManifestEntry[];
 }
 

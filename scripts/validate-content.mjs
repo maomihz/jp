@@ -14,6 +14,7 @@ import {
 export { stripAnnotations };
 
 const VALID_CATEGORIES = new Set(["book", "game", "curriculum"]);
+const VALID_DICTIONARY_MODES = new Set(["inline", "deck"]);
 const VALID_TOKEN_KINDS = new Set(["vocab", "grammar"]);
 const CHAPTER_FILE_PATTERN = /^chapters\/[^/\\]+\.md$/;
 const LEGACY_BRACE_PIPE_RUBY_PATTERN = new RegExp(BRACE_PIPE_RUBY_SOURCE);
@@ -146,6 +147,15 @@ function validateManifestData(data, workDir, fileLabel) {
 		errors.push(`${fileLabel}: optional "badge" must be a non-empty string`);
 	}
 
+	if (
+		data.dictionaryMode !== undefined &&
+		!VALID_DICTIONARY_MODES.has(data.dictionaryMode)
+	) {
+		errors.push(
+			`${fileLabel}: invalid dictionaryMode "${String(data.dictionaryMode)}" (expected "inline" or "deck")`,
+		);
+	}
+
 	if (!Array.isArray(data.chapters) || data.chapters.length === 0) {
 		errors.push(`${fileLabel}: "chapters" must be a non-empty array`);
 		return { errors, manifest: null, chapterFiles: [] };
@@ -254,6 +264,7 @@ function validateManifestData(data, workDir, fileLabel) {
 export function validateChapterMarkdown({ markdown, fileLabel, dictionary }) {
 	const errors = [];
 	let tokenCount = 0;
+	const referencedTokenIds = new Set();
 	const lines = markdown.replace(/\r\n/g, "\n").split("\n");
 	let fenceClosePattern = null;
 
@@ -292,6 +303,8 @@ export function validateChapterMarkdown({ markdown, fileLabel, dictionary }) {
 					errors.push(
 						`${fileLabel}:${lineNumber}: unknown dictionary token id "${id}"`,
 					);
+				} else {
+					referencedTokenIds.add(id);
 				}
 				if (surface !== undefined && surface.trim().length === 0) {
 					errors.push(
@@ -345,7 +358,28 @@ export function validateChapterMarkdown({ markdown, fileLabel, dictionary }) {
 		}
 	}
 
-	return { errors, tokenCount };
+	return { errors, tokenCount, referencedTokenIds };
+}
+
+export function validateDictionaryReachability({
+	dictionary,
+	referencedTokenIds,
+	dictionaryMode = "inline",
+	fileLabel,
+}) {
+	if (!dictionary || dictionaryMode === "deck") {
+		return [];
+	}
+
+	const errors = [];
+	for (const key of Object.keys(dictionary)) {
+		if (!referencedTokenIds.has(key)) {
+			errors.push(
+				`${fileLabel}: dictionary entry "${key}" is not linked from any chapter (link with [[${key}]] or set "dictionaryMode": "deck" in manifest.json)`,
+			);
+		}
+	}
+	return errors;
 }
 
 export function checkImmutability({
@@ -492,6 +526,7 @@ export function validateWorkDirectory(workDir, { repoRoot } = {}) {
 	}
 
 	let tokenCount = 0;
+	const referencedTokenIds = new Set();
 	for (const chapterPath of chapterFiles) {
 		const markdown = fs.readFileSync(chapterPath, "utf8");
 		const chapterResult = validateChapterMarkdown({
@@ -501,6 +536,23 @@ export function validateWorkDirectory(workDir, { repoRoot } = {}) {
 		});
 		errors.push(...chapterResult.errors);
 		tokenCount += chapterResult.tokenCount;
+		for (const id of chapterResult.referencedTokenIds) {
+			referencedTokenIds.add(id);
+		}
+	}
+
+	if (dictionary && manifest) {
+		const dictionaryMode = manifest.dictionaryMode ?? "inline";
+		if (VALID_DICTIONARY_MODES.has(dictionaryMode)) {
+			errors.push(
+				...validateDictionaryReachability({
+					dictionary,
+					referencedTokenIds,
+					dictionaryMode,
+					fileLabel: formatLabel(dictionaryPath),
+				}),
+			);
+		}
 	}
 
 	return {

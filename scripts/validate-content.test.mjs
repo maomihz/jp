@@ -5,6 +5,7 @@ import {
 	stripAnnotations,
 	validateChapterMarkdown,
 	validateDictionaryData,
+	validateDictionaryReachability,
 } from "./validate-content.mjs";
 
 const SAMPLE_DICTIONARY = {
@@ -47,6 +48,10 @@ describe("validateChapterMarkdown", () => {
 
 		assert.deepEqual(result.errors, []);
 		assert.equal(result.tokenCount, 2);
+		assert.deepEqual(
+			result.referencedTokenIds,
+			new Set(["農場", "〜に違いない"]),
+		);
 	});
 
 	it("reports unknown dictionary tokens, unclosed tokens, mismatched delimiters, legacy ruby, and broken token+ruby combinations", () => {
@@ -144,6 +149,42 @@ describe("validateDictionaryData", () => {
 		assert.match(
 			result.errors[5],
 			/\.example: wikilink tokens are not allowed/,
+		);
+	});
+});
+
+describe("validateDictionaryReachability", () => {
+	it("flags unlinked dictionary entries in default inline mode", () => {
+		const errors = validateDictionaryReachability({
+			dictionary: SAMPLE_DICTIONARY,
+			referencedTokenIds: new Set(["農場"]),
+			fileLabel: "dictionary.json",
+		});
+
+		assert.equal(errors.length, 1);
+		assert.match(
+			errors[0],
+			/dictionary entry "〜に違いない" is not linked from any chapter/,
+		);
+	});
+
+	it("accepts fully linked dictionaries and explicit deck-only dictionaries", () => {
+		assert.deepEqual(
+			validateDictionaryReachability({
+				dictionary: SAMPLE_DICTIONARY,
+				referencedTokenIds: new Set(["農場", "〜に違いない"]),
+				fileLabel: "dictionary.json",
+			}),
+			[],
+		);
+		assert.deepEqual(
+			validateDictionaryReachability({
+				dictionary: SAMPLE_DICTIONARY,
+				referencedTokenIds: new Set(),
+				dictionaryMode: "deck",
+				fileLabel: "dictionary.json",
+			}),
+			[],
 		);
 	});
 });

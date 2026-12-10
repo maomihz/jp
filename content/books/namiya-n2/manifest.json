@@ -5,6 +5,7 @@
 	"subtitle": "読書手引き・語彙・人物相関総覧",
 	"badge": "読書ガイド",
 	"level": "JLPT N2",
+	"dictionaryMode": "deck",
 	"chapters": [
 		{
 			"id": "c00",
