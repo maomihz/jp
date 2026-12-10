@@ -56,6 +56,9 @@ function serveRenshuuN3(): Plugin {
 		},
 		writeBundle(options) {
 			if (!fs.existsSync(siteRoot)) {
+				this.warn(
+					"[serve-renshuu-n3] renshuu-n3-companion/dist/site not found; /renshuu-n3/ omitted from portal dist. Run `python3 -m renshuu_n3 build` in renshuu-n3-companion/ first for a full build.",
+				);
 				return;
 			}
 			const outDir = options.dir ?? path.resolve(import.meta.dirname, "dist");

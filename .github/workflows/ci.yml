@@ -58,6 +58,31 @@ jobs:
           python -m renshuu_n3 build
           python -m renshuu_n3 verify
 
+  podcasts:
+    name: Podcasts Test Suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: podcasts
+    concurrency:
+      group: podcasts-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install uv
+        run: python -m pip install --upgrade pip uv
+
+      - name: Run podcasts unittest suite
+        run: uv run --locked python -m unittest discover -s tests -v
+
   portal:
     name: Reader & Portal Test & Build
     runs-on: ubuntu-latest
