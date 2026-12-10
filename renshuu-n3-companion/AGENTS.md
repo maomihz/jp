@@ -10,4 +10,5 @@
 ## Single-Source & Verification Gate
 - **Canonical source:** Edit `curriculum/*.json` as the sole source of truth and compile deliverables into gitignored `dist/` via `python3 -m renshuu_n3 build`.
 - **Okurigana & ruby boundaries:** Keep all okurigana and prefix/suffix kana outside `{Base|Reading}` braces unless explicitly listed in `JUKUJIKUN_ALLOWLIST`, and keep `{Base|Reading}` tokens out of strict literal fields (`renshuu_title`, `unit_title`, `unit_slug`, `theme`, `examples[*].en`).
+- **Quiz context hygiene:** Keep `practice_quiz[*].context_en` to situational or pragmatic cues without leaking the target answer's English translation.
 - **Pre-commit gate:** All checks must pass cleanly after edits: `ruff check .`, `ruff format --check .`, `python3 -m unittest discover -s tests -v`, `node --test tests/unit/web_frontend.test.mjs`, and `python3 -m renshuu_n3 validate` + `build` + `verify`.
