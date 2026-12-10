@@ -1152,5 +1152,50 @@
 		"pos": "慣用句",
 		"meaning": "There is no end to / Continue to happen.",
 		"example": "ティガレックスの突進によって力尽きるハンターが後を絶たない。"
+	},
+	"怒り状態": {
+		"id": "怒り状態",
+		"kind": "vocab",
+		"kanji": "怒り状態",
+		"kana": "いかりじょうたい",
+		"level": "ゲーム用語",
+		"meaning": "Enraged state (monster attack power rises).",
+		"example": "モンスターが怒り状態になると、攻撃力が上昇する。"
+	},
+	"尻尾切断": {
+		"id": "尻尾切断",
+		"kind": "vocab",
+		"kanji": "尻尾切断",
+		"kana": "しっぽせつだん",
+		"level": "ゲーム用語",
+		"meaning": "Tail severing (cutting damage only; tail can be carved).",
+		"example": "切断属性の武器で尻尾切断を狙う。"
+	},
+	"フレーム回避": {
+		"id": "フレーム回避",
+		"kind": "vocab",
+		"kanji": "フレーム回避",
+		"kana": "フレームかいひ",
+		"level": "ゲーム用語",
+		"meaning": "Dodging through an attack using i-frames.",
+		"example": "咆哮をフレーム回避ですり抜ける。"
+	},
+	"モーション値": {
+		"id": "モーション値",
+		"kind": "vocab",
+		"kanji": "モーション値",
+		"kana": "モーションち",
+		"level": "ゲーム用語",
+		"meaning": "Motion value (per-action damage multiplier).",
+		"example": "隙の大きい攻撃ほどモーション値が高い。"
+	},
+	"モーションキャンセル": {
+		"id": "モーションキャンセル",
+		"kind": "vocab",
+		"kanji": "モーションキャンセル",
+		"kana": "モーションキャンセル",
+		"level": "ゲーム用語",
+		"meaning": "Cancelling recovery animation into another action.",
+		"example": "ステップで硬直をモーションキャンセルする。"
 	}
 }
