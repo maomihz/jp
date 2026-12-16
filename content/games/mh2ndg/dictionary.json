@@ -158,8 +158,8 @@
 		"kanji": "遊撃手",
 		"kana": "ゆうげきしゅ",
 		"level": "ゲーム用語",
-		"meaning": "Weapon-only Otomo personality prioritizing medium/large monsters.",
-		"example": "遊撃手のオトモは、武器のみで中型・大型モンスターを優先して狙う。"
+		"meaning": "Weapon-only Otomo personality prioritizing small monsters.",
+		"example": "遊撃手のオトモは、武器のみで小型モンスターを優先して狙う。"
 	},
 	"平和主義": {
 		"id": "平和主義",
@@ -168,7 +168,7 @@
 		"kana": "へいわしゅぎ",
 		"level": "N1",
 		"meaning": "Pacifist (Otomo personality; never attacks monsters).",
-		"example": "平和主義のオトモは攻撃を行わず、採取や回避に徹する。"
+		"example": "平和主義のオトモは、モンスターに対して一切の攻撃を行わない。"
 	},
 	"武器のみ": {
 		"id": "武器のみ",
