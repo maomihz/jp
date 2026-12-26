@@ -14,7 +14,7 @@ Each show maintains a `<state-dir>/<slug>/` directory containing:
 - `feed.xml` — Cached RSS snapshot used for offline verification and incremental reconciliation.
 - `cover.<ext>` — Saved snapshot of the channel artwork (`jpg` or `png`).
 
-### Media Storage (`--output-dir`, default: current archive root)
+### Media Storage (`--output-dir`, required)
 
 When an album has files on disk or newly fetched episodes, it is stored under `<output-dir>/<Album Title>/`:
 
@@ -57,20 +57,20 @@ If all verified episodes for a show have been moved elsewhere, subsequent sync a
 
 ## CLI Usage
 
-Sync new episodes into the default archive directory:
+Sync new episodes into the local data directory:
 
 ```bash
-uv run --project podcasts podcast-sync
+uv run --project podcasts podcast-sync --output-dir podcasts/data
 ```
 
 Sync into a separate output directory while preserving shared sync state:
 
 ```bash
-uv run --project podcasts podcast-sync --output-dir /path/to/output --state-dir podcasts/state
+uv run --project podcasts podcast-sync --output-dir /path/to/output --state-dir podcasts/data/state
 ```
 
 Verify on-disk metadata, SHA-256 digests, and ledger integrity offline:
 
 ```bash
-uv run --project podcasts podcast-sync --verify-only
+uv run --project podcasts podcast-sync --output-dir podcasts/data --verify-only
 ```

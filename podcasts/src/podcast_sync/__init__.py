@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from podcast_sync.cli import main, resolve_default_output_dir
+from podcast_sync.cli import main
 from podcast_sync.feed import (
     parse_feed_episodes,
     resolve_extension,
@@ -79,7 +79,6 @@ __all__ = [
     "load_ledger",
     "main",
     "parse_feed_episodes",
-    "resolve_default_output_dir",
     "resolve_extension",
     "run_all",
     "sanitize_filename_component",
