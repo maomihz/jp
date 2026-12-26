@@ -7,10 +7,12 @@ from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
 
+from podcast_sync.models import PODCAST_CATALOG
 from podcast_sync.sync import run_all
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    catalog_by_slug = {config.slug: config for config in PODCAST_CATALOG}
     parser = argparse.ArgumentParser(
         description="Download, tag, and verify podcast albums."
     )
@@ -27,6 +29,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Root directory for decoupled sync ledgers, feeds, and cover cache.",
     )
     parser.add_argument(
+        "--show",
+        action="append",
+        dest="shows",
+        choices=list(catalog_by_slug),
+        default=None,
+        help="Limit sync or verification to one or more show slugs (repeatable).",
+    )
+    parser.add_argument(
         "--verify-only",
         action="store_true",
         help="Skip downloads and verify embedded metadata against cached state.",
@@ -38,7 +48,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.state_dir is not None
         else output_dir / "state"
     )
-    summaries = asyncio.run(run_all(output_dir, state_dir, args.verify_only))
+    selected_catalog = (
+        tuple(dict.fromkeys(catalog_by_slug[slug] for slug in args.shows))
+        if args.shows
+        else PODCAST_CATALOG
+    )
+    summaries = asyncio.run(
+        run_all(output_dir, state_dir, args.verify_only, catalog=selected_catalog)
+    )
     print(
         json.dumps(
             [asdict(summary) for summary in summaries],

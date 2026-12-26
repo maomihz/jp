@@ -80,3 +80,9 @@ Verify on-disk metadata, SHA-256 digests, and ledger integrity offline:
 ```bash
 uv run --project podcasts podcast-sync --output-dir podcasts/data --verify-only
 ```
+
+Limit sync or verification to specific shows (repeatable):
+
+```bash
+uv run --project podcasts podcast-sync --output-dir podcasts/data --show seika-japanese-podcast --verify-only
+```
