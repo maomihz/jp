@@ -112,6 +112,10 @@ def save_ledger(ledger_path: Path, ledger: SyncLedger) -> bool:
     return atomic_write_bytes(ledger_path, serialized)
 
 
+def _is_safe_filename(name: str) -> bool:
+    return bool(name) and name not in {".", ".."} and Path(name).name == name
+
+
 def verify_ledger_integrity(ledger: SyncLedger) -> tuple[list[str], set[str]]:
     errors: list[str] = []
     invalid_guids: set[str] = set()
@@ -140,11 +144,7 @@ def verify_ledger_integrity(ledger: SyncLedger) -> tuple[list[str], set[str]]:
         else:
             seen_tracks[entry.track_number] = guid
 
-        if (
-            not entry.filename
-            or entry.filename in {".", ".."}
-            or Path(entry.filename).name != entry.filename
-        ):
+        if not _is_safe_filename(entry.filename):
             errors.append(
                 f"Ledger entry {guid}: unsafe filename {entry.filename!r}"
             )
@@ -178,7 +178,7 @@ def find_existing_episode_file(
         return expected_path
 
     recorded = ledger.episodes.get(episode.guid)
-    if recorded is None or not recorded.filename:
+    if recorded is None or not _is_safe_filename(recorded.filename):
         return None
     if Path(recorded.filename).suffix != episode.extension:
         return None

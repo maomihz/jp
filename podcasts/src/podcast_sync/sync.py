@@ -161,7 +161,10 @@ async def _fetch_and_cache_channel_assets(
     atomic_write_bytes(show_state_dir / "feed.xml", feed_xml)
     old_cover_filename = ledger.cover_filename
     atomic_write_bytes(show_state_dir / cover_filename, cover_bytes)
-    if old_cover_filename and old_cover_filename != cover_filename:
+    if (
+        old_cover_filename in {"cover.jpg", "cover.png"}
+        and old_cover_filename != cover_filename
+    ):
         (show_state_dir / old_cover_filename).unlink(missing_ok=True)
 
     cover_changed = (
@@ -230,7 +233,10 @@ async def sync_podcast(
     if missing_episodes or on_disk_episodes:
         album_dir.mkdir(parents=True, exist_ok=True)
         atomic_write_bytes(album_dir / cover_filename, cover_bytes)
-        if old_cover_filename and old_cover_filename != cover_filename:
+        if (
+            old_cover_filename in {"cover.jpg", "cover.png"}
+            and old_cover_filename != cover_filename
+        ):
             (album_dir / old_cover_filename).unlink(missing_ok=True)
 
     verification_errors: list[str] = []
@@ -379,7 +385,15 @@ def verify_podcast(
         _, episodes = parse_feed_episodes(
             feed_path.read_bytes(), config, ledger.episodes
         )
-    except (json.JSONDecodeError, KeyError, ValueError, ET.ParseError, OSError) as exc:
+    except (
+        json.JSONDecodeError,
+        KeyError,
+        ValueError,
+        TypeError,
+        AttributeError,
+        ET.ParseError,
+        OSError,
+    ) as exc:
         return SyncSummary(
             album=config.album_title,
             artist=config.artist,
@@ -398,6 +412,8 @@ def verify_podcast(
 
     for ep in episodes:
         feed_guids.add(ep.guid)
+        if ep.guid in invalid_guids:
+            continue
         file_path = find_existing_episode_file(album_dir, ep, ledger)
         if file_path is not None:
             failed_fields = verify_single_episode_file(file_path, config, ep)
