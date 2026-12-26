@@ -335,6 +335,20 @@ async def sync_podcast(
     )
 
 
+def _verify_file_against_ledger(
+    file_path: Path, recorded: LedgerEntry
+) -> str | None:
+    actual_size = file_path.stat().st_size
+    if actual_size != recorded.size_bytes:
+        return (
+            f"{file_path.name}: size mismatch "
+            f"({actual_size} != {recorded.size_bytes})"
+        )
+    if compute_file_sha256(file_path) != recorded.sha256:
+        return f"{file_path.name}: sha256 mismatch"
+    return None
+
+
 def verify_podcast(
     config: PodcastConfig, output_dir: Path, state_dir: Path
 ) -> SyncSummary:
@@ -380,8 +394,10 @@ def verify_podcast(
     album_dir = output_dir / config.album_title
     verified_on_disk = 0
     remembered_offsite = 0
+    feed_guids: set[str] = set()
 
     for ep in episodes:
+        feed_guids.add(ep.guid)
         file_path = find_existing_episode_file(album_dir, ep, ledger)
         if file_path is not None:
             failed_fields = verify_single_episode_file(file_path, config, ep)
@@ -404,18 +420,9 @@ def verify_podcast(
                 )
                 continue
 
-            actual_size = file_path.stat().st_size
-            actual_sha = compute_file_sha256(file_path)
-            if actual_size != recorded.size_bytes:
-                verification_errors.append(
-                    f"{file_path.name}: size mismatch "
-                    f"({actual_size} != {recorded.size_bytes})"
-                )
-                continue
-            if actual_sha != recorded.sha256:
-                verification_errors.append(
-                    f"{file_path.name}: sha256 mismatch"
-                )
+            integrity_error = _verify_file_against_ledger(file_path, recorded)
+            if integrity_error is not None:
+                verification_errors.append(integrity_error)
                 continue
 
             verified_on_disk += 1
@@ -425,6 +432,21 @@ def verify_podcast(
             verification_errors.append(
                 f"Unsynced episode missing from disk and ledger: {ep.filename}"
             )
+
+    for guid, recorded in sorted(
+        ledger.episodes.items(), key=lambda pair: pair[1].track_number
+    ):
+        if guid in feed_guids or guid in invalid_guids:
+            continue
+        file_path = album_dir / recorded.filename
+        if not file_path.is_file():
+            remembered_offsite += 1
+            continue
+        integrity_error = _verify_file_against_ledger(file_path, recorded)
+        if integrity_error is not None:
+            verification_errors.append(integrity_error)
+            continue
+        verified_on_disk += 1
 
     return SyncSummary(
         album=config.album_title,

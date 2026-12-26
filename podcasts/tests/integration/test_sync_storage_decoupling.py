@@ -356,6 +356,94 @@ class SyncStorageDecouplingTest(unittest.TestCase):
             ledger_data = json.loads(ledger_path.read_text(encoding="utf-8"))
             self.assertNotIn(ep4_404["guid"], ledger_data["episodes"])
 
+    def test_verify_checks_ledger_only_episodes_dropped_from_feed(self) -> None:
+        ep1 = {
+            "title": "Archived Episode",
+            "pubDate": "Wed, 01 Jan 2025 10:00:00 GMT",
+            "guid": "00000000-0000-4000-8000-000000000101",
+            "link": "https://podcast.example.invalid/archived",
+            "description": "Will be dropped from upstream RSS.",
+            "url": "https://podcast.example.invalid/media/archived.mp3",
+            "type": "audio/mpeg",
+            "length": str(len(MINIMAL_MP3_BYTES)),
+        }
+        ep2 = {
+            "title": "Current Episode",
+            "pubDate": "Wed, 08 Jan 2025 10:00:00 GMT",
+            "guid": "00000000-0000-4000-8000-000000000102",
+            "link": "https://podcast.example.invalid/current",
+            "description": "Remains in RSS.",
+            "url": "https://podcast.example.invalid/media/current.mp3",
+            "type": "audio/mpeg",
+            "length": str(len(MINIMAL_MP3_BYTES)),
+        }
+        current_feed_xml = make_rss_xml([ep2, ep1])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            url = str(request.url)
+            if url == EXAMPLE_CONFIG.feed_url:
+                return httpx.Response(200, content=current_feed_xml)
+            if url == "https://podcast.example.invalid/cover.jpg":
+                return httpx.Response(
+                    200,
+                    content=MINIMAL_JPEG_BYTES,
+                    headers={"content-type": "image/jpeg"},
+                )
+            if url in {ep1["url"], ep2["url"]}:
+                return httpx.Response(
+                    200,
+                    content=MINIMAL_MP3_BYTES,
+                    headers={"content-type": "audio/mpeg"},
+                )
+            return httpx.Response(404)
+
+        transport = httpx.MockTransport(handler)
+
+        async def run_sync(output_dir: Path, state_dir: Path):
+            async with httpx.AsyncClient(transport=transport) as client:
+                return await sync_podcast(
+                    client, EXAMPLE_CONFIG, output_dir, state_dir
+                )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            output_dir = root / "library"
+            state_dir = root / "state"
+
+            asyncio.run(run_sync(output_dir, state_dir))
+            # Upstream RSS drops ep1; re-sync updates cached feed.xml.
+            current_feed_xml = make_rss_xml([ep2])
+            asyncio.run(run_sync(output_dir, state_dir))
+
+            album_dir = output_dir / EXAMPLE_CONFIG.album_title
+            ep1_path = album_dir / "001 - Archived Episode.mp3"
+            self.assertTrue(ep1_path.is_file())
+
+            # Intact ledger-only file on disk is verified.
+            ok_summary = verify_podcast(EXAMPLE_CONFIG, output_dir, state_dir)
+            self.assertEqual(ok_summary.feed_episodes, 1)
+            self.assertEqual(ok_summary.verified_on_disk, 2)
+            self.assertEqual(ok_summary.remembered_offsite, 0)
+            self.assertEqual(ok_summary.ledger_total, 2)
+            self.assertEqual(ok_summary.verification_errors, [])
+
+            # Bit-flip on ledger-only file is caught by verify_podcast.
+            corrupted = bytearray(ep1_path.read_bytes())
+            corrupted[-1] ^= 0xFF
+            ep1_path.write_bytes(bytes(corrupted))
+            corrupt_summary = verify_podcast(EXAMPLE_CONFIG, output_dir, state_dir)
+            self.assertEqual(corrupt_summary.verified_on_disk, 1)
+            self.assertTrue(
+                any("sha256 mismatch" in err for err in corrupt_summary.verification_errors)
+            )
+
+            # Removing ledger-only file counts it as remembered_offsite without error.
+            ep1_path.unlink()
+            offsite_summary = verify_podcast(EXAMPLE_CONFIG, output_dir, state_dir)
+            self.assertEqual(offsite_summary.verified_on_disk, 1)
+            self.assertEqual(offsite_summary.remembered_offsite, 1)
+            self.assertEqual(offsite_summary.verification_errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()
