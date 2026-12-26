@@ -75,37 +75,3 @@ class SyncSummary:
     remembered_offsite: int
     ledger_total: int
     verification_errors: list[str]
-
-
-PODCAST_CATALOG: Final[tuple[PodcastConfig, ...]] = (
-    PodcastConfig(
-        slug="everyday-japanese-podcast",
-        album_title="Everyday Japanese Podcast",
-        artist="Sayuri Saying",
-        feed_url="https://anchor.fm/s/25d02b0c/podcast/rss",
-    ),
-    PodcastConfig(
-        slug="seika-japanese-podcast",
-        album_title="SeikaのJapanese Podcast",
-        artist="Seika",
-        feed_url="https://anchor.fm/s/c1e6cc08/podcast/rss",
-    ),
-    PodcastConfig(
-        slug="yuyu-nihongo-podcast",
-        album_title="YUYUの日本語Podcast",
-        artist="YUYU",
-        feed_url="https://anchor.fm/s/cda85d4/podcast/rss",
-    ),
-    PodcastConfig(
-        slug="4989-american-life",
-        album_title="4989 American Life",
-        artist="Utaco",
-        feed_url="https://feed.podbean.com/americanlife4989/feed.xml",
-    ),
-    PodcastConfig(
-        slug="japanese-with-teppei-and-noriko",
-        album_title="Japanese with Teppei and Noriko",
-        artist="Teppei & Noriko",
-        feed_url="https://teppeinorikojapanese.com/feed/podcast/",
-    ),
-)

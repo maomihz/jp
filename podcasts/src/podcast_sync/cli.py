@@ -7,14 +7,19 @@ from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
 
-from podcast_sync.models import PODCAST_CATALOG
+from podcast_sync.catalog import load_catalog, select_shows
 from podcast_sync.sync import run_all
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    catalog_by_slug = {config.slug: config for config in PODCAST_CATALOG}
     parser = argparse.ArgumentParser(
         description="Download, tag, and verify podcast albums."
+    )
+    parser.add_argument(
+        "--catalog",
+        type=Path,
+        required=True,
+        help="Path to TOML catalog defining podcast shows.",
     )
     parser.add_argument(
         "--output-dir",
@@ -32,7 +37,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--show",
         action="append",
         dest="shows",
-        choices=list(catalog_by_slug),
         default=None,
         help="Limit sync or verification to one or more show slugs (repeatable).",
     )
@@ -42,16 +46,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Skip downloads and verify embedded metadata against cached state.",
     )
     args = parser.parse_args(argv)
+    try:
+        catalog = load_catalog(args.catalog)
+        selected_catalog = select_shows(catalog, args.shows)
+    except ValueError as exc:
+        parser.error(str(exc))
+
     output_dir: Path = args.output_dir
     state_dir = (
         args.state_dir
         if args.state_dir is not None
         else output_dir / "state"
-    )
-    selected_catalog = (
-        tuple(dict.fromkeys(catalog_by_slug[slug] for slug in args.shows))
-        if args.shows
-        else PODCAST_CATALOG
     )
     summaries = asyncio.run(
         run_all(output_dir, state_dir, args.verify_only, catalog=selected_catalog)

@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 import xml.etree.ElementTree as ET
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,7 +18,6 @@ from podcast_sync.models import (
     MAX_CONCURRENT_DOWNLOADS,
     MAX_DOWNLOAD_RETRIES,
     PNG_MAGIC_BYTES,
-    PODCAST_CATALOG,
     RETRY_BACKOFF_BASE_SECONDS,
     RETRYABLE_HTTP_STATUS_CODES,
     EpisodeRecord,
@@ -506,7 +506,7 @@ async def run_all(
     output_dir: Path,
     state_dir: Path,
     verify_only: bool,
-    catalog: tuple[PodcastConfig, ...] = PODCAST_CATALOG,
+    catalog: Sequence[PodcastConfig],
 ) -> list[SyncSummary]:
     summaries: list[SyncSummary] = []
     if verify_only:

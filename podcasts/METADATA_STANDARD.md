@@ -40,7 +40,7 @@ If all verified episodes for a show have been moved elsewhere, subsequent sync a
 
 - **Cover-Art Rotation**: When channel artwork changes upstream, `cover.<ext>` is refreshed and new (or re-tagged) episodes embed the updated image. Previously verified on-disk episodes retain their existing embedded artwork without churn.
 - **Upstream Episode Edits**: If an episode's RSS `<title>`, `<description>`, or `<link>` changes while its file is on disk, sync re-tags the file (renaming it if `<title>` changed) and updates `ledger.json` while preserving its permanent track number.
-- **Dropped-from-RSS Episodes**: Previously synced episodes removed from the upstream RSS feed remain in `ledger.json` and on disk. `--verify-only` verifies their on-disk byte size and SHA-256 digest against `ledger.json` (or counts them as offsite if moved away).
+- **Dropped-from-RSS Episodes**: Previously synced episodes removed from the upstream RSS feed remain in `ledger.json` and on disk. Sync checks their on-disk byte size (and counts missing files as offsite), while `--verify-only` verifies both byte size and SHA-256 digest against `ledger.json`.
 
 ## Canonical Tag Mapping
 
@@ -53,7 +53,7 @@ If all verified episodes for a show have been moved elsewhere, subsequent sync a
 | Track Number | Monotonic chronological `i` (`1` = first episode, no total) | `TRCK` (`"i"`) | `trkn` (`(i, 0)`) |
 | Disc Number | `1/1` | `TPOS` (`"1/1"`) | `disk` (`(1, 1)`) |
 | Release Date | RSS `<pubDate>` normalized to UTC `YYYY-MM-DD` (fallback `1970-01-01`) | `TDRC` | `©day` |
-| Genre | `Podcast` | `TCON` | `©gen` |
+| Genre | Configured `<genre>` (default `Podcast`) | `TCON` | `©gen` |
 | Language | ISO 639-2 `<lang>` | `TLAN` | `----:com.apple.iTunes:LANGUAGE` |
 | Description | Plain-text RSS `<description>` (HTML stripped) | `COMM` (`lang=<lang>`, `desc=""`) | `©cmt`, `ldes` |
 | Cover Art | Channel artwork (`image/jpeg` or `image/png`) | `APIC` (Front Cover, type `3`) | `covr` (`MP4Cover`) |
@@ -63,26 +63,28 @@ If all verified episodes for a show have been moved elsewhere, subsequent sync a
 
 ## CLI Usage
 
+Shows are declared in a TOML catalog (for example, `podcasts/catalog.toml`) with `[[shows]]` entries specifying `slug`, `album_title`, `artist`, `feed_url`, and optional `language` (default `"jpn"`) / `genre` (default `"Podcast"`).
+
 Sync new episodes into the local data directory:
 
 ```bash
-uv run --project podcasts podcast-sync --output-dir podcasts/data
+uv run --project podcasts podcast-sync --catalog podcasts/catalog.toml --output-dir podcasts/data
 ```
 
 Sync into a separate output directory while preserving shared sync state:
 
 ```bash
-uv run --project podcasts podcast-sync --output-dir /path/to/output --state-dir podcasts/data/state
+uv run --project podcasts podcast-sync --catalog podcasts/catalog.toml --output-dir /path/to/output --state-dir podcasts/data/state
 ```
 
 Verify on-disk metadata, SHA-256 digests, and ledger integrity offline:
 
 ```bash
-uv run --project podcasts podcast-sync --output-dir podcasts/data --verify-only
+uv run --project podcasts podcast-sync --catalog podcasts/catalog.toml --output-dir podcasts/data --verify-only
 ```
 
 Limit sync or verification to specific shows (repeatable):
 
 ```bash
-uv run --project podcasts podcast-sync --output-dir podcasts/data --show seika-japanese-podcast --verify-only
+uv run --project podcasts podcast-sync --catalog podcasts/catalog.toml --output-dir podcasts/data --show seika-japanese-podcast --verify-only
 ```

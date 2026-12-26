@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from podcast_sync.catalog import load_catalog, select_shows
 from podcast_sync.cli import main
 from podcast_sync.feed import (
     parse_feed_episodes,
@@ -21,7 +22,6 @@ from podcast_sync.models import (
     MAX_FILENAME_STEM_BYTES,
     MAX_FILENAME_STEM_LENGTH,
     PNG_MAGIC_BYTES,
-    PODCAST_CATALOG,
     RETRY_BACKOFF_BASE_SECONDS,
     RETRYABLE_HTTP_STATUS_CODES,
     SHA256_HEX_PATTERN,
@@ -57,7 +57,6 @@ __all__ = [
     "MAX_FILENAME_STEM_BYTES",
     "MAX_FILENAME_STEM_LENGTH",
     "PNG_MAGIC_BYTES",
-    "PODCAST_CATALOG",
     "RETRYABLE_HTTP_STATUS_CODES",
     "RETRY_BACKOFF_BASE_SECONDS",
     "SHA256_HEX_PATTERN",
@@ -76,6 +75,7 @@ __all__ = [
     "embed_mp3_metadata",
     "fetch_bytes_with_retry",
     "find_existing_episode_file",
+    "load_catalog",
     "load_ledger",
     "main",
     "parse_feed_episodes",
@@ -83,6 +83,7 @@ __all__ = [
     "run_all",
     "sanitize_filename_component",
     "save_ledger",
+    "select_shows",
     "strip_html_to_plain_text",
     "sync_podcast",
     "verify_ledger_integrity",
