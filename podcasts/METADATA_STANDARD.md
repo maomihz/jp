@@ -42,6 +42,14 @@ If all verified episodes for a show have been moved elsewhere, subsequent sync a
 - **Upstream Episode Edits**: If an episode's RSS `<title>`, `<description>`, or `<link>` changes while its file is on disk, sync re-tags the file (renaming it if `<title>` changed) and updates `ledger.json` while preserving its permanent track number.
 - **Dropped-from-RSS Episodes**: Previously synced episodes removed from the upstream RSS feed remain in `ledger.json` and on disk. Sync checks their on-disk byte size (and counts missing files as offsite), while `--verify-only` verifies both byte size and SHA-256 digest against `ledger.json`.
 
+## Catalog & Onboarding Invariants
+
+`verification_errors: []` proves tag and byte integrity against the feed—not that the feed itself is complete or well-ordered.
+
+- **Sanity-check feed boundaries on onboarding**: Inspect the earliest and latest parsed episodes (track `001` title/date vs. total count) for truncated RSS windows (e.g., host caps at 100 items making `001` a mid-series episode) and upstream date or duplicate anomalies (e.g., `1970-01-01` fallback dates sorting ahead of episode 1).
+- **Surface anomalies before locking in track numbers**: Because track numbers in `ledger.json` are permanent and append-only, backfilling older episodes later cannot reorder existing tracks. If a feed is truncated or malformed, report the gap and any native archival source (or record accepted upstream quirks inline in `catalog.toml`) instead of silently proceeding.
+- **Keep quirk notes current**: When upstream feed behavior changes (e.g., broken dates fixed, duplicates removed, or feed window expanded), update or remove stale inline comments in `catalog.toml` and docs so they reflect live reality.
+
 ## Canonical Tag Mapping
 
 | Canonical Field | Value Rule | MP3 (`ID3v2.4`, UTF-8) | M4A (MP4 / iTunes Atom) |

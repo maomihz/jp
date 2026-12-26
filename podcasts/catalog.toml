@@ -10,12 +10,14 @@ album_title = "SeikaのJapanese Podcast"
 artist = "Seika"
 feed_url = "https://anchor.fm/s/c1e6cc08/podcast/rss"
 
+# Upstream RSS contains 4 duplicate Vol.411 items with 1970-01-01 pubDate (sorting ahead of Vol.01).
 [[shows]]
 slug = "yuyu-nihongo-podcast"
 album_title = "YUYUの日本語Podcast"
 artist = "YUYU"
 feed_url = "https://anchor.fm/s/cda85d4/podcast/rss"
 
+# Upstream Podbean RSS caps at the latest 100 items; older episodes are hosted on Podbean's web archive.
 [[shows]]
 slug = "4989-american-life"
 album_title = "4989 American Life"
