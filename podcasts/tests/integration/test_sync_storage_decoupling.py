@@ -411,9 +411,15 @@ class SyncStorageDecouplingTest(unittest.TestCase):
             state_dir = root / "state"
 
             asyncio.run(run_sync(output_dir, state_dir))
-            # Upstream RSS drops ep1; re-sync updates cached feed.xml.
+            # Upstream RSS drops ep1; re-sync updates cached feed.xml and counts
+            # the dropped-from-feed episode consistently with verify_podcast.
             current_feed_xml = make_rss_xml([ep2])
-            asyncio.run(run_sync(output_dir, state_dir))
+            sync_summary = asyncio.run(run_sync(output_dir, state_dir))
+            self.assertEqual(sync_summary.feed_episodes, 1)
+            self.assertEqual(sync_summary.verified_on_disk, 2)
+            self.assertEqual(sync_summary.remembered_offsite, 0)
+            self.assertEqual(sync_summary.ledger_total, 2)
+            self.assertEqual(sync_summary.verification_errors, [])
 
             album_dir = output_dir / EXAMPLE_CONFIG.album_title
             ep1_path = album_dir / "001 - Archived Episode.mp3"
@@ -437,8 +443,21 @@ class SyncStorageDecouplingTest(unittest.TestCase):
                 any("sha256 mismatch" in err for err in corrupt_summary.verification_errors)
             )
 
-            # Removing ledger-only file counts it as remembered_offsite without error.
+            # Truncated/resized ledger-only file is caught by sync_podcast too.
+            ep1_path.write_bytes(b"")
+            sync_zero = asyncio.run(run_sync(output_dir, state_dir))
+            self.assertEqual(sync_zero.verified_on_disk, 1)
+            self.assertTrue(
+                any("0-byte" in err for err in sync_zero.verification_errors)
+            )
+
+            # Removing ledger-only file counts it as remembered_offsite in both modes.
             ep1_path.unlink()
+            sync_offsite = asyncio.run(run_sync(output_dir, state_dir))
+            self.assertEqual(sync_offsite.verified_on_disk, 1)
+            self.assertEqual(sync_offsite.remembered_offsite, 1)
+            self.assertEqual(sync_offsite.verification_errors, [])
+
             offsite_summary = verify_podcast(EXAMPLE_CONFIG, output_dir, state_dir)
             self.assertEqual(offsite_summary.verified_on_disk, 1)
             self.assertEqual(offsite_summary.remembered_offsite, 1)

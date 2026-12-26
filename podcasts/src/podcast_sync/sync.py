@@ -327,6 +327,32 @@ async def sync_podcast(
         if ledger_dirty:
             save_ledger(ledger_path, ledger)
 
+    feed_guids = {ep.guid for ep in episodes}
+    remembered_offsite = len(offsite_episodes)
+    for guid, recorded in sorted(
+        ledger.episodes.items(), key=lambda pair: pair[1].track_number
+    ):
+        if guid in feed_guids:
+            continue
+        file_path = album_dir / recorded.filename
+        if not file_path.is_file():
+            remembered_offsite += 1
+            continue
+        current_size = file_path.stat().st_size
+        if current_size == 0:
+            verification_errors.append(
+                f"{file_path.name}: corrupted 0-byte file "
+                f"(expected {recorded.size_bytes} bytes)"
+            )
+            continue
+        if current_size != recorded.size_bytes:
+            verification_errors.append(
+                f"{file_path.name}: size mismatch "
+                f"({current_size} != {recorded.size_bytes})"
+            )
+            continue
+        verified_on_disk += 1
+
     post_errors, _ = verify_ledger_integrity(ledger)
     verification_errors.extend(post_errors)
     return SyncSummary(
@@ -335,7 +361,7 @@ async def sync_podcast(
         feed_episodes=len(episodes),
         newly_downloaded=downloaded_count,
         verified_on_disk=verified_on_disk,
-        remembered_offsite=len(offsite_episodes),
+        remembered_offsite=remembered_offsite,
         ledger_total=len(ledger.episodes),
         verification_errors=verification_errors,
     )
