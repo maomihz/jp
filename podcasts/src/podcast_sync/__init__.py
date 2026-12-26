@@ -14,6 +14,7 @@ from podcast_sync.media import (
     verify_single_episode_file,
 )
 from podcast_sync.models import (
+    DEFAULT_FILE_MODE,
     DOWNLOAD_TIMEOUT_SECONDS,
     MAX_CONCURRENT_DOWNLOADS,
     MAX_DOWNLOAD_RETRIES,
@@ -32,6 +33,7 @@ from podcast_sync.models import (
     SyncSummary,
 )
 from podcast_sync.storage import (
+    atomic_file,
     atomic_write_bytes,
     compute_file_sha256,
     find_existing_episode_file,
@@ -48,6 +50,7 @@ from podcast_sync.sync import (
 )
 
 __all__ = [
+    "DEFAULT_FILE_MODE",
     "DOWNLOAD_TIMEOUT_SECONDS",
     "MAX_CONCURRENT_DOWNLOADS",
     "MAX_DOWNLOAD_RETRIES",
@@ -64,6 +67,7 @@ __all__ = [
     "PodcastConfig",
     "SyncLedger",
     "SyncSummary",
+    "atomic_file",
     "atomic_write_bytes",
     "compute_file_sha256",
     "download_episode",

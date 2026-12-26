@@ -4,10 +4,13 @@ import hashlib
 import json
 import os
 import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
 
 from podcast_sync.models import (
+    DEFAULT_FILE_MODE,
     SHA256_HEX_PATTERN,
     EpisodeRecord,
     LedgerEntry,
@@ -16,30 +19,35 @@ from podcast_sync.models import (
 )
 
 
+@contextmanager
+def atomic_file(target_path: Path, *, suffix: str = ".tmp") -> Iterator[Path]:
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, raw_tmp_path = tempfile.mkstemp(
+        dir=target_path.parent,
+        prefix=f".{target_path.name}.",
+        suffix=suffix,
+    )
+    os.close(fd)
+    tmp_path = Path(raw_tmp_path)
+    try:
+        yield tmp_path
+        os.chmod(tmp_path, DEFAULT_FILE_MODE)
+        os.replace(tmp_path, target_path)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+
 def atomic_write_bytes(path: Path, data: bytes) -> bool:
     if path.is_file() and path.read_bytes() == data:
         return False
 
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="wb",
-            dir=path.parent,
-            prefix=f".{path.name}.",
-            suffix=".tmp",
-            delete=False,
-        ) as handle:
-            tmp_path = Path(handle.name)
+    with atomic_file(path, suffix=".tmp") as tmp_path:
+        with tmp_path.open("wb") as handle:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(tmp_path, path)
-        return True
-    except BaseException:
-        if tmp_path is not None and tmp_path.exists():
-            tmp_path.unlink(missing_ok=True)
-        raise
+    return True
 
 
 def compute_file_sha256(file_path: Path) -> str:

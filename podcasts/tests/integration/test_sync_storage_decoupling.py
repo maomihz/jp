@@ -4,6 +4,7 @@ import asyncio
 import html
 import json
 import shutil
+import stat
 import subprocess
 import tempfile
 import unittest
@@ -177,6 +178,19 @@ class SyncStorageDecouplingTest(unittest.TestCase):
             ep2_path = album_dir / "002 - Beta Episode.m4a"
             self.assertTrue(ep1_path.exists())
             self.assertTrue(ep2_path.exists())
+            for created_path in (
+                ep1_path,
+                ep2_path,
+                album_dir / "cover.jpg",
+                state_dir / EXAMPLE_CONFIG.slug / "ledger.json",
+                state_dir / EXAMPLE_CONFIG.slug / "feed.xml",
+                state_dir / EXAMPLE_CONFIG.slug / "cover.jpg",
+            ):
+                self.assertEqual(
+                    stat.S_IMODE(created_path.stat().st_mode),
+                    0o644,
+                    f"Expected 0o644 permissions on {created_path.name}",
+                )
 
             # Verify full canonical MP3 tags.
             mp3_tags = MP3(ep1_path).tags

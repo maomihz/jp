@@ -3,7 +3,6 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import tempfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,6 +27,7 @@ from podcast_sync.models import (
     SyncSummary,
 )
 from podcast_sync.storage import (
+    atomic_file,
     atomic_write_bytes,
     compute_file_sha256,
     find_existing_episode_file,
@@ -80,7 +80,6 @@ async def download_episode(
     last_error: Exception | None = None
 
     for attempt in range(MAX_DOWNLOAD_RETRIES):
-        part_path: Path | None = None
         try:
             async with semaphore:
                 async with client.stream(
@@ -94,50 +93,35 @@ async def download_episode(
                         response.headers.get("content-encoding")
                     )
                     bytes_written = 0
-                    with tempfile.NamedTemporaryFile(
-                        mode="wb",
-                        dir=target_path.parent,
-                        prefix=f".{target_path.name}.",
-                        suffix=".part",
-                        delete=False,
-                    ) as handle:
-                        part_path = Path(handle.name)
-                        async for chunk in response.aiter_bytes(
-                            chunk_size=65536
+                    with atomic_file(target_path, suffix=".part") as part_path:
+                        with part_path.open("wb") as handle:
+                            async for chunk in response.aiter_bytes(
+                                chunk_size=65536
+                            ):
+                                handle.write(chunk)
+                                bytes_written += len(chunk)
+
+                        if bytes_written == 0:
+                            raise ValueError("Received empty audio stream")
+                        if (
+                            content_length_raw
+                            and not has_content_encoding
+                            and content_length_raw.isdigit()
+                            and bytes_written != int(content_length_raw)
                         ):
-                            handle.write(chunk)
-                            bytes_written += len(chunk)
-
-                    if bytes_written == 0:
-                        raise ValueError("Received empty audio stream")
-                    if (
-                        content_length_raw
-                        and not has_content_encoding
-                        and content_length_raw.isdigit()
-                        and bytes_written != int(content_length_raw)
-                    ):
-                        raise ValueError(
-                            f"Truncated audio stream: got {bytes_written} of "
-                            f"{content_length_raw} bytes"
-                        )
-
-            os.replace(part_path, target_path)
-            part_path = None
+                            raise ValueError(
+                                f"Truncated audio stream: got {bytes_written} "
+                                f"of {content_length_raw} bytes"
+                            )
             return True
         except (httpx.HTTPError, ValueError) as exc:
             last_error = exc
-            if part_path is not None and part_path.exists():
-                part_path.unlink(missing_ok=True)
             retryable = isinstance(exc, ValueError) or _is_retryable_http_error(
                 exc
             )
             if not retryable or attempt + 1 >= MAX_DOWNLOAD_RETRIES:
                 break
             await asyncio.sleep(RETRY_BACKOFF_BASE_SECONDS * (2**attempt))
-        except BaseException:
-            if part_path is not None and part_path.exists():
-                part_path.unlink(missing_ok=True)
-            raise
 
     raise RuntimeError(
         f"Failed to download track {episode.track_number} ({episode.title}): "

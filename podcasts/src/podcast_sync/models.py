@@ -15,6 +15,7 @@ DOWNLOAD_TIMEOUT_SECONDS: Final[float] = 120.0
 MAX_FILENAME_STEM_LENGTH: Final[int] = 110
 MAX_FILENAME_STEM_BYTES: Final[int] = 200
 PNG_MAGIC_BYTES: Final[bytes] = b"\x89PNG\r\n\x1a\n"
+DEFAULT_FILE_MODE: Final[int] = 0o644
 RETRYABLE_HTTP_STATUS_CODES: Final[frozenset[int]] = frozenset({408, 429})
 SHA256_HEX_PATTERN: Final[re.Pattern[str]] = re.compile(r"^[0-9a-f]{64}$")
 

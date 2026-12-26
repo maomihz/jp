@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-import os
 import shutil
-import tempfile
 from pathlib import Path
 
 from mutagen import MutagenError
@@ -28,6 +26,7 @@ from mutagen.mp3 import MP3
 from mutagen.mp4 import MP4, MP4Cover
 
 from podcast_sync.models import EpisodeRecord, PodcastConfig
+from podcast_sync.storage import atomic_file
 
 
 def embed_mp3_metadata(
@@ -115,28 +114,12 @@ def embed_episode_metadata(
     if episode.extension not in {".mp3", ".m4a"}:
         raise ValueError(f"Unsupported extension: {episode.extension}")
 
-    tmp_path: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="wb",
-            dir=file_path.parent,
-            prefix=f".{file_path.name}.",
-            suffix=f"{episode.extension}.tmp",
-            delete=False,
-        ) as handle:
-            tmp_path = Path(handle.name)
-        shutil.copy2(file_path, tmp_path)
-
+    with atomic_file(file_path, suffix=f"{episode.extension}.tmp") as tmp_path:
+        shutil.copyfile(file_path, tmp_path)
         if episode.extension == ".mp3":
             embed_mp3_metadata(tmp_path, config, episode, cover_bytes, cover_mime)
         else:
             embed_m4a_metadata(tmp_path, config, episode, cover_bytes, cover_mime)
-
-        os.replace(tmp_path, file_path)
-        tmp_path = None
-    finally:
-        if tmp_path is not None and tmp_path.exists():
-            tmp_path.unlink(missing_ok=True)
 
 
 def verify_single_episode_file(
