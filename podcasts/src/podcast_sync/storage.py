@@ -1,0 +1,182 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import tempfile
+from dataclasses import asdict
+from pathlib import Path
+
+from podcast_sync.models import (
+    SHA256_HEX_PATTERN,
+    EpisodeRecord,
+    LedgerEntry,
+    PodcastConfig,
+    SyncLedger,
+)
+
+
+def atomic_write_bytes(path: Path, data: bytes) -> bool:
+    if path.is_file() and path.read_bytes() == data:
+        return False
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            tmp_path = Path(handle.name)
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, path)
+        return True
+    except BaseException:
+        if tmp_path is not None and tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def compute_file_sha256(file_path: Path) -> str:
+    with file_path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def load_ledger(ledger_path: Path, config: PodcastConfig) -> SyncLedger:
+    if not ledger_path.is_file():
+        return SyncLedger(
+            slug=config.slug,
+            album_title=config.album_title,
+            artist=config.artist,
+            cover_mime="",
+            cover_filename="",
+            episodes={},
+        )
+
+    payload = json.loads(ledger_path.read_text(encoding="utf-8"))
+    raw_episodes = payload.get("episodes", {})
+    episodes = {
+        guid: LedgerEntry(
+            guid=entry["guid"],
+            track_number=int(entry["track_number"]),
+            title=entry["title"],
+            pub_date=entry["pub_date"],
+            filename=entry["filename"],
+            size_bytes=int(entry["size_bytes"]),
+            sha256=entry["sha256"],
+            verified_at=entry["verified_at"],
+        )
+        for guid, entry in raw_episodes.items()
+    }
+    return SyncLedger(
+        slug=payload.get("slug", config.slug),
+        album_title=payload.get("album_title", config.album_title),
+        artist=payload.get("artist", config.artist),
+        cover_mime=payload.get("cover_mime", ""),
+        cover_filename=payload.get("cover_filename", ""),
+        episodes=episodes,
+    )
+
+
+def save_ledger(ledger_path: Path, ledger: SyncLedger) -> bool:
+    ordered_episodes = {
+        guid: asdict(entry)
+        for guid, entry in sorted(
+            ledger.episodes.items(), key=lambda pair: pair[1].track_number
+        )
+    }
+    payload = {
+        "slug": ledger.slug,
+        "album_title": ledger.album_title,
+        "artist": ledger.artist,
+        "cover_mime": ledger.cover_mime,
+        "cover_filename": ledger.cover_filename,
+        "episodes": ordered_episodes,
+    }
+    serialized = (
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+    ).encode("utf-8")
+    return atomic_write_bytes(ledger_path, serialized)
+
+
+def verify_ledger_integrity(ledger: SyncLedger) -> tuple[list[str], set[str]]:
+    errors: list[str] = []
+    invalid_guids: set[str] = set()
+    seen_tracks: dict[int, str] = {}
+    seen_filenames: dict[str, str] = {}
+
+    for guid, entry in ledger.episodes.items():
+        if entry.guid != guid:
+            errors.append(
+                f"Ledger entry {guid}: mismatched entry.guid {entry.guid!r}"
+            )
+            invalid_guids.add(guid)
+
+        if entry.track_number < 1:
+            errors.append(
+                f"Ledger entry {guid}: invalid track_number {entry.track_number}"
+            )
+            invalid_guids.add(guid)
+        elif entry.track_number in seen_tracks:
+            other = seen_tracks[entry.track_number]
+            errors.append(
+                f"Ledger duplicate track_number {entry.track_number}: "
+                f"{other} and {guid}"
+            )
+            invalid_guids.update({other, guid})
+        else:
+            seen_tracks[entry.track_number] = guid
+
+        if (
+            not entry.filename
+            or entry.filename in {".", ".."}
+            or Path(entry.filename).name != entry.filename
+        ):
+            errors.append(
+                f"Ledger entry {guid}: unsafe filename {entry.filename!r}"
+            )
+            invalid_guids.add(guid)
+        elif entry.filename in seen_filenames:
+            other = seen_filenames[entry.filename]
+            errors.append(
+                f"Ledger duplicate filename {entry.filename!r}: {other} and {guid}"
+            )
+            invalid_guids.update({other, guid})
+        else:
+            seen_filenames[entry.filename] = guid
+
+        if entry.size_bytes <= 0:
+            errors.append(f"Ledger entry {guid}: non-positive size_bytes")
+            invalid_guids.add(guid)
+        if not SHA256_HEX_PATTERN.fullmatch(entry.sha256):
+            errors.append(f"Ledger entry {guid}: invalid sha256 digest")
+            invalid_guids.add(guid)
+
+    return errors, invalid_guids
+
+
+def find_existing_episode_file(
+    album_dir: Path,
+    episode: EpisodeRecord,
+    ledger: SyncLedger,
+) -> Path | None:
+    expected_path = album_dir / episode.filename
+    if expected_path.is_file():
+        return expected_path
+
+    recorded = ledger.episodes.get(episode.guid)
+    if recorded is None or not recorded.filename:
+        return None
+    if Path(recorded.filename).suffix != episode.extension:
+        return None
+
+    previous_path = album_dir / recorded.filename
+    if previous_path.is_file():
+        return previous_path
+
+    return None
