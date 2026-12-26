@@ -18,7 +18,7 @@ Each show maintains a `<state-dir>/<slug>/` directory containing:
 
 When an album has files on disk or newly fetched episodes, it is stored under `<output-dir>/<Album Title>/`:
 
-- `NNN - <Title>.<ext>` — Audio files prefixed with zero-padded chronological track numbers (`001` = earliest episode).
+- `NNN - <Title>.<ext>` — Audio files prefixed with zero-padded chronological track numbers (minimum 3 digits, `001` = earliest episode).
 - `cover.<ext>` — Channel cover artwork stored alongside the audio files.
 
 If all verified episodes for a show have been moved elsewhere, subsequent sync and verification runs remember them from `ledger.json` without re-downloading media or recreating empty album directories.
@@ -36,6 +36,12 @@ If all verified episodes for a show have been moved elsewhere, subsequent sync a
 3. **Monotonic Track Numbering**: Previously synced `<guid>` entries permanently retain their assigned track number from `ledger.json` regardless of upstream RSS truncation. New `<guid>` entries are sorted chronologically by publication date (using reverse feed order as tie-breaker) and appended sequentially starting after the highest recorded track (`1` for the first episode).
 4. **Open-Ended Track Tags**: Embedded track numbers omit `total_tracks` (`TRCK = "i"`, `trkn = (i, 0)`) so files moved off-disk never become stale when future episodes publish.
 
+## Reconciliation & Verification Policy
+
+- **Cover-Art Rotation**: When channel artwork changes upstream, `cover.<ext>` is refreshed and new (or re-tagged) episodes embed the updated image. Previously verified on-disk episodes retain their existing embedded artwork without churn.
+- **Upstream Episode Edits**: If an episode's RSS `<title>`, `<description>`, or `<link>` changes while its file is on disk, sync re-tags the file (renaming it if `<title>` changed) and updates `ledger.json` while preserving its permanent track number.
+- **Dropped-from-RSS Episodes**: Previously synced episodes removed from the upstream RSS feed remain in `ledger.json` and on disk. `--verify-only` verifies their on-disk byte size and SHA-256 digest against `ledger.json` (or counts them as offsite if moved away).
+
 ## Canonical Tag Mapping
 
 | Canonical Field | Value Rule | MP3 (`ID3v2.4`, UTF-8) | M4A (MP4 / iTunes Atom) |
@@ -46,13 +52,13 @@ If all verified episodes for a show have been moved elsewhere, subsequent sync a
 | Album | Canonical show name | `TALB` | `©alb` |
 | Track Number | Monotonic chronological `i` (`1` = first episode, no total) | `TRCK` (`"i"`) | `trkn` (`(i, 0)`) |
 | Disc Number | `1/1` | `TPOS` (`"1/1"`) | `disk` (`(1, 1)`) |
-| Release Date | RSS `<pubDate>` in `YYYY-MM-DD` | `TDRC` | `©day` |
+| Release Date | RSS `<pubDate>` normalized to UTC `YYYY-MM-DD` (fallback `1970-01-01`) | `TDRC` | `©day` |
 | Genre | `Podcast` | `TCON` | `©gen` |
 | Language | ISO 639-2 `<lang>` | `TLAN` | `----:com.apple.iTunes:LANGUAGE` |
 | Description | Plain-text RSS `<description>` (HTML stripped) | `COMM` (`lang=<lang>`, `desc=""`) | `©cmt`, `ldes` |
 | Cover Art | Channel artwork (`image/jpeg` or `image/png`) | `APIC` (Front Cover, type `3`) | `covr` (`MP4Cover`) |
 | Podcast Flag | Enabled | — | `pcst` (`True`) |
-| Episode GUID | RSS `<guid>` | `TXXX:PODCAST_GUID` | `----:com.apple.iTunes:PODCAST_GUID` |
+| Episode GUID | RSS `<guid>` (fallback `<enclosure>` URL) | `TXXX:PODCAST_GUID` | `----:com.apple.iTunes:PODCAST_GUID` |
 | Episode URL | RSS `<link>` (ASCII-only in ID3 `WOAR`) | `WOAR` | `----:com.apple.iTunes:PODCAST_URL` |
 
 ## CLI Usage
