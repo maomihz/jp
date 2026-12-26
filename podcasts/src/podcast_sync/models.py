@@ -90,4 +90,22 @@ PODCAST_CATALOG: Final[tuple[PodcastConfig, ...]] = (
         artist="Seika",
         feed_url="https://anchor.fm/s/c1e6cc08/podcast/rss",
     ),
+    PodcastConfig(
+        slug="yuyu-nihongo-podcast",
+        album_title="YUYUの日本語Podcast",
+        artist="YUYU",
+        feed_url="https://anchor.fm/s/cda85d4/podcast/rss",
+    ),
+    PodcastConfig(
+        slug="4989-american-life",
+        album_title="4989 American Life",
+        artist="Utaco",
+        feed_url="https://feed.podbean.com/americanlife4989/feed.xml",
+    ),
+    PodcastConfig(
+        slug="japanese-with-teppei-and-noriko",
+        album_title="Japanese with Teppei and Noriko",
+        artist="Teppei & Noriko",
+        feed_url="https://teppeinorikojapanese.com/feed/podcast/",
+    ),
 )
