@@ -55,6 +55,14 @@ def compute_file_sha256(file_path: Path) -> str:
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
+def _require_strict_int(value: object, field_name: str, guid: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(
+            f"Ledger entry {guid}: {field_name} must be an integer, got {value!r}"
+        )
+    return value
+
+
 def load_ledger(ledger_path: Path, config: PodcastConfig) -> SyncLedger:
     if not ledger_path.is_file():
         return SyncLedger(
@@ -67,22 +75,40 @@ def load_ledger(ledger_path: Path, config: PodcastConfig) -> SyncLedger:
         )
 
     payload = json.loads(ledger_path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError(f"Ledger root must be a JSON object: {ledger_path}")
+
+    recorded_slug = payload.get("slug")
+    if recorded_slug is not None and recorded_slug != config.slug:
+        raise ValueError(
+            f"Ledger slug mismatch: expected {config.slug!r}, got {recorded_slug!r}"
+        )
+
     raw_episodes = payload.get("episodes", {})
-    episodes = {
-        guid: LedgerEntry(
+    if not isinstance(raw_episodes, dict):
+        raise ValueError(f"Ledger 'episodes' must be a JSON object: {ledger_path}")
+
+    episodes: dict[str, LedgerEntry] = {}
+    for guid, entry in raw_episodes.items():
+        if not isinstance(entry, dict):
+            raise ValueError(f"Ledger entry {guid}: expected a JSON object")
+        episodes[guid] = LedgerEntry(
             guid=entry["guid"],
-            track_number=int(entry["track_number"]),
+            track_number=_require_strict_int(
+                entry["track_number"], "track_number", guid
+            ),
             title=entry["title"],
             pub_date=entry["pub_date"],
             filename=entry["filename"],
-            size_bytes=int(entry["size_bytes"]),
+            size_bytes=_require_strict_int(
+                entry["size_bytes"], "size_bytes", guid
+            ),
             sha256=entry["sha256"],
             verified_at=entry["verified_at"],
         )
-        for guid, entry in raw_episodes.items()
-    }
+
     return SyncLedger(
-        slug=payload.get("slug", config.slug),
+        slug=config.slug,
         album_title=payload.get("album_title", config.album_title),
         artist=payload.get("artist", config.artist),
         cover_mime=payload.get("cover_mime", ""),

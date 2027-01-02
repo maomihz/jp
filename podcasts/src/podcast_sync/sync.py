@@ -271,10 +271,6 @@ async def sync_podcast(
             on_disk_episodes, key=lambda pair: pair[0].track_number
         ):
             expected_path = album_dir / ep.filename
-            if file_path != expected_path:
-                os.replace(file_path, expected_path)
-                file_path = expected_path
-
             existing_entry = ledger.episodes.get(ep.guid)
             current_size = file_path.stat().st_size
             if existing_entry is not None and current_size == 0:
@@ -288,6 +284,7 @@ async def sync_podcast(
             if (
                 existing_entry is not None
                 and not failed_fields
+                and file_path == expected_path
                 and existing_entry.filename == ep.filename
             ):
                 if existing_entry.size_bytes != current_size:
@@ -298,6 +295,18 @@ async def sync_podcast(
                     continue
                 verified_on_disk += 1
                 continue
+
+            if existing_entry is not None:
+                integrity_error = _verify_file_against_ledger(
+                    file_path, existing_entry
+                )
+                if integrity_error is not None:
+                    verification_errors.append(integrity_error)
+                    continue
+
+            if file_path != expected_path:
+                os.replace(file_path, expected_path)
+                file_path = expected_path
 
             if failed_fields:
                 try:
@@ -442,6 +451,30 @@ def verify_podcast(
     verified_on_disk = 0
     remembered_offsite = 0
     feed_guids: set[str] = set()
+
+    if ledger.cover_filename:
+        valid_covers = {("image/png", "cover.png"), ("image/jpeg", "cover.jpg")}
+        if (ledger.cover_mime, ledger.cover_filename) not in valid_covers:
+            verification_errors.append(
+                f"Invalid cached cover metadata: {ledger.cover_filename!r} "
+                f"({ledger.cover_mime!r})"
+            )
+        else:
+            cover_path = show_state_dir / ledger.cover_filename
+            if not cover_path.is_file():
+                verification_errors.append(f"Missing cached cover {cover_path}")
+            else:
+                try:
+                    detected_mime, _ = _detect_cover_format(cover_path.read_bytes())
+                    if detected_mime != ledger.cover_mime:
+                        verification_errors.append(
+                            f"Cached cover {cover_path.name}: format mismatch "
+                            f"({detected_mime} != {ledger.cover_mime})"
+                        )
+                except (ValueError, OSError) as exc:
+                    verification_errors.append(
+                        f"Cached cover {cover_path.name}: {exc}"
+                    )
 
     for ep in episodes:
         feed_guids.add(ep.guid)

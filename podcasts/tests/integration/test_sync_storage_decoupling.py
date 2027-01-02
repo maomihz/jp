@@ -553,6 +553,103 @@ class SyncStorageDecouplingTest(unittest.TestCase):
             self.assertEqual(verified_after_empty.verification_errors, [])
             self.assertEqual(verified_after_empty.verified_on_disk, 1)
 
+    def test_sync_refuses_to_rebless_corrupted_file_on_metadata_edit_and_verify_checks_cover(
+        self,
+    ) -> None:
+        ep1 = {
+            "title": "Original Title",
+            "pubDate": "Wed, 01 Jan 2025 10:00:00 GMT",
+            "guid": "00000000-0000-4000-8000-000000000301",
+            "link": "https://podcast.example.invalid/ep301",
+            "description": "Initial description",
+            "url": "https://podcast.example.invalid/media/ep301.mp3",
+            "type": "audio/mpeg",
+            "length": str(len(MINIMAL_MP3_BYTES)),
+        }
+        current_feed_xml = make_rss_xml([ep1])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            url = str(request.url)
+            if url == EXAMPLE_CONFIG.feed_url:
+                return httpx.Response(200, content=current_feed_xml)
+            if url == "https://podcast.example.invalid/cover.jpg":
+                return httpx.Response(
+                    200,
+                    content=MINIMAL_JPEG_BYTES,
+                    headers={"content-type": "image/jpeg"},
+                )
+            if url == ep1["url"]:
+                return httpx.Response(
+                    200,
+                    content=MINIMAL_MP3_BYTES,
+                    headers={"content-type": "audio/mpeg"},
+                )
+            return httpx.Response(404)
+
+        transport = httpx.MockTransport(handler)
+
+        async def run_sync(output_dir: Path, state_dir: Path):
+            async with httpx.AsyncClient(transport=transport) as client:
+                return await sync_podcast(
+                    client, EXAMPLE_CONFIG, output_dir, state_dir
+                )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            output_dir = root / "library"
+            state_dir = root / "state"
+            album_dir = output_dir / EXAMPLE_CONFIG.album_title
+            ledger_path = state_dir / EXAMPLE_CONFIG.slug / "ledger.json"
+            cover_path = state_dir / EXAMPLE_CONFIG.slug / "cover.jpg"
+
+            asyncio.run(run_sync(output_dir, state_dir))
+            orig_path = album_dir / "001 - Original Title.mp3"
+            orig_bytes = orig_path.read_bytes()
+            orig_ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+            orig_sha = orig_ledger["episodes"][ep1["guid"]]["sha256"]
+
+            # Corrupt 1 audio byte AND edit RSS title + description: must NOT re-bless or rename.
+            corrupted = bytearray(orig_bytes)
+            corrupted[-1] ^= 0xFF
+            orig_path.write_bytes(bytes(corrupted))
+            ep1_edited = {
+                **ep1,
+                "title": "Renamed Title",
+                "description": "Updated description",
+            }
+            current_feed_xml = make_rss_xml([ep1_edited])
+
+            corrupt_sync = asyncio.run(run_sync(output_dir, state_dir))
+            self.assertTrue(
+                any("sha256 mismatch" in err for err in corrupt_sync.verification_errors)
+            )
+            self.assertTrue(orig_path.is_file())
+            self.assertFalse((album_dir / "001 - Renamed Title.mp3").exists())
+            after_ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+            self.assertEqual(
+                after_ledger["episodes"][ep1["guid"]]["sha256"], orig_sha
+            )
+
+            # Positive control: restore intact file; title + description edit renames & re-tags cleanly.
+            orig_path.write_bytes(orig_bytes)
+            clean_sync = asyncio.run(run_sync(output_dir, state_dir))
+            self.assertEqual(clean_sync.verification_errors, [])
+            self.assertEqual(clean_sync.verified_on_disk, 1)
+            self.assertTrue((album_dir / "001 - Renamed Title.mp3").is_file())
+            self.assertFalse(orig_path.exists())
+
+            # Corrupted or missing cached cover is flagged by verify_podcast().
+            cover_path.write_bytes(b"not-a-jpeg")
+            bad_cover = verify_podcast(EXAMPLE_CONFIG, output_dir, state_dir)
+            self.assertTrue(
+                any("Cached cover" in err for err in bad_cover.verification_errors)
+            )
+            cover_path.unlink()
+            missing_cover = verify_podcast(EXAMPLE_CONFIG, output_dir, state_dir)
+            self.assertTrue(
+                any("Missing cached cover" in err for err in missing_cover.verification_errors)
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

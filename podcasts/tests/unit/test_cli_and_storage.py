@@ -7,7 +7,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from podcast_sync import atomic_file, load_catalog, main, select_shows
+from podcast_sync import (
+    PodcastConfig,
+    atomic_file,
+    load_catalog,
+    load_ledger,
+    main,
+    select_shows,
+)
 
 SAMPLE_CATALOG_TOML = """
 [[shows]]
@@ -193,6 +200,76 @@ class CliAndStorageTest(unittest.TestCase):
 
             self.assertFalse(target.exists())
             self.assertEqual(list(Path(tmpdir).iterdir()), [])
+
+    def test_load_ledger_rejects_mismatched_slug_and_non_int_fields(
+        self,
+    ) -> None:
+        config = PodcastConfig(
+            slug="show-alpha",
+            album_title="Show Alpha Renamed",
+            artist="Host Alpha Renamed",
+            feed_url="https://podcast.example.invalid/alpha.xml",
+        )
+        base_entry = {
+            "guid": "g1",
+            "track_number": 1,
+            "title": "Ep 1",
+            "pub_date": "2025-01-01",
+            "filename": "001 - Ep 1.mp3",
+            "size_bytes": 1000,
+            "sha256": "0" * 64,
+            "verified_at": "2025-01-01T00:00:00+00:00",
+        }
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ledger_path = Path(tmpdir) / "ledger.json"
+
+            # Display-field drift (album_title / artist) with matching slug is allowed.
+            ledger_path.write_text(
+                json.dumps(
+                    {
+                        "slug": "show-alpha",
+                        "album_title": "Old Album Title",
+                        "artist": "Old Artist",
+                        "episodes": {"g1": base_entry},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            loaded = load_ledger(ledger_path, config)
+            self.assertEqual(loaded.slug, "show-alpha")
+            self.assertEqual(len(loaded.episodes), 1)
+
+            invalid_payloads = [
+                ("mismatched slug", {"slug": "other-show", "episodes": {}}),
+                ("non-dict root", []),
+                ("non-dict episodes", {"slug": "show-alpha", "episodes": []}),
+                (
+                    "float track_number",
+                    {
+                        "slug": "show-alpha",
+                        "episodes": {"g1": {**base_entry, "track_number": 1.9}},
+                    },
+                ),
+                (
+                    "bool track_number",
+                    {
+                        "slug": "show-alpha",
+                        "episodes": {"g1": {**base_entry, "track_number": True}},
+                    },
+                ),
+                (
+                    "string size_bytes",
+                    {
+                        "slug": "show-alpha",
+                        "episodes": {"g1": {**base_entry, "size_bytes": "1000"}},
+                    },
+                ),
+            ]
+            for name, payload in invalid_payloads:
+                with self.subTest(case=name):
+                    ledger_path.write_text(json.dumps(payload), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        load_ledger(ledger_path, config)
 
 
 if __name__ == "__main__":
