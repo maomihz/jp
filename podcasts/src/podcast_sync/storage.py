@@ -79,9 +79,16 @@ def load_ledger(ledger_path: Path, config: PodcastConfig) -> SyncLedger:
         raise ValueError(f"Ledger root must be a JSON object: {ledger_path}")
 
     recorded_slug = payload.get("slug")
-    if recorded_slug is not None and recorded_slug != config.slug:
+    if recorded_slug != config.slug:
         raise ValueError(
             f"Ledger slug mismatch: expected {config.slug!r}, got {recorded_slug!r}"
+        )
+
+    cover_mime = payload.get("cover_mime", "")
+    cover_filename = payload.get("cover_filename", "")
+    if not isinstance(cover_mime, str) or not isinstance(cover_filename, str):
+        raise ValueError(
+            f"Ledger cover_mime and cover_filename must be strings: {ledger_path}"
         )
 
     raw_episodes = payload.get("episodes", {})
@@ -111,8 +118,8 @@ def load_ledger(ledger_path: Path, config: PodcastConfig) -> SyncLedger:
         slug=config.slug,
         album_title=payload.get("album_title", config.album_title),
         artist=payload.get("artist", config.artist),
-        cover_mime=payload.get("cover_mime", ""),
-        cover_filename=payload.get("cover_filename", ""),
+        cover_mime=cover_mime,
+        cover_filename=cover_filename,
         episodes=episodes,
     )
 

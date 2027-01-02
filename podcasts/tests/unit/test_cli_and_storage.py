@@ -240,7 +240,13 @@ class CliAndStorageTest(unittest.TestCase):
             self.assertEqual(len(loaded.episodes), 1)
 
             invalid_payloads = [
+                ("missing slug", {"episodes": {}}),
+                ("null slug", {"slug": None, "episodes": {}}),
                 ("mismatched slug", {"slug": "other-show", "episodes": {}}),
+                (
+                    "non-string cover_filename",
+                    {"slug": "show-alpha", "cover_filename": ["bad"], "episodes": {}},
+                ),
                 ("non-dict root", []),
                 ("non-dict episodes", {"slug": "show-alpha", "episodes": []}),
                 (

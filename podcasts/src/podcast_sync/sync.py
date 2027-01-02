@@ -452,7 +452,7 @@ def verify_podcast(
     remembered_offsite = 0
     feed_guids: set[str] = set()
 
-    if ledger.cover_filename:
+    if ledger.cover_filename or ledger.cover_mime or ledger.episodes:
         valid_covers = {("image/png", "cover.png"), ("image/jpeg", "cover.jpg")}
         if (ledger.cover_mime, ledger.cover_filename) not in valid_covers:
             verification_errors.append(

@@ -523,6 +523,15 @@ class SyncStorageDecouplingTest(unittest.TestCase):
             self.assertFalse(ep1_path.exists())
             self.assertEqual(bad_audio.ledger_total, 0)
 
+            # Pre-placed non-audio .mp3 is rejected without mutating its bytes on disk.
+            garbage_bytes = b"not-an-mp3-payload"
+            album_dir.mkdir(parents=True, exist_ok=True)
+            ep1_path.write_bytes(garbage_bytes)
+            preplaced_bad = asyncio.run(run_sync(output_dir, state_dir))
+            self.assertTrue(preplaced_bad.verification_errors)
+            self.assertEqual(ep1_path.read_bytes(), garbage_bytes)
+            ep1_path.unlink()
+
             # Serving valid audio on the next sync succeeds cleanly.
             current_audio_bytes = MINIMAL_MP3_BYTES
             recovered = asyncio.run(run_sync(output_dir, state_dir))

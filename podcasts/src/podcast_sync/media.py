@@ -120,8 +120,7 @@ def embed_episode_metadata(
     cover_bytes: bytes,
     cover_mime: str,
 ) -> None:
-    if episode.extension not in {".mp3", ".m4a"}:
-        raise ValueError(f"Unsupported extension: {episode.extension}")
+    validate_audio_container(file_path, episode.extension)
 
     with atomic_file(file_path, suffix=f"{episode.extension}.tmp") as tmp_path:
         shutil.copyfile(file_path, tmp_path)
