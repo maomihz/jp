@@ -12,9 +12,14 @@ import httpx
 from mutagen import MutagenError
 
 from podcast_sync.feed import parse_feed_episodes
-from podcast_sync.media import embed_episode_metadata, verify_single_episode_file
+from podcast_sync.media import (
+    embed_episode_metadata,
+    validate_audio_container,
+    verify_single_episode_file,
+)
 from podcast_sync.models import (
     DOWNLOAD_TIMEOUT_SECONDS,
+    JPEG_MAGIC_BYTES,
     MAX_CONCURRENT_DOWNLOADS,
     MAX_DOWNLOAD_RETRIES,
     PNG_MAGIC_BYTES,
@@ -113,12 +118,13 @@ async def download_episode(
                                 f"Truncated audio stream: got {bytes_written} "
                                 f"of {content_length_raw} bytes"
                             )
+                        validate_audio_container(part_path, episode.extension)
             return True
-        except (httpx.HTTPError, ValueError) as exc:
+        except (httpx.HTTPError, ValueError, MutagenError) as exc:
             last_error = exc
-            retryable = isinstance(exc, ValueError) or _is_retryable_http_error(
-                exc
-            )
+            retryable = isinstance(
+                exc, (ValueError, MutagenError)
+            ) or _is_retryable_http_error(exc)
             if not retryable or attempt + 1 >= MAX_DOWNLOAD_RETRIES:
                 break
             await asyncio.sleep(RETRY_BACKOFF_BASE_SECONDS * (2**attempt))
@@ -129,13 +135,12 @@ async def download_episode(
     )
 
 
-def _detect_cover_format(cover_bytes: bytes, content_type: str) -> tuple[str, str]:
-    is_png = cover_bytes.startswith(PNG_MAGIC_BYTES) or (
-        "png" in content_type.lower()
-    )
-    if is_png:
+def _detect_cover_format(cover_bytes: bytes) -> tuple[str, str]:
+    if cover_bytes.startswith(PNG_MAGIC_BYTES):
         return "image/png", "cover.png"
-    return "image/jpeg", "cover.jpg"
+    if cover_bytes.startswith(JPEG_MAGIC_BYTES):
+        return "image/jpeg", "cover.jpg"
+    raise ValueError("Unsupported cover artwork format (expected PNG or JPEG)")
 
 
 async def _fetch_and_cache_channel_assets(
@@ -148,14 +153,16 @@ async def _fetch_and_cache_channel_assets(
     cover_url, episodes = parse_feed_episodes(
         feed_xml, config, ledger.episodes
     )
+    if not episodes:
+        raise ValueError(f"RSS feed contains no episodes for {config.slug}")
     if not cover_url:
         raise ValueError(f"Missing channel cover artwork for {config.slug}")
 
-    cover_bytes, cover_ct = await fetch_bytes_with_retry(client, cover_url)
+    cover_bytes, _ = await fetch_bytes_with_retry(client, cover_url)
     if not cover_bytes:
         raise ValueError(f"Empty channel cover artwork for {config.slug}")
 
-    cover_mime, cover_filename = _detect_cover_format(cover_bytes, cover_ct)
+    cover_mime, cover_filename = _detect_cover_format(cover_bytes)
 
     # Persist validated feed and artwork only after parsing succeeds.
     atomic_write_bytes(show_state_dir / "feed.xml", feed_xml)

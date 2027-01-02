@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import httpx
 from mutagen.id3 import PictureType
@@ -462,6 +463,95 @@ class SyncStorageDecouplingTest(unittest.TestCase):
             self.assertEqual(offsite_summary.verified_on_disk, 1)
             self.assertEqual(offsite_summary.remembered_offsite, 1)
             self.assertEqual(offsite_summary.verification_errors, [])
+
+    def test_ingress_validation_rejects_bad_audio_cover_and_empty_feed(
+        self,
+    ) -> None:
+        ep1 = {
+            "title": "Valid Episode",
+            "pubDate": "Wed, 01 Jan 2025 10:00:00 GMT",
+            "guid": "00000000-0000-4000-8000-000000000201",
+            "link": "https://podcast.example.invalid/ep201",
+            "description": "Notes",
+            "url": "https://podcast.example.invalid/media/ep201.mp3",
+            "type": "audio/mpeg",
+            "length": str(len(MINIMAL_MP3_BYTES)),
+        }
+        current_feed_xml = make_rss_xml([ep1])
+        current_cover_bytes = MINIMAL_JPEG_BYTES
+        current_audio_bytes = b"<html>temporary error page</html>"
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            url = str(request.url)
+            if url == EXAMPLE_CONFIG.feed_url:
+                return httpx.Response(200, content=current_feed_xml)
+            if url == "https://podcast.example.invalid/cover.jpg":
+                return httpx.Response(
+                    200,
+                    content=current_cover_bytes,
+                    headers={"content-type": "image/jpeg"},
+                )
+            if url == ep1["url"]:
+                return httpx.Response(
+                    200,
+                    content=current_audio_bytes,
+                    headers={"content-type": "audio/mpeg"},
+                )
+            return httpx.Response(404)
+
+        transport = httpx.MockTransport(handler)
+
+        async def run_sync(output_dir: Path, state_dir: Path):
+            async with httpx.AsyncClient(transport=transport) as client:
+                return await sync_podcast(
+                    client, EXAMPLE_CONFIG, output_dir, state_dir
+                )
+
+        with (
+            tempfile.TemporaryDirectory() as tmpdir,
+            patch("podcast_sync.sync.RETRY_BACKOFF_BASE_SECONDS", 0.0),
+        ):
+            root = Path(tmpdir)
+            output_dir = root / "library"
+            state_dir = root / "state"
+            album_dir = output_dir / EXAMPLE_CONFIG.album_title
+            ep1_path = album_dir / "001 - Valid Episode.mp3"
+
+            # Non-audio HTTP 200 payload is rejected before committing and does not wedge.
+            bad_audio = asyncio.run(run_sync(output_dir, state_dir))
+            self.assertTrue(bad_audio.verification_errors)
+            self.assertFalse(ep1_path.exists())
+            self.assertEqual(bad_audio.ledger_total, 0)
+
+            # Serving valid audio on the next sync succeeds cleanly.
+            current_audio_bytes = MINIMAL_MP3_BYTES
+            recovered = asyncio.run(run_sync(output_dir, state_dir))
+            self.assertEqual(recovered.verification_errors, [])
+            self.assertEqual(recovered.verified_on_disk, 1)
+            self.assertTrue(ep1_path.is_file())
+
+            # Non-PNG/JPEG cover bytes are rejected before overwriting cached state.
+            cached_feed_before = (
+                state_dir / EXAMPLE_CONFIG.slug / "feed.xml"
+            ).read_bytes()
+            current_cover_bytes = b"RIFF\x00\x00\x00\x00WEBP"
+            with self.assertRaisesRegex(ValueError, "Unsupported cover artwork"):
+                asyncio.run(run_sync(output_dir, state_dir))
+            current_cover_bytes = MINIMAL_JPEG_BYTES
+
+            # Empty RSS feed is rejected and preserves last-good cached feed.xml.
+            current_feed_xml = make_rss_xml([])
+            with self.assertRaisesRegex(ValueError, "contains no episodes"):
+                asyncio.run(run_sync(output_dir, state_dir))
+            self.assertEqual(
+                (state_dir / EXAMPLE_CONFIG.slug / "feed.xml").read_bytes(),
+                cached_feed_before,
+            )
+            verified_after_empty = verify_podcast(
+                EXAMPLE_CONFIG, output_dir, state_dir
+            )
+            self.assertEqual(verified_after_empty.verification_errors, [])
+            self.assertEqual(verified_after_empty.verified_on_disk, 1)
 
 
 if __name__ == "__main__":

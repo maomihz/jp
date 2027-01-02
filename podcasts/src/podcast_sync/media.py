@@ -29,6 +29,15 @@ from podcast_sync.models import EpisodeRecord, PodcastConfig
 from podcast_sync.storage import atomic_file
 
 
+def validate_audio_container(file_path: Path, extension: str) -> None:
+    if extension == ".mp3":
+        MP3(file_path)
+    elif extension == ".m4a":
+        MP4(file_path)
+    else:
+        raise ValueError(f"Unsupported extension: {extension}")
+
+
 def embed_mp3_metadata(
     file_path: Path,
     config: PodcastConfig,
